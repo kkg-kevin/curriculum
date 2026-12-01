@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { FiArrowLeft, FiCalendar, FiCheckCircle, FiClock, FiEdit2, FiMapPin, FiMove, FiRotateCcw, FiSend, FiSlash, FiThumbsUp, FiUserX, FiVideo } from "react-icons/fi";
+import { FiAlertCircle, FiArrowLeft, FiBarChart2, FiCalendar, FiCheckCircle, FiClock, FiEdit2, FiMapPin, FiMove, FiRotateCcw, FiSend, FiSlash, FiThumbsUp, FiUserX, FiVideo } from "react-icons/fi";
 import { useMeeting, useMentorMutation } from "../hooks/useMentorCheckins";
 import { mentorCheckinsApi } from "../services/mentorCheckinsApi";
 import TimePickerDialog from "../components/TimePickerDialog";
@@ -9,7 +9,9 @@ import RichContent, { isEmptyHtml } from "../../assessments/components/RichConte
 // A check-in's template is answered and shown exactly like a QA report's (qa/components).
 import { TemplateItem } from "../../qa/components/ReviewForm";
 import { ScoreHeader, TemplateAnswers, liveScore } from "../../qa/components/Report";
-import { CheckinStyles, FORMAT_LABEL, Pill, REPORT_PARTS, T, btn, card, childNames, font, formatDate, formatDateTime, hint, input, label, reportHtml, safeMeetingLink, stateFor, useMentorBase } from "../shared";
+import { CheckinStyles, FORMAT_LABEL, Pill, REPORT_PARTS, T, btn, card, childNames, font, formatDate, formatDateTime, hint, input, label, reportHtml, safeMeetingLink, stateFor, useMentorBase, workLabelOf, workStateOf } from "../shared";
+import { RemindButton, StatePill, WorkbenchStyles } from "../../../components/ui/Workbench";
+import { cardHeading } from "../../../theme/brand";
 import RecordStamp from "../../activity/components/RecordStamp";
 import LinkedExpenses from "../../expenses/components/LinkedExpenses";
 
@@ -35,6 +37,54 @@ function ReportView({ meeting }) {
       ))}
     </div>
   );
+}
+
+// The four level words families read (the same as reports): Early days · Getting started · On
+// track · Strong start.
+const levelOf = (pct) => (pct == null ? null : pct >= 80 ? "Strong start" : pct >= 60 ? "On track" : pct >= 40 ? "Getting started" : "Early days");
+
+function Meter({ percent, tone = "#2e7db5" }) {
+  return (
+    <div aria-hidden="true" style={{ height: 6, borderRadius: 6, background: "#EEF0F4", overflow: "hidden", marginTop: 4 }}>
+      <div style={{ width: `${Math.max(0, Math.min(100, percent || 0))}%`, height: "100%", background: tone }} />
+    </div>
+  );
+}
+
+// How each child is doing in the class (1 Dec 2026), beside the report — attendance, marked work,
+// session reports, open follow-ups — for the people who read or write it.
+function LearnerSnapshot({ m, viewer }) {
+  const snaps = m.learnerSnapshots || [];
+  if (!snaps.length) return null;
+  return snaps.map((sn) => {
+    const learner = (m.learners || []).find((l) => l.id === sn.learnerId);
+    const att = sn.attendance;
+    const work = sn.work || {};
+    return (
+      <section key={sn.learnerId} style={{ ...card, padding: "14px 16px", display: "grid", gap: 10, gridTemplateColumns: "100%" }}>
+        <p style={cardHeading}><FiBarChart2 size={12} /> How {learner?.firstName || "they"} {learner?.firstName ? "is" : "are"} doing in {m.className}</p>
+        {viewer === "manager" && learner ? <Link to={`/learners/${learner.id}`} style={{ fontWeight: 800, color: T.ink, textDecoration: "none" }}>{learner.name}</Link> : <strong style={{ color: T.ink }}>{learner?.name}</strong>}
+        <div style={{ fontSize: 12.5, color: T.ink }}>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}><span>Attendance</span><strong>{att ? `${att.percent}%` : "Not taken yet"}</strong></div>
+          {att && <><Meter percent={att.percent} tone={att.percent >= 75 ? "#2e7db5" : "#feb139"} /><span style={{ fontSize: 11.5, color: T.inkMuted }}>{att.present} of {att.total} sessions</span></>}
+        </div>
+        <div style={{ fontSize: 12.5, color: T.ink }}>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}><span>Marked work</span><strong>{work.marked ? `${levelOf(work.averagePercent)} · ${work.averagePercent}%` : "None yet"}</strong></div>
+          {work.marked > 0 && <><Meter percent={work.averagePercent} tone={work.averagePercent >= 60 ? "#2e7db5" : "#feb139"} /><span style={{ fontSize: 11.5, color: T.inkMuted }}>{work.marked} piece{work.marked === 1 ? "" : "s"} marked</span></>}
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 12.5, color: T.ink }}>
+          <span>Session reports</span>
+          <strong>{sn.reports?.count ? `${sn.reports.count} · last ${formatDate(sn.reports.lastAt, { day: "numeric", month: "short" })}` : "None yet"}</strong>
+        </div>
+        {sn.openFollowups > 0 && (
+          <div style={{ display: "flex", gap: 8, alignItems: "flex-start", padding: "8px 10px", borderRadius: 10, background: "#FFF5E1", border: "1px solid #FDD89A", fontSize: 12.5, color: "#7A4F00" }}>
+            <FiAlertCircle size={14} style={{ flexShrink: 0, marginTop: 2 }} />
+            <span>{sn.openFollowups} open follow-up{sn.openFollowups === 1 ? "" : "s"} — worth raising today.{viewer === "manager" && learner ? <> <Link to={`/learners/${learner.id}?tab=Follow-ups`} style={{ color: "#7A4F00", fontWeight: 700 }}>See them</Link></> : null}</span>
+          </div>
+        )}
+      </section>
+    );
+  });
 }
 
 // One parent–mentor check-in. Everyone with access sees when, where, who and where it stands.
@@ -85,6 +135,7 @@ export default function MeetingPage() {
   const approve = useMentorMutation(() => mentorCheckinsApi.approve(id, { comment: note.trim() || null }), "Thank you — the report is approved");
   const missed = useMentorMutation((value) => mentorCheckinsApi.setMissed(id, value), (r) => (r.state === "missed" ? "Marked missed" : "Back to be written up"));
   const cancel = useMentorMutation(() => mentorCheckinsApi.cancelMeeting(id), "Check-in cancelled — the family has been told");
+  const remind = useMentorMutation(() => mentorCheckinsApi.remind(id), (r) => (r.alreadyToday ? "Already reminded today" : r.who === "educators" ? "The educators have been reminded" : "The parent has been reminded"));
   const save = useMentorMutation((body) => mentorCheckinsApi.saveReport(id, body), () => (m?.reportSubmittedAt ? "Report updated" : "Report sent to the parent"), { toastErrors: false });
 
   if (isLoading) return <p style={{ ...hint, fontFamily: font }}>Loading…</p>;
@@ -109,6 +160,9 @@ export default function MeetingPage() {
   const live = template ? liveScore(template, form.answers || {}) : null;
   const join = m.format === "online" && ["upcoming", "today"].includes(m.state) ? safeMeetingLink(m.meetingLink) : null;
   const title = asParent ? `Check-in about ${childNames(m) || "your child"}` : `${m.parentName} · ${childNames(m)}`;
+  // Two columns from 1100px (1 Dec 2026) for the people who write or read the report: the report on
+  // the left, how the child is doing on the right.
+  const withRail = ["manager", "educator", "supervisor"].includes(viewer);
 
   const submit = () => {
     const missing = REPORT_PARTS.filter((p) => isEmptyHtml(form[p.key])).map((p) => `"${p.label}"`);
@@ -123,12 +177,13 @@ export default function MeetingPage() {
   return (
     <div style={{ fontFamily: font, display: "flex", flexDirection: "column", gap: 16, width: "100%", minWidth: 0 }}>
       <CheckinStyles />
+      <WorkbenchStyles />
       <Link to={base} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: T.accentMid, textDecoration: "none", alignSelf: "flex-start" }}><FiArrowLeft size={14} /> {asParent ? "Mentor Check-ins" : "Parent–Mentor Check-ins"}</Link>
 
       <section style={{ ...card, padding: "18px 20px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <h1 style={{ margin: 0, fontSize: 20, fontWeight: 900, color: T.ink }}>{title}</h1>
-          <Pill look={stateFor(m.state, viewer)} />
+          {viewer === "manager" ? <StatePill state={workStateOf(m)} label={workLabelOf(m)} /> : <Pill look={stateFor(m.state, viewer)} />}
           {["upcoming", "today"].includes(m.state) && m.confirmed && <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12.5, fontWeight: 700, color: "#047857" }}><FiCheckCircle size={13} /> Confirmed</span>}
         </div>
         <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 8, fontSize: 13, color: T.inkMuted }}>
@@ -148,15 +203,15 @@ export default function MeetingPage() {
           {can.canConfirm && <button type="button" className="ci-btn" disabled={confirm.isPending} onClick={() => confirm.mutate()} style={btn("primary", { disabled: confirm.isPending })}><FiCheckCircle size={14} /> Confirm this time</button>}
           {can.canChangeTime && <button type="button" className="ci-btn" onClick={() => setPicking(true)} style={btn("secondary")}><FiMove size={14} /> Pick another time</button>}
           {can.canMove && <button type="button" className="ci-btn" onClick={() => setPicking(true)} style={btn("secondary")}><FiMove size={14} /> Move</button>}
+          {can.canRebook && <button type="button" className="ci-btn" onClick={() => setPicking(true)} style={btn("secondary")}><FiRotateCcw size={14} /> Rebook</button>}
+          {can.remind?.who && <RemindButton remindedAt={can.remind.who === "educators" ? m.educatorsRemindedAt : m.parentRemindedAt} pending={remind.isPending} onRemind={() => remind.mutate()} label={can.remind.who === "educators" ? "Remind the educators" : can.remind.about === "approve" ? "Remind the parent to approve" : "Remind the parent to confirm"} />}
           {can.canCancel && <button type="button" className="ci-btn" disabled={cancel.isPending} onClick={async () => { if (await askConfirm({ title: "Cancel this check-in?", message: "The family is told.", confirmLabel: "Cancel check-in", cancelLabel: "Keep it", tone: "danger" })) cancel.mutate(); }} style={btn("danger", { disabled: cancel.isPending })}><FiSlash size={14} /> Cancel</button>}
         </div>
         {asParent && m.state === "today" && <p style={{ ...hint, marginTop: 10 }}>It&apos;s today, so the time can&apos;t change now. If you can&apos;t make it, let the hub know.</p>}
         {asParent && m.state === "upcoming" && !m.confirmed && <p style={{ ...hint, marginTop: 10 }}>Confirm the time, or pick another free time if this one doesn&apos;t suit you.</p>}
       </section>
-      {/* Who created it, who changed it last (admin side only — modules/activity). */}
-      <RecordStamp type="mentor_checkin_meetings" id={id} />
-      <LinkedExpenses type="mentor_checkin" id={id} />
-
+      <div className={withRail ? "wb-two" : undefined} style={withRail ? undefined : { display: "contents" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 16, minWidth: 0 }}>
       {/* The report — not for the hub; a supervisor reads it. */}
       {(viewer === "parent" || viewer === "educator" || viewer === "manager" || viewer === "supervisor") && m.state !== "cancelled" && (
         <section style={{ ...card, padding: "18px 20px" }}>
@@ -210,7 +265,7 @@ export default function MeetingPage() {
                 <div key={part.key}>
                   <p style={label}>{part.label}</p>
                   <p style={{ ...hint, margin: "0 0 6px" }}>{part.help}</p>
-                  <RichTextEditor value={form[part.key]} onChange={(html) => { setEditing(true); setForm((f) => ({ ...f, [part.key]: html })); }} minHeight={110} maxHeight={360} />
+                  <RichTextEditor compact value={form[part.key]} onChange={(html) => { setEditing(true); setForm((f) => ({ ...f, [part.key]: html })); }} minHeight={100} maxHeight={360} />
                 </div>
               ))}
               <p style={{ ...hint, margin: 0 }}>The parent reads the whole report and approves it. You can correct it until they do.</p>
@@ -246,6 +301,21 @@ export default function MeetingPage() {
           )}
         </section>
       )}
+      </div>
+      {withRail ? (
+        <aside className="wb-rail" aria-label="About this family">
+          <LearnerSnapshot m={m} viewer={viewer} />
+          {/* Who created it, who changed it last (admin side only — modules/activity). */}
+          <RecordStamp type="mentor_checkin_meetings" id={id} />
+          <LinkedExpenses type="mentor_checkin" id={id} />
+        </aside>
+      ) : (
+        <>
+          <RecordStamp type="mentor_checkin_meetings" id={id} />
+          <LinkedExpenses type="mentor_checkin" id={id} />
+        </>
+      )}
+      </div>
       {picking && <TimePickerDialog meeting={m} asParent={asParent} onClose={() => setPicking(false)} />}
     </div>
   );

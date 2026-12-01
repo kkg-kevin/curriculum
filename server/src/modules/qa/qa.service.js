@@ -8,6 +8,7 @@ const {
 const { todayInKenya, addDays, occurrenceDates } = require("../checkins/checkin.dates");
 const {
   normaliseTemplate, templateProblems, scoreReview, reviewProblems, cleanAnswers, visitState, hasContent,
+  daysBetween, needsVisit, reviewerState, weakestSection, NEEDS_VISIT_DAYS,
 } = require("./qa.rules");
 const { GENERATE_AHEAD_DAYS, NOTICE_DAYS, DEFAULT_SCALE } = require("./qa.constants");
 
@@ -203,6 +204,12 @@ async function decorateVisits(rows, today, ctx) {
       visitType: v.visitType,
       status: v.status,
       state: visitState(v, today),
+      // Reviewers read overdue / due today apart, and when the reviewer was last nudged (1 Dec 2026).
+      ...(reviewerKind ? {
+        reviewerState: reviewerState(v, today),
+        daysLate: v.status === "open" && v.scheduledDate < today ? daysBetween(v.scheduledDate, today) : 0,
+        reviewerRemindedAt: v.reviewerRemindedAt || null,
+      } : {}),
       templateId: v.templateId,
       templateName: v.template?.name || templates.get(v.templateId) || null,
       // A review being written isn't shown to the people visited.
@@ -255,6 +262,29 @@ async function loadSchedule(ctx, id) {
   if (!schedule || schedule.ownerAdminId !== ctx.ownerAdminId) fail("Schedule not found", 404);
   if (ctx.kind === "supervisor" && schedule.reviewerId !== ctx.userId && !(await reviewableTeacherIds(ctx)).includes(schedule.teacherId)) fail("Schedule not found", 404);
   return schedule;
+}
+
+// The Kenyan calendar date of a moment (for "reminded today").
+const todayInKenyaOf = (moment) => new Date(new Date(moment).getTime() + 3 * 3600 * 1000).toISOString().slice(0, 10);
+
+// Runs `work` for each educator in turn and reports each one: done, or why not — one educator's
+// problem never stops the rest.
+async function bulkEach(req, teacherIds, work) {
+  const ctx = contextOf(req);
+  requireReviewer(ctx);
+  const names = await teachersById(teacherIds);
+  const results = [];
+  for (const teacherId of [...new Set(teacherIds)]) {
+    const name = teacherName(names.get(teacherId));
+    try {
+      results.push({ teacherId, name, ok: true, ...(await work(teacherId)) });
+    } catch (err) {
+      if (!err.statusCode || err.statusCode >= 500) console.error(`[qa] planning for ${teacherId}:`, err.message);
+      const message = err.message === "Choose who does the visit" ? "Has no supervisor — choose who does the visit" : err.message;
+      results.push({ teacherId, name, ok: false, error: message || "Couldn't be planned" });
+    }
+  }
+  return { results, done: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok).length };
 }
 
 const QaService = {
@@ -346,12 +376,14 @@ const QaService = {
     const ids = await reviewableTeacherIds(ctx);
     if (!ids.length) return [];
     const today = todayInKenya();
-    const [teachers, hubs, visits] = await Promise.all([
+    const [teachers, hubs, visits, schedules] = await Promise.all([
       teachersById(ids),
       hubsOfTeachers(ids, ctx.ownerAdminId),
       db("qa_visits").whereIn("teacherId", ids).where({ ownerAdminId: ctx.ownerAdminId }).whereNot({ status: "cancelled" })
         .select("id", "teacherId", "status", "scheduledDate", "score", "visitType").orderBy("scheduledDate", "asc"),
+      db("qa_schedules").whereIn("teacherId", ids).where({ ownerAdminId: ctx.ownerAdminId, status: "active" }).orderBy("createdAt", "desc"),
     ]);
+    const decoratedSchedules = await decorateSchedules(schedules);
     const supervisors = await namesFrom("users", [...teachers.values()].map((t) => t.supervisorId));
     return ids.map((id) => {
       const t = teachers.get(id);
@@ -359,9 +391,17 @@ const QaService = {
       const mine = visits.filter((v) => v.teacherId === id);
       const reports = mine.filter((v) => v.status === "submitted");
       const last = reports[reports.length - 1] || null;
+      const previous = reports[reports.length - 2] || null;
       const next = mine.find((v) => v.status === "open" && v.scheduledDate >= today) || null;
       const due = mine.filter((v) => v.status === "open" && v.scheduledDate <= today).length;
+      const regular = decoratedSchedules.find((s) => s.teacherId === id) || null;
       return {
+        // The table's columns (1 Dec 2026): how long since the last report, the change from the one
+        // before, whether a visit is needed, and their regular visits.
+        daysSinceReport: last ? daysBetween(last.scheduledDate, today) : null,
+        trend: last?.score != null && previous?.score != null ? Math.round((Number(last.score) - Number(previous.score)) * 10) / 10 : null,
+        needsVisit: needsVisit({ lastReportDate: last?.scheduledDate || null, hasOpenVisit: mine.some((v) => v.status === "open") }, today),
+        regular: regular ? { id: regular.id, frequency: regular.frequency, visitType: regular.visitType, reviewerName: regular.reviewerName, hubId: regular.hubId, templateId: regular.templateId, reviewerId: regular.reviewerId, startDate: regular.startDate, teacherId: regular.teacherId, status: regular.status } : null,
         id, name: teacherName(t), email: t.email || null, photo: t.photo || null, status: t.status || "active",
         supervisorId: t.supervisorId || null, supervisorName: supervisors.get(t.supervisorId) || null,
         hubs: hubs.get(id) || [],
@@ -575,6 +615,9 @@ const QaService = {
     let q = (await visibleFilter(ctx))(QaModel.visitsQuery());
     if (filters.teacherId) q = q.where({ teacherId: filters.teacherId });
     if (filters.hubId && ctx.kind !== "hub") q = q.where({ hubId: filters.hubId });
+    // The calendar asks for a date range (1 Dec 2026).
+    if (filters.from) q = q.where("scheduledDate", ">=", filters.from);
+    if (filters.to) q = q.where("scheduledDate", "<=", filters.to);
 
     const views = {
       due: (x) => x.where({ status: "open" }).where("scheduledDate", "<=", today),
@@ -593,6 +636,102 @@ const QaService = {
       .orderBy("scheduledDate", filters.view === "upcoming" ? "asc" : "desc")
       .limit(filters.limit).offset((filters.page - 1) * filters.limit));
     return { visits: await decorateVisits(rows, today, ctx), total, page: filters.page, limit: filters.limit, counts, today };
+  },
+
+  // ---- The to-do page (1 Dec 2026) ----
+
+  // What needs the reviewer's attention, most pressing first:
+  //   reviews    open visits whose day has come — `mine` (I'm the reviewer) and `others` (someone
+  //              else is: remind them, or hand it over); overdue first
+  //   needVisit  educators with no visit planned and no report in NEEDS_VISIT_DAYS (or never)
+  //   replies    educators' replies to reports in the last 14 days
+  //   counts     the figures for the tiles
+  async todo(req) {
+    const ctx = contextOf(req);
+    requireReviewer(ctx);
+    await keepCurrent(ctx.ownerAdminId);
+    const today = todayInKenya();
+    const visible = await visibleFilter(ctx);
+    const [dueRows, educators, replyRows, upcomingWeek, reportsThisMonth] = await Promise.all([
+      QaModel.findVisits(visible(QaModel.visitsQuery()).where({ status: "open" }).where("scheduledDate", "<=", today).orderBy("scheduledDate", "asc").limit(200)),
+      this.listEducators(req),
+      QaModel.findVisits(visible(QaModel.visitsQuery()).where({ status: "submitted" }).whereNotNull("repliedAt")
+        .where("repliedAt", ">=", new Date(Date.now() - 14 * 86400000)).orderBy("repliedAt", "desc").limit(20)),
+      visible(QaModel.visitsQuery()).where({ status: "open" }).where("scheduledDate", ">", today).where("scheduledDate", "<=", addDays(today, 7)).count({ n: "*" }).first(),
+      visible(QaModel.visitsQuery()).where({ status: "submitted" }).where("scheduledDate", ">=", `${today.slice(0, 7)}-01`).count({ n: "*" }).first(),
+    ]);
+    const due = await decorateVisits(dueRows, today, ctx);
+    const replies = (await decorateVisits(replyRows, today, ctx)).map((v, i) => ({ ...v, repliedAt: replyRows[i].repliedAt }));
+    const needVisit = educators.filter((e) => e.needsVisit && e.status !== "inactive")
+      .sort((a, b) => (b.daysSinceReport ?? 1e6) - (a.daysSinceReport ?? 1e6) || a.name.localeCompare(b.name));
+    const mine = due.filter((v) => v.reviewerId === ctx.userId);
+    const others = due.filter((v) => v.reviewerId !== ctx.userId);
+    return {
+      today,
+      needsVisitDays: NEEDS_VISIT_DAYS,
+      reviews: { mine, others },
+      needVisit,
+      replies,
+      counts: {
+        due: due.length,
+        overdue: due.filter((v) => v.daysLate > 0).length,
+        upcomingWeek: Number(upcomingWeek?.n || 0),
+        needVisit: needVisit.length,
+        replies: replies.length,
+        reportsThisMonth: Number(reportsThisMonth?.n || 0),
+        educators: educators.length,
+      },
+    };
+  },
+
+  // Nudges the visit's reviewer about a review whose day has come (at most once a day — a second
+  // press the same day sends nothing new). Not for your own review.
+  async remindReviewer(req, id) {
+    const ctx = contextOf(req);
+    requireReviewer(ctx);
+    const today = todayInKenya();
+    const { visit, teacher } = await loadVisit(ctx, id);
+    if (!canWorkOnVisit(ctx, visit, teacher)) fail("Visit not found", 404);
+    if (visit.status !== "open") fail(visit.status === "submitted" ? "This report has already been sent" : "This visit was cancelled", 409);
+    if (visit.scheduledDate > today) fail("The visit hasn't happened yet — there's nothing to remind them about", 409);
+    if (!visit.reviewerId) fail("Nobody is doing this visit — hand it to someone first", 409);
+    if (visit.reviewerId === ctx.userId) fail("This review is yours to write", 409);
+    const already = visit.reviewerRemindedAt && todayInKenyaOf(visit.reviewerRemindedAt) === today;
+    if (!already) {
+      await QaNotifications.reviewReminder(visit, teacherName(teacher), req.user.name || req.user.email, today);
+      await QaModel.updateVisit(id, { reviewerRemindedAt: new Date() });
+    }
+    return { reminded: true, alreadyToday: Boolean(already), reviewerRemindedAt: already ? visit.reviewerRemindedAt : new Date() };
+  },
+
+  // Plans one visit for each chosen educator, on the same day with the same template (the
+  // Educators table's "Plan visits"). Each educator succeeds or fails on its own: no reviewer
+  // chosen means their own supervisor; their hub is their only one, else none.
+  async bulkCreateVisits(req, data) {
+    return bulkEach(req, data.teacherIds, async (teacherId) => {
+      const hubs = await hubsOfTeacher(teacherId, contextOf(req).ownerAdminId);
+      const visit = await this.createVisit(req, {
+        teacherId, hubId: hubs.length === 1 ? hubs[0].id : null, templateId: data.templateId,
+        reviewerId: data.reviewerId || null, visitType: data.visitType, scheduledDate: data.scheduledDate,
+      });
+      return { visitId: visit.id };
+    });
+  },
+
+  // Regular visits for each chosen educator; one who already has regular visits is left as is.
+  async bulkCreateSchedules(req, data) {
+    const ctx = contextOf(req);
+    requireReviewer(ctx);
+    const existing = new Set(await db("qa_schedules").whereIn("teacherId", data.teacherIds).where({ ownerAdminId: ctx.ownerAdminId, status: "active" }).pluck("teacherId"));
+    return bulkEach(req, data.teacherIds, async (teacherId) => {
+      if (existing.has(teacherId)) fail("Already has regular visits — change them in their row instead", 409);
+      const hubs = await hubsOfTeacher(teacherId, ctx.ownerAdminId);
+      const schedule = await this.createSchedule(req, {
+        teacherId, hubId: hubs.length === 1 ? hubs[0].id : null, templateId: data.templateId,
+        reviewerId: data.reviewerId || null, visitType: data.visitType, frequency: data.frequency, startDate: data.startDate,
+      });
+      return { scheduleId: schedule.id };
+    });
   },
 
   // One visit, as this person may see it.
@@ -627,6 +766,14 @@ const QaService = {
         reply: visit.reply || null,
         repliedAt: visit.repliedAt,
         earlier: (await decorateVisits(earlierRows, today, ctx)).map((v) => ({ id: v.id, scheduledDate: v.scheduledDate, score: v.score, reviewerName: v.reviewerName, visitType: v.visitType })),
+        // The side column (1 Dec 2026): the weakest area across earlier reports, their supervisor
+        // and hubs.
+        context: {
+          weakest: weakestSection(earlierRows),
+          supervisorName: teacher?.supervisorId ? (await namesFrom("users", [teacher.supervisorId])).get(teacher.supervisorId) || null : null,
+          teacherEmail: teacher?.email || null,
+          hubs: await hubsOfTeacher(visit.teacherId, visit.ownerAdminId),
+        },
         reviewers: writable && visit.status === "open" ? await reviewerOptions(ctx) : [],
         hubs: writable && visit.status === "open" ? await hubsOfTeacher(visit.teacherId, visit.ownerAdminId) : [],
         permissions: {

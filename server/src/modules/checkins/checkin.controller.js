@@ -47,4 +47,9 @@ module.exports = {
   updateTask: asyncHandler(async (req, res) => ok(res, await CheckinService.updateTask(req, req.params.id, parse(V.taskSchema, req.body)))),
   setTaskStatus: asyncHandler(async (req, res) => ok(res, await CheckinService.setTaskStatus(req, req.params.id, parse(V.taskStatusSchema, req.body).status))),
   deleteTask: asyncHandler(async (req, res) => ok(res, await CheckinService.deleteTask(req, req.params.id))),
+
+  // The work page's to-do list and reminders (1 Dec 2026).
+  todo: asyncHandler(async (req, res) => ok(res, await CheckinService.todo(req))),
+  remindLeads: asyncHandler(async (req, res) => ok(res, await CheckinService.remindLeads(req, req.params.id))),
+  remindTask: asyncHandler(async (req, res) => ok(res, await CheckinService.remindTask(req, req.params.id))),
 };

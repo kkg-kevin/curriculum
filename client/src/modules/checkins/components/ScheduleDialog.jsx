@@ -13,7 +13,8 @@ const EMPTY = { hubId: "", frequency: "monthly", startDate: today(), format: "in
 // or in person, and the template its reports follow (optional — Templates tab). Its Account Manager and Training Lead are the hub's own — named on the hub
 // (Learning Hubs → the hub → Edit), and shown here. Editing changes the upcoming check-ins that
 // haven't been reported; reports already written keep their own record.
-export default function ScheduleDialog({ schedule, onClose }) {
+// `hubId` opens it on that hub (the to-do page's "Set up check-ins" for a hub with none).
+export default function ScheduleDialog({ schedule, hubId = "", onClose }) {
   const { data: hubs = [] } = useCheckinHubs();
   const [form, setForm] = useState(() => (schedule ? {
     hubId: schedule.hubId,
@@ -21,7 +22,7 @@ export default function ScheduleDialog({ schedule, onClose }) {
     frequency: FREQUENCY_OPTIONS.includes(schedule.frequency) ? schedule.frequency : "monthly",
     startDate: schedule.startDate, format: schedule.format, templateId: schedule.templateId || "",
     participantIds: (schedule.participants || []).map((p) => p.userId), meetingLink: schedule.meetingLink || "",
-  } : EMPTY));
+  } : { ...EMPTY, hubId }));
   const { data: templates = [] } = useSourceTemplates(templateSource("checkins"), { status: "active" });
   // The schedule's own template stays choosable even once archived.
   const templateOptions = schedule?.templateId && !templates.some((t) => t.id === schedule.templateId)

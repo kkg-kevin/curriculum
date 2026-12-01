@@ -4,8 +4,9 @@ import { FiArrowUpRight, FiMapPin, FiMessageSquare } from "react-icons/fi";
 import { useAuth } from "../../../context/AuthContext";
 import { useQaEducators, useQaVisits } from "../hooks/useQa";
 import {
-  Empty, Pager, Pill, ScoreBadge, stateLook, Segmented, T, VisitTypePill, card, formatDate, hint, toolbar, toolbarSelect, useQaBase, visitPath,
+  Empty, Pager, Pill, ScoreBadge, stateLook, Segmented, T, VisitTypePill, card, formatDate, hint, toolbar, toolbarSelect, useQaBase, visitPath, workStateOf,
 } from "../shared";
+import { StatePill, lateText } from "../../../components/ui/Workbench";
 
 const VIEWS = [
   { key: "due", label: "Review due" },
@@ -20,12 +21,15 @@ export function VisitRow({ visit, showTeacher = true }) {
   const base = useQaBase();
   const { user } = useAuth();
   return (
-    <Link to={visitPath(base, visit.id)} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: 12, alignItems: "center", padding: "13px 18px", borderTop: "1px solid #F3F4F6", textDecoration: "none", color: "inherit", background: visit.state === "due" ? "#FFFDF7" : "transparent" }}>
+    <Link to={visitPath(base, visit.id)} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: 12, alignItems: "center", padding: "13px 18px", borderTop: "1px solid #F3F4F6", textDecoration: "none", color: "inherit", background: visit.state === "due" ? "#FFFCF5" : "transparent" }}>
       <div style={{ minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           {showTeacher && <strong style={{ fontSize: 14, color: T.ink }}>{visit.teacherName}</strong>}
           {!showTeacher && <strong style={{ fontSize: 14, color: T.ink }}>{formatDate(visit.scheduledDate)}</strong>}
-          <Pill look={stateLook(visit.state, user?.role)} />
+          {/* Reviewers read the shared work states (Due today / Overdue · N days late / Done…). */}
+          {visit.reviewerState
+            ? <StatePill state={workStateOf(visit)} label={workStateOf(visit) === "overdue" && visit.daysLate ? `Overdue · ${lateText(visit.daysLate)}` : undefined} />
+            : <Pill look={stateLook(visit.state, user?.role)} />}
           <VisitTypePill type={visit.visitType} />
           {visit.started && visit.state !== "submitted" && <Pill look={{ bg: "#F3F4F6", color: "#374151" }}>Review started</Pill>}
         </div>

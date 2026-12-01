@@ -351,7 +351,9 @@ export function DataTable({ columns, rows, filename, empty = "Nothing to show.",
               </thead>
               <tbody>
                 {shown.map((r, i) => (
-                  <tr key={r.id || r.key || r.learnerId || r.userId || i}>
+                  // A learner (or person) can be on several rows — one per piece of work waiting,
+                  // missed… — so the row's position is part of its key, or React drops repeats.
+                  <tr key={`${r.id || r.key || r.learnerId || r.userId || "row"}:${i}`}>
                     {columns.map((c) => <td key={c.key} className={c.align === "num" ? "num" : undefined}>{c.render ? c.render(r) : r[c.key] ?? "—"}</td>)}
                   </tr>
                 ))}

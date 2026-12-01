@@ -1,8 +1,13 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { FiBookOpen, FiCalendar, FiClipboard, FiFileText, FiLayers, FiMapPin, FiPlus, FiSearch, FiVideo } from "react-icons/fi";
+import { FiBookOpen, FiCalendar, FiCheckCircle, FiCheckSquare, FiClipboard, FiEdit3, FiFileText, FiLayers, FiList, FiMapPin, FiPlus, FiSearch, FiThumbsUp, FiVideo, FiZap } from "react-icons/fi";
 import { usePermissions } from "../../../hooks/usePermissions";
-import { useMeetings, useRounds } from "../hooks/useMentorCheckins";
+import { useMeetings, useMentorTodo, useRounds } from "../hooks/useMentorCheckins";
+import MentorTodoTab from "../components/MentorTodoTab";
+import ManagerMeetingsTab from "../components/ManagerMeetingsTab";
+import MentorCalendarTab from "../components/MentorCalendarTab";
+import AutomaticTab from "../components/AutomaticTab";
+import { KpiTiles, PageHeader, WorkbenchStyles } from "../../../components/ui/Workbench";
 import MeetingList from "../components/MeetingList";
 // Templates are QA's own screen, saving to parent–mentor check-ins (qa/templateSources.js).
 import TemplatesTab from "../../qa/components/TemplatesTab";
@@ -36,6 +41,7 @@ function RoundRow({ round, base }) {
           <Pill look={{ bg: "#F3F4F6", color: "#374151" }}>{round.format === "online" ? <><FiVideo size={11} /> {FORMAT_LABEL.online}</> : <><FiMapPin size={11} /> {round.location || FORMAT_LABEL.in_person}</>}</Pill>
           {round.templateName && <Pill look={{ bg: "#F5F3FF", color: "#6D28D9" }}>{round.templateName}</Pill>}
           {round.status === "cancelled" && <Pill look={{ bg: "#FEF2F2", color: "#B91C1C" }}>Cancelled</Pill>}
+          {round.auto && <Pill look={{ bg: "#FFF5E1", color: "#7A4F00" }}><FiZap size={11} /> Automatic</Pill>}
         </div>
         <div style={{ marginTop: 4, fontSize: 12.5, color: T.inkMuted, display: "flex", gap: 12, flexWrap: "wrap" }}>
           <span><FiCalendar size={12} style={{ verticalAlign: -1 }} /> {formatDate(round.windowStart, { day: "numeric", month: "short" })} – {formatDate(round.windowEnd, { day: "numeric", month: "short", year: "numeric" })}</span>
@@ -183,8 +189,22 @@ export default function MentorCheckinsPage() {
   const canManage = viewer === "manager" && (can("mentor-checkins", "create") || can("mentor-checkins", "edit"));
   const [params, setParams] = useSearchParams();
   const roundId = params.get("round") || undefined;
-  const tabs = viewer === "manager"
-    ? [{ key: "rounds", label: "Schedules", icon: FiCalendar }, { key: "templates", label: "Templates", icon: FiFileText }, { key: "reports", label: "Reports", icon: FiBookOpen }]
+  const isManager = viewer === "manager";
+  const { data: todo, isLoading: todoLoading } = useMentorTodo({ enabled: isManager });
+  const tc = todo?.counts || {};
+  // The managers' work page (1 Dec 2026): To do first, then a calendar, every check-in, the rounds
+  // by class ("rounds" kept as the address so older links work), the reports and the templates.
+  const tabs = isManager
+    ? [
+      { key: "todo", label: "To do", icon: FiCheckSquare, count: (tc.reportsOverdue || 0) + (tc.unconfirmed || 0) + (tc.withParent || 0) || null, alert: true },
+      { key: "calendar", label: "Calendar", icon: FiCalendar },
+      { key: "checkins", label: "Check-ins", icon: FiList },
+      { key: "rounds", label: "By class", icon: FiLayers },
+      // Rules that set check-ins up by themselves (1 Dec 2026).
+      { key: "auto", label: "Automatic", icon: FiZap, count: tc.autoProblems || null, alert: true },
+      { key: "reports", label: "Reports", icon: FiBookOpen },
+      { key: "templates", label: "Templates", icon: FiFileText },
+    ]
     : viewer === "parent"
     ? []
     : [{ key: "mine", label: "Check-ins", icon: FiClipboard }, { key: "classes", label: "By class", icon: FiLayers },
@@ -199,19 +219,42 @@ export default function MentorCheckinsPage() {
     setParams(next);
   };
 
-  return (
-    <div style={{ fontFamily: font }}>
-      <CheckinStyles />
-      <div style={{ background: "linear-gradient(135deg, #1a3550 0%, #25476a 40%, #2e7db5 75%, #38aae1 100%)", borderRadius: 20, padding: "26px 30px", marginBottom: 18 }}>
-        <h1 style={{ margin: "0 0 6px", fontSize: 24, fontWeight: 900, color: "#fff", letterSpacing: "-0.4px" }}>{viewer === "parent" ? "Mentor Check-ins" : "Parent–Mentor Check-ins"}</h1>
-        <p style={{ margin: 0, fontSize: 13, color: "rgba(255,255,255,0.78)", lineHeight: 1.5, maxWidth: 680 }}>{INTRO[viewer]}</p>
-      </div>
+  const go = (key, extra = {}) => {
+    const next = new URLSearchParams();
+    if (key !== fallback) next.set("tab", key);
+    for (const [k, v] of Object.entries(extra)) next.set(k, v);
+    setParams(next);
+  };
 
-      {tabs.length > 0 && <div style={{ marginBottom: 16 }}><Tabs tabs={tabs} value={tab} onChange={setTab} label="Parent–mentor check-ins" /></div>}
+  return (
+    <div className="wb" style={{ fontFamily: font }}>
+      <CheckinStyles />
+      <WorkbenchStyles />
+      <PageHeader
+        title={viewer === "parent" ? "Mentor Check-ins" : "Parent–Mentor Check-ins"}
+        subtitle={isManager ? "A class's educators meet each family about how their child is doing. Start with To do." : INTRO[viewer]}
+        actions={isManager && canManage && <Link to={`${base}/rounds/new`} className="wb-btn wb-btn-gold" style={{ height: 38, fontSize: 13.5 }}><FiPlus size={15} /> Set up check-ins</Link>}
+      />
+
+      {isManager && (
+        <KpiTiles loading={todoLoading} tiles={[
+          { key: "reports", label: "Reports overdue", value: tc.reportsOverdue ?? 0, tone: "waiting", icon: FiEdit3, hint: "Happened, not written up", onClick: () => go("todo"), active: tab === "todo" },
+          { key: "unconfirmed", label: "Not confirmed", value: tc.unconfirmed ?? 0, tone: "waiting", icon: FiCheckCircle, hint: "Coming within a week", onClick: () => go("checkins", { state: "unconfirmed" }), active: tab === "checkins" && params.get("state") === "unconfirmed" },
+          { key: "week", label: "This week", value: tc.upcomingWeek ?? 0, tone: "info", icon: FiCalendar, hint: "Check-ins in the next 7 days", onClick: () => go("calendar"), active: tab === "calendar" },
+          { key: "parent", label: "With parents", value: tc.withParent ?? 0, tone: "waiting", icon: FiThumbsUp, hint: "Waiting 3+ days to approve", onClick: () => go("todo") },
+          { key: "classes", label: "Classes without", value: tc.classesWithout ?? 0, tone: "info", icon: FiLayers, hint: "No check-ins lately", onClick: () => go("todo") },
+        ]} />
+      )}
+
+      {tabs.length > 0 && <Tabs tabs={tabs} value={tab} onChange={setTab} label="Parent–mentor check-ins" />}
 
       {viewer === "manager" ? (
         <>
+          {tab === "todo" && <MentorTodoTab todo={todo} isLoading={todoLoading} base={base} canManage={canManage} />}
+          {tab === "calendar" && <MentorCalendarTab base={base} />}
+          {tab === "checkins" && <ManagerMeetingsTab key={params.get("state") || "any"} base={base} canManage={canManage} initialState={params.get("state") || ""} />}
           {tab === "rounds" && <RoundsTab base={base} canManage={canManage} />}
+          {tab === "auto" && <AutomaticTab base={base} canManage={canManage} />}
           {tab === "templates" && <TemplatesTab source="mentor" />}
           {tab === "reports" && <ReportsTab base={base} />}
         </>

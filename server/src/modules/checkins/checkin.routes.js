@@ -18,7 +18,8 @@ router.use((req, res, next) => {
   // Educators: the check-ins they take part in, and the pop-up (6 Nov 2026).
   const taking = role === "teacher" && (dueOnly || readingSessions);
   // A supervisor (17 Nov 2026): the check-ins of the hubs their educators work at, read only.
-  if (role === "admin" || (role === "school" && (hubLead || readingSessions)) || taking || (role === "supervisor" && readingSessions)) return next();
+  // The hub's own login gets the sign-in pop-up too (GET /due) — it can be asked to take part.
+  if (role === "admin" || (role === "school" && (hubLead || readingSessions || dueOnly)) || taking || (role === "supervisor" && readingSessions)) return next();
   next(Object.assign(new Error("You do not have permission to perform this action"), { statusCode: 403 }));
 });
 
@@ -37,6 +38,11 @@ router.get("/due", ctl.due);
 router.route("/schedules").get(ctl.listSchedules).post(ctl.createSchedule);
 router.put("/schedules/:id", ctl.updateSchedule);
 router.post("/schedules/:id/end", ctl.endSchedule);
+
+// The work page (1 Dec 2026): what needs attention, and reminders.
+router.get("/todo", ctl.todo);
+router.post("/sessions/:id/remind", ctl.remindLeads);
+router.post("/tasks/:id/remind", ctl.remindTask);
 
 router.get("/sessions", ctl.listSessions);
 router.get("/sessions/:id", ctl.getSession);

@@ -15,6 +15,9 @@ export const useRound = (id) => useQuery({ queryKey: [...KEY, "round", id], quer
 export const useMeetings = (params, { enabled = true } = {}) => useQuery({ queryKey: [...KEY, "meetings", params], queryFn: () => A.meetings(params), placeholderData: keepPreviousData, enabled });
 export const useMeeting = (id) => useQuery({ queryKey: [...KEY, "meeting", id], queryFn: () => A.meeting(id), enabled: !!id });
 export const useFreeTimes = (id, { enabled = true } = {}) => useQuery({ queryKey: [...KEY, "free-times", id], queryFn: () => A.freeTimes(id), enabled: !!id && enabled, staleTime: 0 });
+export const useCheckinRules = ({ enabled = true } = {}) => useQuery({ queryKey: [...KEY, "rules"], queryFn: A.rules, enabled });
+export const useRuleOptions = ({ enabled = true } = {}) => useQuery({ queryKey: [...KEY, "rule-options"], queryFn: A.ruleOptions, staleTime: 60 * 1000, enabled });
+export const useMentorTodo = ({ enabled = true } = {}) => useQuery({ queryKey: [...KEY, "todo"], queryFn: A.todo, staleTime: 15 * 1000, enabled });
 export const useMentorDue = ({ enabled = true, refetchInterval } = {}) => useQuery({ queryKey: [...KEY, "due"], queryFn: A.due, enabled, refetchInterval });
 
 export function useMentorMutation(mutationFn, success, { toastErrors = true } = {}) {

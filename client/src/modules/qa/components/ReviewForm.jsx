@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { FiMessageSquare, FiSave, FiSend } from "react-icons/fi";
+import { FiChevronDown, FiMessageSquare, FiSave, FiSend } from "react-icons/fi";
 import RichTextEditor from "../../assessments/components/RichTextEditor";
 import RichContent, { isEmptyHtml } from "../../assessments/components/RichContent";
 import { reportHtml } from "../../checkins/shared";
@@ -83,10 +83,13 @@ export default function ReviewForm({ visit, onSave, saving, sent = false, onCanc
   const [visitDate, setVisitDate] = useState(() => (visit.scheduledDate <= todayKe() ? visit.scheduledDate : todayKe()));
   const [problems, setProblems] = useState([]);
   const live = useMemo(() => liveScore(template, answers), [template, answers]);
+  const [folded, setFolded] = useState({});
 
   if (!template) return <p style={{ ...hint, color: "#B91C1C" }}>This visit&apos;s template no longer exists — change the visit to use another one.</p>;
 
   const unanswered = template.sections.flatMap((s) => s.criteria.filter((c) => c.kind !== "comment" && answers[c.id]?.value === undefined));
+  const scoredTotal = template.sections.reduce((n, s) => n + s.criteria.filter((c) => c.kind !== "comment").length, 0);
+  const missingSummary = SUMMARY_PARTS.filter((p) => p.required && isEmptyHtml(summary[p.key])).map((p) => p.label.toLowerCase());
   const submit = (send) => {
     if (send) {
       const missing = [];
@@ -122,14 +125,27 @@ export default function ReviewForm({ visit, onSave, saving, sent = false, onCanc
         </section>
       )}
 
-      {template.sections.map((s) => (
-        <section key={s.id} className="qa-card" style={{ ...card, padding: "16px 20px", ...stack(10) }}>
-          <h2 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: T.ink, overflowWrap: "anywhere" }}>{s.title}</h2>
-          {s.criteria.map((c) => (
-            <TemplateItem key={c.id} criterion={c} scale={template.scale || []} answer={answers[c.id]} onChange={(a) => setAnswers((prev) => ({ ...prev, [c.id]: a }))} />
-          ))}
-        </section>
-      ))}
+      {/* Each section folds (1 Dec 2026), with how many of its items are answered. */}
+      {template.sections.map((s) => {
+        const scored = s.criteria.filter((c) => c.kind !== "comment");
+        const answered = scored.filter((c) => answers[c.id]?.value !== undefined).length;
+        const open = !folded[s.id];
+        return (
+          <section key={s.id} className="qa-card" style={{ ...card, padding: "14px 20px", ...stack(10) }}>
+            <button type="button" onClick={() => setFolded((f) => ({ ...f, [s.id]: open }))} aria-expanded={open}
+              style={{ all: "unset", cursor: "pointer", display: "flex", alignItems: "center", gap: 10, justifyContent: "space-between", minWidth: 0 }}>
+              <h2 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: T.ink, overflowWrap: "anywhere" }}>{s.title}</h2>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+                {scored.length > 0 && <span style={{ fontSize: 12, fontWeight: 800, padding: "2px 9px", borderRadius: 999, background: answered === scored.length ? "#EAF6FD" : "#FFF5E1", color: answered === scored.length ? "#25476a" : "#7A4F00" }}>{answered} of {scored.length} answered</span>}
+                <FiChevronDown size={18} color={T.inkMuted} style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform 160ms ease" }} />
+              </span>
+            </button>
+            {open && s.criteria.map((c) => (
+              <TemplateItem key={c.id} criterion={c} scale={template.scale || []} answer={answers[c.id]} onChange={(a) => setAnswers((prev) => ({ ...prev, [c.id]: a }))} />
+            ))}
+          </section>
+        );
+      })}
 
       <section className="qa-card" style={{ ...card, padding: "16px 20px", ...stack(14) }}>
         <h2 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: T.ink }}>Summary</h2>
@@ -137,11 +153,26 @@ export default function ReviewForm({ visit, onSave, saving, sent = false, onCanc
           <div key={part.key} style={{ minWidth: 0 }}>
             <p style={label}>{part.label}{!part.required && <span style={{ fontWeight: 500, color: T.inkFaint }}> (optional)</span>}</p>
             <p style={{ ...hint, margin: "0 0 6px" }}>{part.help}</p>
-            <RichTextEditor value={summary[part.key]} onChange={(html) => setSummary((f) => ({ ...f, [part.key]: html }))} minHeight={100} maxHeight={320} />
+            <RichTextEditor compact value={summary[part.key]} onChange={(html) => setSummary((f) => ({ ...f, [part.key]: html }))} minHeight={90} maxHeight={320} />
           </div>
         ))}
-        {problems.length > 0 && <div style={{ color: "#B91C1C", fontSize: 12.5 }}>{problems.map((p) => <p key={p} style={{ margin: 0 }}>{p}</p>)}</div>}
-        <div className="qa-actions" style={{ display: "flex", gap: 8, justifyContent: "flex-end", flexWrap: "wrap", paddingTop: 14, borderTop: "1px solid #F3F4F6" }}>
+      </section>
+
+      {/* Fixed to the bottom of the screen while the review is written (1 Dec 2026): how much is
+          answered, the score so far, and Save / Send — no scrolling to the end to find them. */}
+      <div className="qa-sticky-bar" style={{ position: "sticky", bottom: 10, zIndex: 5, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", padding: "10px 14px", borderRadius: 14, background: "#fff", border: "1.5px solid #E5E7EB", boxShadow: "0 10px 30px rgba(17,24,39,0.12)" }}>
+        <div style={{ flex: "1 1 220px", minWidth: 0 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", fontSize: 13, color: T.ink }}>
+            <strong>{scoredTotal - unanswered.length} of {scoredTotal} answered</strong>
+            <span style={{ color: T.inkMuted }}>Score so far: <strong style={{ color: T.ink }}>{live.score == null ? "—" : `${live.score}%`}</strong></span>
+            {missingSummary.length > 0 && <span style={{ color: "#7A4F00", fontWeight: 700 }}>Still to write: {missingSummary.join(", ")}</span>}
+          </div>
+          <div aria-hidden="true" style={{ marginTop: 6, height: 6, borderRadius: 6, background: "#EEF0F4", overflow: "hidden", maxWidth: 360 }}>
+            <div style={{ width: `${scoredTotal ? ((scoredTotal - unanswered.length) / scoredTotal) * 100 : 100}%`, height: "100%", background: unanswered.length ? "#38aae1" : "#2e7db5", transition: "width 300ms ease" }} />
+          </div>
+          {problems.length > 0 && <div style={{ color: "#B91C1C", fontSize: 12.5, marginTop: 6 }}>{problems.map((p) => <p key={p} style={{ margin: 0 }}>{p}</p>)}</div>}
+        </div>
+        <div className="qa-actions" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {sent ? (
             <>
               <button type="button" className="ci-btn" onClick={onCancel} style={btn("secondary")}>Cancel</button>
@@ -154,7 +185,7 @@ export default function ReviewForm({ visit, onSave, saving, sent = false, onCanc
             </>
           )}
         </div>
-      </section>
+      </div>
     </div>
   );
 }

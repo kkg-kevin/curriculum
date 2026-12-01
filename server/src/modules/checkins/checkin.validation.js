@@ -30,8 +30,11 @@ const listSessionsSchema = z.object({
   view: z.enum(["due", "upcoming", "coming", "reported", "all"]).optional().default("due"),
   hubId: z.string().max(36).optional(),
   staffId: z.string().max(36).optional(),
+  // The calendar's date range (1 Dec 2026).
+  from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   page: z.coerce.number().int().min(1).optional().default(1),
-  limit: z.coerce.number().int().min(1).max(200).optional().default(50),
+  limit: z.coerce.number().int().min(1).max(500).optional().default(50),
 });
 
 // The report: highs, lows, resolutions — each rich text (HTML from the editor; shown through the

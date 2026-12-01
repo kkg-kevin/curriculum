@@ -12,6 +12,7 @@ export const useQaEducators = ({ enabled = true } = {}) => useQuery({ queryKey: 
 export const useQaReviewers = ({ enabled = true } = {}) => useQuery({ queryKey: [...KEY, "reviewers"], queryFn: qaApi.reviewers, staleTime: 60 * 1000, enabled });
 export const useQaSchedules = (params) => useQuery({ queryKey: [...KEY, "schedules", params], queryFn: () => qaApi.schedules(params) });
 export const useQaVisits = (params, { enabled = true } = {}) => useQuery({ queryKey: [...KEY, "visits", params], queryFn: () => qaApi.visits(params), placeholderData: keepPreviousData, enabled });
+export const useQaTodo = ({ enabled = true } = {}) => useQuery({ queryKey: [...KEY, "todo"], queryFn: qaApi.todo, staleTime: 15 * 1000, enabled });
 export const useQaVisit = (id) => useQuery({ queryKey: [...KEY, "visit", id], queryFn: () => qaApi.visit(id), enabled: !!id });
 
 export function useQaMutation(mutationFn, success) {

@@ -102,3 +102,67 @@ test("the report can be written before the planned day (13 Nov 2026), never once
   // Written early, it waits for the parent's approval at once — whatever the planned date.
   assert.equal(R.meetingState({ status: "held", date: "2026-11-25", reportSubmittedAt: new Date() }, today), "awaiting_approval");
 });
+
+// ---- The managers' to-do page (1 Dec 2026) ----
+
+test("each check-in lands on the right to-do list", () => {
+  const today = "2026-12-01";
+  const kind = (m, opts) => R.todoKind({ status: "scheduled", ...m }, today, opts);
+  assert.equal(kind({ date: "2026-11-28" }), "report");
+  assert.equal(kind({ date: "2026-12-04" }), "confirm");
+  assert.equal(kind({ date: "2026-12-04", confirmedAt: new Date() }), null);
+  assert.equal(kind({ date: "2026-12-20" }), null); // more than a week away
+  assert.equal(kind({ status: "missed", date: "2026-11-20" }), "missed");
+  const sent = { status: "held", date: "2026-11-20", reportSubmittedAt: new Date() };
+  assert.equal(kind(sent, { submittedOn: "2026-11-30" }), null); // only a day with the parent
+  assert.equal(kind(sent, { submittedOn: "2026-11-27" }), "approve");
+  assert.equal(kind({ ...sent, approvedAt: new Date() }, { submittedOn: "2026-11-27" }), null);
+});
+
+test("a reminder goes to whoever the check-in is waiting on", () => {
+  const today = "2026-12-01";
+  const target = (m) => R.reminderTarget({ status: "scheduled", ...m }, today);
+  assert.deepEqual(target({ date: "2026-11-28" }), { who: "educators", about: "report" });
+  assert.deepEqual(target({ date: "2026-12-04" }), { who: "parent", about: "confirm" });
+  assert.deepEqual(target({ status: "held", date: "2026-11-20", reportSubmittedAt: new Date() }), { who: "parent", about: "approve" });
+  assert.equal(target({ date: "2026-12-04", confirmedAt: new Date() }).who, null);
+  assert.equal(target({ status: "missed", date: "2026-11-20" }).who, null);
+});
+
+test("our team can rebook a check-in that didn't happen, never a finished one", () => {
+  assert.equal(R.rebookable("missed"), true);
+  assert.equal(R.rebookable("report_due"), true);
+  assert.equal(R.rebookable("upcoming"), true);
+  assert.equal(R.rebookable("approved"), false);
+  assert.equal(R.rebookable("awaiting_approval"), false);
+});
+
+// ---- Automatic check-ins (1 Dec 2026) ----
+
+test("a rule waits for the chosen session, halfway, or the last", () => {
+  const twelve = Array.from({ length: 12 }, (_, i) => ({ id: `s${i + 1}` }));
+  assert.equal(R.triggerSession(twelve, "session", "s6").id, "s6");
+  assert.equal(R.triggerSession(twelve, "halfway").id, "s6");
+  assert.equal(R.triggerSession(twelve.slice(0, 11), "halfway").id, "s6");
+  assert.equal(R.triggerSession(twelve, "last").id, "s12");
+  assert.equal(R.triggerSession(twelve, "session", "gone"), null);
+  assert.equal(R.triggerSession([], "last"), null);
+});
+
+test("the check-ins' window follows the session, never inside the notice period", () => {
+  const today = "2026-12-01"; // families need 3 days: the first day possible is 4 Dec
+  assert.deepEqual(R.autoWindow("2026-12-10", { offsetDays: 2, windowDays: 10 }, today), { windowStart: "2026-12-12", windowEnd: "2026-12-21" });
+  // A short window that ends before families could be given notice: nothing.
+  assert.deepEqual(R.autoWindow("2026-11-30", { offsetDays: 0, windowDays: 3 }, today), { skip: true });
+  // Session just taught: pushed to the first day families can be given; at least 5 days kept.
+  assert.deepEqual(R.autoWindow("2026-11-29", { offsetDays: 0, windowDays: 7 }, today), { windowStart: "2026-12-04", windowEnd: "2026-12-08" });
+  assert.deepEqual(R.autoWindow("2026-11-28", { offsetDays: 2, windowDays: 10 }, today), { windowStart: "2026-12-04", windowEnd: "2026-12-09" });
+  // Long gone: nothing.
+  assert.deepEqual(R.autoWindow("2026-10-01", { offsetDays: 2, windowDays: 10 }, today), { skip: true });
+});
+
+test("a class's round is set up two weeks before the class reaches the session", () => {
+  assert.equal(R.classRoundDue("2026-12-15", "2026-12-01"), true);
+  assert.equal(R.classRoundDue("2026-12-16", "2026-12-01"), false);
+  assert.equal(R.classRoundDue("2026-11-20", "2026-12-01"), true);
+});

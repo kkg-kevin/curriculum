@@ -14,6 +14,7 @@ export const useDueCheckins = ({ enabled = true, refetchInterval } = {}) => useQ
 export const useCheckinSchedules = (params, { enabled = true } = {}) => useQuery({ queryKey: [...KEY, "schedules", params], queryFn: () => checkinsApi.schedules(params), enabled });
 export const useCheckinSessions = (params) => useQuery({ queryKey: [...KEY, "sessions", params], queryFn: () => checkinsApi.sessions(params), placeholderData: keepPreviousData });
 export const useCheckinTasks = (params) => useQuery({ queryKey: [...KEY, "tasks", params], queryFn: () => checkinsApi.tasks(params), placeholderData: keepPreviousData });
+export const useCheckinTodo = ({ enabled = true } = {}) => useQuery({ queryKey: [...KEY, "todo"], queryFn: checkinsApi.todo, staleTime: 15 * 1000, enabled });
 export const useCheckinSession = (id) => useQuery({ queryKey: [...KEY, "session", id], queryFn: () => checkinsApi.session(id), enabled: !!id });
 
 export function useCheckinMutation(mutationFn, success) {

@@ -130,7 +130,9 @@ function LinkPopover({ editor, onClose }) {
   );
 }
 
-export default function RichTextEditor({ value, onChange, minHeight = 120, maxHeight = 260 }) {
+// `compact` (1 Dec 2026): a short toolbar — bold, italic, underline, lists, link, picture — for
+// forms with several editors stacked (QA reviews, check-in reports).
+export default function RichTextEditor({ value, onChange, minHeight = 120, maxHeight = 260, compact = false }) {
   const [uploading, setUploading] = useState(false);
   const { upload: uploadVideo, cancel: cancelVideo, uploading: uploadingVideo, progress: videoProgress } = useFileUpload();
   const [linkOpen, setLinkOpen] = useState(false);
@@ -254,13 +256,15 @@ export default function RichTextEditor({ value, onChange, minHeight = 120, maxHe
         <ToolbarButton title="Undo" disabled={!state.canUndo} onClick={() => editor.chain().focus().undo().run()}>↶</ToolbarButton>
         <ToolbarButton title="Redo" disabled={!state.canRedo} onClick={() => editor.chain().focus().redo().run()}>↷</ToolbarButton>
         <ToolbarDivider />
-        <ToolbarButton title="Heading 2" active={state.heading2} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}>H2</ToolbarButton>
-        <ToolbarButton title="Heading 3" active={state.heading3} onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}>H3</ToolbarButton>
-        <ToolbarDivider />
+        {!compact && <>
+          <ToolbarButton title="Heading 2" active={state.heading2} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}>H2</ToolbarButton>
+          <ToolbarButton title="Heading 3" active={state.heading3} onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}>H3</ToolbarButton>
+          <ToolbarDivider />
+        </>}
         <ToolbarButton title="Bold" active={state.bold} onClick={() => editor.chain().focus().toggleBold().run()}>B</ToolbarButton>
         <ToolbarButton title="Italic" active={state.italic} onClick={() => editor.chain().focus().toggleItalic().run()}><em>i</em></ToolbarButton>
         <ToolbarButton title="Underline" active={state.underline} onClick={() => editor.chain().focus().toggleUnderline().run()}><span style={{ textDecoration: "underline" }}>U</span></ToolbarButton>
-        <ToolbarButton title="Strikethrough" active={state.strike} onClick={() => editor.chain().focus().toggleStrike().run()}><span style={{ textDecoration: "line-through" }}>S</span></ToolbarButton>
+        {!compact && <ToolbarButton title="Strikethrough" active={state.strike} onClick={() => editor.chain().focus().toggleStrike().run()}><span style={{ textDecoration: "line-through" }}>S</span></ToolbarButton>}
         <ToolbarDivider />
         <ToolbarButton title="Bullet list" active={state.bulletList} onClick={() => editor.chain().focus().toggleBulletList().run()}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="4" cy="6" r="1.5" fill="currentColor"/><circle cx="4" cy="12" r="1.5" fill="currentColor"/><circle cx="4" cy="18" r="1.5" fill="currentColor"/><line x1="9" y1="6" x2="20" y2="6" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/><line x1="9" y1="12" x2="20" y2="12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/><line x1="9" y1="18" x2="20" y2="18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>
@@ -268,20 +272,24 @@ export default function RichTextEditor({ value, onChange, minHeight = 120, maxHe
         <ToolbarButton title="Numbered list" active={state.orderedList} onClick={() => editor.chain().focus().toggleOrderedList().run()}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><text x="1" y="8" fontSize="7" fill="currentColor">1</text><text x="1" y="15" fontSize="7" fill="currentColor">2</text><text x="1" y="22" fontSize="7" fill="currentColor">3</text><line x1="9" y1="6" x2="20" y2="6" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/><line x1="9" y1="12" x2="20" y2="12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/><line x1="9" y1="18" x2="20" y2="18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>
         </ToolbarButton>
+        {!compact && <>
         <ToolbarButton title="Quote" active={state.blockquote} onClick={() => editor.chain().focus().toggleBlockquote().run()}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M7 7H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h2v2a2 2 0 0 1-2 2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M17 7h-3a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h2v2a2 2 0 0 1-2 2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
         </ToolbarButton>
         <ToolbarButton title="Code block" active={state.codeBlock} onClick={() => editor.chain().focus().toggleCodeBlock().run()}>{"</>"}</ToolbarButton>
         <ToolbarButton title="Horizontal rule" onClick={() => editor.chain().focus().setHorizontalRule().run()}>―</ToolbarButton>
+        </>}
         <ToolbarDivider />
         <ToolbarButton title="Link" active={state.link} onClick={() => setLinkOpen((v) => !v)}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
         </ToolbarButton>
         {linkOpen && <LinkPopover editor={editor} onClose={() => setLinkOpen(false)} />}
+        {!compact && <>
         <ToolbarButton title="Table" active={state.table} onClick={() => setTableMenuOpen((v) => !v)}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" strokeWidth="2"/><line x1="3" y1="9" x2="21" y2="9" stroke="currentColor" strokeWidth="2"/><line x1="3" y1="15" x2="21" y2="15" stroke="currentColor" strokeWidth="2"/><line x1="9" y1="3" x2="9" y2="21" stroke="currentColor" strokeWidth="2"/></svg>
         </ToolbarButton>
         {tableMenuOpen && <TableMenu editor={editor} onClose={() => setTableMenuOpen(false)} />}
+        </>}
         <ToolbarButton title="Insert image" disabled={uploading} onClick={() => fileInputRef.current?.click()}>
           {uploading ? (
             <span style={{ width: "12px", height: "12px", border: "2px solid rgba(37,71,106,0.3)", borderTopColor: "#25476a", borderRadius: "50%", display: "inline-block", animation: "asm-rte-spin 0.7s linear infinite" }} />
@@ -289,6 +297,7 @@ export default function RichTextEditor({ value, onChange, minHeight = 120, maxHe
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" strokeWidth="2"/><circle cx="8.5" cy="8.5" r="1.5" stroke="currentColor" strokeWidth="2"/><path d="M21 15l-5-5L5 21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
           )}
         </ToolbarButton>
+        {!compact && <>
         <ToolbarButton title="Insert video" disabled={uploadingVideo} onClick={() => videoInputRef.current?.click()}>
           {uploadingVideo ? (
             <span style={{ width: "12px", height: "12px", border: "2px solid rgba(37,71,106,0.3)", borderTopColor: "#25476a", borderRadius: "50%", display: "inline-block", animation: "asm-rte-spin 0.7s linear infinite" }} />
@@ -296,6 +305,7 @@ export default function RichTextEditor({ value, onChange, minHeight = 120, maxHe
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="2" y="4" width="20" height="16" rx="2" stroke="currentColor" strokeWidth="2"/><path d="M10 9l5 3-5 3V9z" fill="currentColor"/></svg>
           )}
         </ToolbarButton>
+        </>}
         <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={handleFilePicked} style={{ display: "none" }} />
         <input ref={videoInputRef} type="file" accept={VIDEO_MIME_TYPES.join(",")} onChange={handleVideoFilePicked} style={{ display: "none" }} />
       </div>

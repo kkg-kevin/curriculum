@@ -70,6 +70,19 @@ const QaNotifications = {
     });
   },
 
+  // An admin nudges the reviewer about a review that's overdue (from the to-do page, 1 Dec 2026).
+  // Once a day at most per visit.
+  async reviewReminder(visit, teacherName, fromName, today) {
+    await deliver(visit.reviewerId, {
+      type: "qa_review_reminder",
+      title: "A QA review is waiting for you",
+      message: `${fromName || "Your admin"} is asking for the review of ${teacherName} from the visit on ${day(visit.scheduledDate)}. Fill it in and send it when you can.`,
+      payload: { route: await reviewerRoute(visit.reviewerId, visit.id), visitId: visit.id },
+      dedupeKey: `qa_review_reminder:${visit.id}:${today}`,
+      ownerAdminId: visit.ownerAdminId,
+    });
+  },
+
   // The educator replied — to the reviewer, and to the educator's supervisor when that's someone else.
   async replied(visit, teacher) {
     const name = [teacher?.firstName, teacher?.lastName].filter(Boolean).join(" ") || "The educator";

@@ -89,7 +89,9 @@ async function getHubs(scope) {
     };
   }).sort((a, b) => b.learners - a.learners);
 
-  return { period, hubs };
+  // Each learner once (1 Dec 2026): a learner at two hubs is in both rows, not twice in the total.
+  const totalLearners = new Set(scope.links.map((l) => l.learnerId)).size;
+  return { period, hubs, totalLearners };
 }
 
 module.exports = { getHubs };

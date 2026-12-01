@@ -37,4 +37,29 @@ function taskState(task, today) {
   return task.dueDate === today ? "due" : "open";
 }
 
-module.exports = { sessionState, reportProblems, hasContent, taskState, REPORT_FIELDS };
+// ---- The admin's work page (1 Dec 2026) ----
+
+const dayDiff = (from, to) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000);
+
+// How the work page reads a check-in: an open one whose day has passed is overdue, on its day
+// it's due today. (`sessionState` keeps "due" for both — the other portals use it.)
+function workState(session, today) {
+  const state = sessionState(session, today);
+  if (state !== "due") return state;
+  return session.scheduledDate < today ? "overdue" : "due_today";
+}
+
+// How many days late an unwritten report (or an open task) is; 0 when it isn't.
+const sessionDaysLate = (session, today) => (session.status !== "reported" && session.scheduledDate < today ? dayDiff(session.scheduledDate, today) : 0);
+const taskDaysLate = (task, today) => (task.status !== "done" && task.dueDate < today ? dayDiff(task.dueDate, today) : 0);
+
+// Who a reminder about a check-in's report goes to, or why it can't be sent: its Account Manager
+// and Training Lead (never the person reminding), from its day until the report is in.
+function reportReminderTargets(session, today, byUserId) {
+  if (session.status === "reported") return { userIds: [], reason: "The report is already in" };
+  if (session.scheduledDate > today) return { userIds: [], reason: "The check-in hasn't happened yet" };
+  const userIds = [...new Set([session.accountManagerId, session.trainingLeadId].filter((id) => id && id !== byUserId))];
+  return userIds.length ? { userIds } : { userIds: [], reason: "This report is yours to write" };
+}
+
+module.exports = { sessionState, reportProblems, hasContent, taskState, REPORT_FIELDS, workState, sessionDaysLate, taskDaysLate, reportReminderTargets, dayDiff };

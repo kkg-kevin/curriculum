@@ -32,7 +32,8 @@ export default function HubsTab({ data, onFocusHub }) {
   if (data.hidden) return <Note>Hubs are compared for your workspace&apos;s admins.</Note>;
   const hubs = data.hubs.filter((h) => h.learners > 0 || h.educators > 0);
   if (!hubs.length) return <Card><Empty>No hub has learners in this view.</Empty></Card>;
-  const totalLearners = hubs.reduce((n, h) => n + h.learners, 0);
+  // Each learner once — the server's count (a learner at two hubs is in both rows).
+  const totalLearners = data.totalLearners ?? hubs.reduce((n, h) => n + h.learners, 0);
   const weakest = Object.fromEntries(COLUMNS.map((c) => {
     const known = hubs.filter((h) => h[c.key] != null);
     if (known.length < 2) return [c.key, null];

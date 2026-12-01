@@ -1608,9 +1608,17 @@ const ReportService = {
     });
 
     return {
-      hubCount: hubs.length,
+      // Counted the way the dashboard counts them (1 Dec 2026): active learning hubs (the Home
+      // Learning holder isn't one), and each learner once — a learner at two hubs has two links.
+      hubCount: hubs.filter((h) => (h.status || "active") === "active" && !h.isHomeLearning).length,
       classCount: classes.length,
-      activeLearnerCount: activeLinks.length,
+      // …and not educators in training (their own learner records), as Reports & Analytics counts.
+      activeLearnerCount: await (async () => {
+        const ids = [...new Set(activeLinks.map((l) => l.learnerId))];
+        if (!ids.length) return 0;
+        const trainees = new Set(await db("learners").whereIn("id", ids).whereNotNull("teacherId").pluck("id"));
+        return ids.filter((id) => !trainees.has(id)).length;
+      })(),
       reportStats: { published: publishedFinals.length, draft: draftFinals.length },
       completionStats,
       averageScore,

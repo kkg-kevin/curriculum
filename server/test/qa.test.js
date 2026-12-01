@@ -99,3 +99,32 @@ test("where a visit stands, and whether the educator and hub may see it", () => 
   assert.equal(visibleToVisited({ status: "submitted", visitType: "surprise" }), true);
   assert.equal(visibleToVisited({ status: "cancelled", visitType: "announced" }), false);
 });
+
+// ---- The reviewers' to-do page (1 Dec 2026) ----
+const Q = require("../src/modules/qa/qa.rules");
+
+test("an educator needs a visit with none planned and no report in 90 days", () => {
+  const today = "2026-12-01";
+  assert.equal(Q.needsVisit({ lastReportDate: null }, today), true);
+  assert.equal(Q.needsVisit({ lastReportDate: null, hasOpenVisit: true }, today), false);
+  assert.equal(Q.needsVisit({ lastReportDate: "2026-09-02" }, today), false); // 90 days ago exactly
+  assert.equal(Q.needsVisit({ lastReportDate: "2026-09-01" }, today), true);
+  assert.equal(Q.daysBetween("2026-11-28", "2026-12-01"), 3);
+});
+
+test("reviewers read an open visit as due today or overdue", () => {
+  const today = "2026-12-01";
+  assert.equal(Q.reviewerState({ status: "open", scheduledDate: "2026-12-01" }, today), "due_today");
+  assert.equal(Q.reviewerState({ status: "open", scheduledDate: "2026-11-20" }, today), "overdue");
+  assert.equal(Q.reviewerState({ status: "open", scheduledDate: "2026-12-05" }, today), "upcoming");
+  assert.equal(Q.reviewerState({ status: "submitted", scheduledDate: "2026-11-20" }, today), "submitted");
+});
+
+test("the weakest area is the lowest section average across earlier reports", () => {
+  const visits = [
+    { sectionScores: [{ title: "Planning", score: 80 }, { title: "Behaviour", score: 50 }] },
+    { sectionScores: [{ title: "Planning", score: 60 }, { title: "Behaviour", score: 70 }, { title: "Feedback", score: null }] },
+  ];
+  assert.deepEqual(Q.weakestSection(visits), { title: "Behaviour", score: 60, visits: 2 });
+  assert.equal(Q.weakestSection([]), null);
+});

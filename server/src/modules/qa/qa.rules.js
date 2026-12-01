@@ -153,6 +153,50 @@ function visitState(visit, today) {
   return visit.scheduledDate <= today ? "due" : "upcoming";
 }
 
+// ---- The reviewers' to-do page (1 Dec 2026) ----
+
+// An educator with no report in this many days, and no visit planned, needs one.
+const NEEDS_VISIT_DAYS = 90;
+
+// Whole days from one "YYYY-MM-DD" to another (positive when `to` is later).
+function daysBetween(from, to) {
+  if (!from || !to) return null;
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000);
+}
+
+// Whether an educator needs a visit: none planned (open, any date), and no report in the last
+// NEEDS_VISIT_DAYS — or never one.
+function needsVisit({ lastReportDate = null, hasOpenVisit = false }, today, days = NEEDS_VISIT_DAYS) {
+  if (hasOpenVisit) return false;
+  if (!lastReportDate) return true;
+  return daysBetween(lastReportDate, today) > days;
+}
+
+// How a reviewer reads a visit's state: an open visit whose day has passed is overdue, on its day
+// it's due today. (`visitState` keeps "due" for both — the educator's and hub's screens use it.)
+function reviewerState(visit, today) {
+  const state = visitState(visit, today);
+  if (state !== "due") return state;
+  return visit.scheduledDate < today ? "overdue" : "due_today";
+}
+
+// The educator's weakest area across their earlier reports: each section's average score (by
+// title — templates change, titles mostly don't), the lowest one seen in at least `minVisits`.
+function weakestSection(visits, { minVisits = 1 } = {}) {
+  const totals = new Map();
+  for (const v of visits || []) {
+    for (const s of v.sectionScores || []) {
+      if (s?.score == null || !s.title) continue;
+      const t = totals.get(s.title) || { title: s.title, sum: 0, n: 0 };
+      t.sum += Number(s.score); t.n += 1;
+      totals.set(s.title, t);
+    }
+  }
+  const ranked = [...totals.values()].filter((t) => t.n >= minVisits).map((t) => ({ title: t.title, score: Math.round((t.sum / t.n) * 10) / 10, visits: t.n }))
+    .sort((a, b) => a.score - b.score || a.title.localeCompare(b.title));
+  return ranked[0] || null;
+}
+
 // What the educator (and the hub) may know of a visit: a report once it's in; an announced visit
 // beforehand; a surprise visit, or a cancelled one, not at all until then.
 function visibleToVisited(visit) {
@@ -162,4 +206,5 @@ function visibleToVisited(visit) {
 
 module.exports = {
   normaliseTemplate, templateProblems, scoreReview, reviewProblems, cleanAnswers, visitState, visibleToVisited, hasContent,
+  NEEDS_VISIT_DAYS, daysBetween, needsVisit, reviewerState, weakestSection,
 };

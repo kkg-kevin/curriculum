@@ -49,6 +49,25 @@ const roundUpdateSchema = z.object({
 const listMeetingsSchema = z.object({
   view: z.enum(["coming", "todo", "done", "reports", "all"]).optional().default("coming"),
   roundId: z.string().max(36).optional(),
+  // The managers' Check-ins list and calendar (1 Dec 2026).
+  hubId: z.string().max(36).optional(),
+  classId: z.string().max(36).optional(),
+  teacherId: z.string().max(36).optional(),
+  state: z.enum(["upcoming", "today", "report_due", "awaiting_approval", "approved", "missed", "cancelled", "unconfirmed"]).optional(),
+  from: date().optional(),
+  to: date().optional(),
+});
+
+// The set-up form's running count of free times (1 Dec 2026): the window so far, no families.
+const capacitySchema = z.object({
+  classId: id("Choose the class"),
+  windowStart: date().optional(),
+  windowEnd: date().optional(),
+  days: z.array(z.enum(WEEKDAYS)).optional().default([]),
+  dayStart: time(),
+  dayEnd: time(),
+  minutes: z.coerce.number().int().min(5).max(240),
+  gapMinutes: z.coerce.number().int().min(0).max(120).optional().default(0),
 });
 
 const timeSchema = z.object({ date: date("Choose a day"), startTime: time("Choose a time") });
@@ -67,7 +86,34 @@ const reportSchema = z.object({
 const approveSchema = z.object({ comment: z.string().max(2000, "Your note is too long").optional().nullable() });
 const missedSchema = z.object({ missed: z.boolean().optional().default(true) });
 
+// An automatic check-in rule (1 Dec 2026, mentor-checkin.automation.js): when (a session of the
+// course, halfway, or the last; by the class's timetable or each learner), then the round's settings.
+const ruleSchema = z.object({
+  courseId: id("Choose the course"),
+  trigger: z.enum(["class", "learner"], { message: "Class timetable or each learner?" }),
+  point: z.enum(["session", "halfway", "last"]).optional().default("session"),
+  sessionId: z.string().max(36).optional().nullable(),
+  offsetDays: z.coerce.number().int().min(0, "Can't start before the session").max(60, "At most 60 days after").optional().default(2),
+  windowDays: z.coerce.number().int().min(3, "Give the check-ins at least 3 days").max(60, "At most 60 days").optional().default(10),
+  days: z.array(z.enum(WEEKDAYS)).min(1, "Choose at least one day of the week"),
+  dayStart: time("Choose when the day's check-ins start"),
+  dayEnd: time("Choose when the day's check-ins end"),
+  minutes: z.coerce.number().int().min(5).max(240),
+  gapMinutes: z.coerce.number().int().min(0).max(120).optional().default(0),
+  spread: z.enum(["spread", "earliest"]).optional().default("spread"),
+  format: z.enum(["online", "in_person"], { message: "Online or in person?" }),
+  meetingLink: meetingLinkSchema.optional().nullable().transform((v) => v || null),
+  location: z.string().trim().max(255).optional().nullable().transform((v) => v || null),
+  templateId: z.string().max(36).optional().nullable().transform((v) => v || null),
+  skipRecentDays: z.coerce.number().int().min(0).max(180).optional().default(21),
+}).superRefine((v, ctx) => {
+  if (v.point === "session" && !v.sessionId) ctx.addIssue({ code: "custom", path: ["sessionId"], message: "Choose the session" });
+});
+const ruleStatusSchema = z.object({ status: z.enum(["active", "paused"]) });
+const pauseClassSchema = z.object({ paused: z.boolean() });
+
 module.exports = {
-  previewSchema, roundSchema, roundUpdateSchema, listMeetingsSchema, timeSchema, reportSchema, approveSchema, missedSchema,
+  ruleSchema, ruleStatusSchema, pauseClassSchema,
+  previewSchema, roundSchema, roundUpdateSchema, listMeetingsSchema, capacitySchema, timeSchema, reportSchema, approveSchema, missedSchema,
   templateSchema, templateStatusSchema,
 };

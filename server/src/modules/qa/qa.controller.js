@@ -44,4 +44,10 @@ module.exports = {
   cancelVisit: asyncHandler(async (req, res) => ok(res, await QaService.cancelVisit(req, req.params.id))),
   saveReview: asyncHandler(async (req, res) => ok(res, await QaService.saveReview(req, req.params.id, parse(V.reviewSchema, req.body)))),
   saveReply: asyncHandler(async (req, res) => ok(res, await QaService.saveReply(req, req.params.id, parse(V.replySchema, req.body)))),
+
+  // The to-do page, reminders and planning several educators at once (1 Dec 2026).
+  todo: asyncHandler(async (req, res) => ok(res, await QaService.todo(req))),
+  remindReviewer: asyncHandler(async (req, res) => ok(res, await QaService.remindReviewer(req, req.params.id))),
+  bulkCreateVisits: asyncHandler(async (req, res) => ok(res, await QaService.bulkCreateVisits(req, parse(V.bulkVisitSchema, req.body)), 201)),
+  bulkCreateSchedules: asyncHandler(async (req, res) => ok(res, await QaService.bulkCreateSchedules(req, parse(V.bulkScheduleSchema, req.body)), 201)),
 };

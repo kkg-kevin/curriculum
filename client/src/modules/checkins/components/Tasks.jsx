@@ -5,7 +5,8 @@ import { useCheckinMutation } from "../hooks/useCheckins";
 import { checkinsApi } from "../services/checkinsApi";
 import RichTextEditor from "../../assessments/components/RichTextEditor";
 import RichContent, { isEmptyHtml, stripHtml } from "../../assessments/components/RichContent";
-import { Pill, TASK_STATE, T, btn, control, formatDate, hint, label, useCheckinsBase } from "../shared";
+import { T, btn, control, formatDate, hint, label, taskWork, useCheckinsBase } from "../shared";
+import { StatePill } from "../../../components/ui/Workbench";
 
 import { askConfirm } from "../../../components/ui/AskDialog";
 // A task is rich text; where it has to be one line (a confirm box, a screen reader label), plain.
@@ -37,7 +38,7 @@ export function TaskRow({ task, onEdit, onRemove, showCheckin = false }) {
           <RichContent html={task.title} emptyText="—" />
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", marginTop: 4, fontSize: 12.5, color: T.inkMuted }}>
-          <Pill look={TASK_STATE[task.state]} />
+          <StatePill {...taskWork(task)} />
           <span>{task.assigneeName || "—"}</span>
           <span>By {formatDate(task.dueDate)}</span>
           {done && task.doneAt && <span>Done {formatDate(task.doneAt, { day: "numeric", month: "short" })}{task.doneByName ? ` by ${task.doneByName}` : ""}</span>}
@@ -84,7 +85,7 @@ function TaskForm({ session, initial, onDone }) {
       <div>
         <p style={label}>{editing ? "Task" : "New task"}</p>
         <p style={{ ...hint, margin: "0 0 6px" }}>What was agreed — e.g. book the lab every Tuesday.</p>
-        <RichTextEditor value={form.title} onChange={(html) => setForm((f) => ({ ...f, title: html }))} minHeight={70} maxHeight={240} />
+        <RichTextEditor compact value={form.title} onChange={(html) => setForm((f) => ({ ...f, title: html }))} minHeight={70} maxHeight={240} />
       </div>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end" }}>
         <div style={{ flex: "1 1 220px", minWidth: 0 }}>

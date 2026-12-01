@@ -124,7 +124,84 @@ function reportProblems(report) {
   return REPORT_PARTS.filter(([key]) => !hasContent(report?.[key])).map(([, label]) => `Write "${label}"`);
 }
 
+// ---- The managers' to-do page (1 Dec 2026) ----
+
+// A report with the parent this many days without approval is worth a nudge.
+const WITH_PARENT_NUDGE_DAYS = 3;
+// A class with no round ending in this many days (and none to come) has had no check-ins lately.
+const CLASS_QUIET_DAYS = 90;
+// Families who haven't confirmed are worth a nudge from this many days before their check-in.
+const CONFIRM_NUDGE_DAYS = 7;
+
+const dayDiff = (from, to) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000);
+
+// Which to-do list a check-in belongs on, if any, from the manager's side:
+//   report       its day has passed with no report (the educators' to write)
+//   confirm      coming within CONFIRM_NUDGE_DAYS, not confirmed by the parent
+//   missed       marked missed — rebook it, or leave it
+//   approve      the report has waited WITH_PARENT_NUDGE_DAYS+ for the parent's approval
+// `submittedOn` is the Kenyan date the report was sent ("YYYY-MM-DD").
+function todoKind(meeting, today, { submittedOn = null } = {}) {
+  const state = meetingState(meeting, today);
+  if (state === "report_due") return "report";
+  if (state === "missed") return "missed";
+  if ((state === "upcoming" || state === "today") && !meeting.confirmedAt && dayDiff(today, meeting.date) <= CONFIRM_NUDGE_DAYS) return "confirm";
+  if (state === "awaiting_approval" && submittedOn && dayDiff(submittedOn, today) >= WITH_PARENT_NUDGE_DAYS) return "approve";
+  return null;
+}
+
+// Who a reminder about this check-in goes to, or why it can't be sent: the educators while a report
+// is to write (from the check-in's day); the parent while their time is unconfirmed or the report
+// waits for their approval.
+function reminderTarget(meeting, today) {
+  const state = meetingState(meeting, today);
+  if (state === "report_due" || (state === "today" && !meeting.reportSubmittedAt)) return { who: "educators", about: "report" };
+  if (state === "awaiting_approval") return { who: "parent", about: "approve" };
+  if ((state === "upcoming" || state === "today") && !meeting.confirmedAt) return { who: "parent", about: "confirm" };
+  return { who: null, reason: state === "approved" ? "This check-in is finished" : state === "cancelled" ? "This check-in was cancelled" : state === "missed" ? "This check-in was missed — rebook it instead" : "There's nothing to remind anyone about" };
+}
+
+// A manager can rebook a check-in that didn't happen (missed, or past with no report) onto a free
+// time, as well as move one still to come.
+const rebookable = (state) => ["upcoming", "today", "missed", "report_due"].includes(state);
+
+// ---- Automatic check-ins (1 Dec 2026) ----
+
+// A class's round is set up this many days before the class reaches the session — so families
+// hear well ahead (never fewer than MIN_NOTICE_DAYS).
+const AUTO_LEAD_DAYS = 14;
+const AUTO_POINTS = ["session", "halfway", "last"];
+const AUTO_TRIGGERS = ["class", "learner"];
+
+// The session a rule waits for, among the course's sessions in course order: the chosen one, the
+// one halfway through, or the last. null when the course has none (or the chosen one is gone).
+function triggerSession(ordered, point, sessionId = null) {
+  if (!ordered?.length) return null;
+  if (point === "halfway") return ordered[Math.ceil(ordered.length / 2) - 1];
+  if (point === "last") return ordered[ordered.length - 1];
+  return ordered.find((s) => s.id === sessionId) || null;
+}
+
+// The check-ins' window once the session is reached on `reachedOn`: from `offsetDays` after it, for
+// `windowDays` — never before families can be given MIN_NOTICE_DAYS' notice (a window pushed later
+// keeps at least 5 days). `{ skip: true }` when the whole window has already gone.
+function autoWindow(reachedOn, { offsetDays = 2, windowDays = 10 } = {}, today) {
+  const days = Math.max(1, Number(windowDays) || 1);
+  const start = addDays(reachedOn, Math.max(0, Number(offsetDays) || 0));
+  const end = addDays(start, days - 1);
+  const earliest = firstAllowedDate(today);
+  if (end < earliest) return { skip: true };
+  const windowStart = start > earliest ? start : earliest;
+  const minEnd = addDays(windowStart, Math.min(days - 1, 4));
+  return { windowStart, windowEnd: end > minEnd ? end : minEnd };
+}
+
+// Whether a class's round is due to be set up: the session is AUTO_LEAD_DAYS away or nearer (or past).
+const classRoundDue = (triggerDate, today, lead = AUTO_LEAD_DAYS) => addDays(triggerDate, -lead) <= today;
+
 module.exports = {
+  AUTO_LEAD_DAYS, AUTO_POINTS, AUTO_TRIGGERS, triggerSession, autoWindow, classRoundDue,
+  WITH_PARENT_NUDGE_DAYS, CLASS_QUIET_DAYS, CONFIRM_NUDGE_DAYS, todoKind, reminderTarget, rebookable, dayDiff,
   MIN_NOTICE_DAYS, PARENT_CHANGE_MIN_DAYS, POPUP_DAYS, MAX_SLOTS, WEEKDAYS, REPORT_PARTS,
   toMinutes, fromMinutes, weekdayOf, slotKey, firstAllowedDate,
   buildSlots, timesOverlap, isBusy, shuffle, chooseSlots, assignTimes, meetingState, reportProblems, canReportIn,
