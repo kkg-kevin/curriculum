@@ -10,7 +10,7 @@ const errorText = (err) => err?.errors?.[0]?.message || err?.message || "Somethi
 export const useCheckinPeople = ({ enabled = true } = {}) => useQuery({ queryKey: [...KEY, "people"], queryFn: checkinsApi.people, staleTime: 60 * 1000, enabled });
 export const useCheckinHubPeople = (hubId) => useQuery({ queryKey: [...KEY, "hub-people", hubId], queryFn: () => checkinsApi.hubPeople(hubId), enabled: !!hubId, staleTime: 60 * 1000 });
 export const useCheckinHubs = ({ enabled = true } = {}) => useQuery({ queryKey: [...KEY, "hubs"], queryFn: checkinsApi.hubs, staleTime: 60 * 1000, enabled });
-export const useDueCheckins = ({ enabled = true } = {}) => useQuery({ queryKey: [...KEY, "due"], queryFn: checkinsApi.due, enabled });
+export const useDueCheckins = ({ enabled = true, refetchInterval } = {}) => useQuery({ queryKey: [...KEY, "due"], queryFn: checkinsApi.due, enabled, refetchInterval });
 export const useCheckinSchedules = (params, { enabled = true } = {}) => useQuery({ queryKey: [...KEY, "schedules", params], queryFn: () => checkinsApi.schedules(params), enabled });
 export const useCheckinSessions = (params) => useQuery({ queryKey: [...KEY, "sessions", params], queryFn: () => checkinsApi.sessions(params), placeholderData: keepPreviousData });
 export const useCheckinTasks = (params) => useQuery({ queryKey: [...KEY, "tasks", params], queryFn: () => checkinsApi.tasks(params), placeholderData: keepPreviousData });

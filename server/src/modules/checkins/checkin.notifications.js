@@ -26,8 +26,8 @@ async function send(recipientIds, event, ownerAdminId) {
 }
 
 // Where a person reads check-ins, from their own portal (6 Nov 2026): our team in the admin app, the
-// hub's login in the hub portal, a mentor in the teacher portal, a parent in /parent.
-const PORTAL = { admin: "/checkins", collaborator: "/checkins", school: "/school-portal/checkins", teacher: "/teacher-portal/checkins", learner: "/parent/checkins" };
+// hub's login in the hub portal, and a mentor in the teacher portal.
+const PORTAL = { admin: "/checkins", collaborator: "/checkins", school: "/school-portal/checkins", teacher: "/teacher-portal/checkins" };
 async function portalsOf(userIds) {
   const db = require("../../config/db");
   const ids = [...new Set(userIds.filter(Boolean))];

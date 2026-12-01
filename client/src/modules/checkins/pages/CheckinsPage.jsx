@@ -19,7 +19,7 @@ export default function CheckinsPage() {
   // A hub's Account Manager / Training Lead (the hub portal) has just their own check-ins.
   const { user } = useAuth();
   const hubViewer = isHubViewer(user);
-  // An educator or a parent taking part: just the check-ins they're on.
+  // An educator taking part: just the check-ins they're on.
   const participantViewer = isParticipantViewer(user);
   // The hub portal's hub switcher (useSchoolPortalScope) — which hub's check-ins the hub reads.
   const { selectedHubId } = useOutletContext() || {};

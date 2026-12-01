@@ -3,17 +3,15 @@ import { FiChevronDown, FiSearch } from "react-icons/fi";
 import { useCheckinHubPeople } from "../hooks/useCheckins";
 import { T, font, hint, input } from "../shared";
 
-// Who takes part in a hub's check-ins (6 Nov 2026), chosen when they're set up: four groups —
-// our team (admins and staff), the hub's own login, its mentors, and parents of its learners
-// (server: checkin.access.js's participantOptions). Each group has an "everyone" box and a box per
-// person; a long group (parents) can be searched. The hub's Account Manager and Training Lead run
+// Who takes part in a hub's check-ins, chosen when they're set up: our team (admins and staff),
+// the hub's own login, and its mentors. Each group has an "everyone" box and a box per person.
+// The hub's Account Manager and Training Lead run
 // every check-in, so they're always involved and aren't listed.
 
 export const GROUPS = [
   { key: "team", label: "Our team", help: "Admins and staff of this workspace" },
   { key: "hub", label: "The hub", help: "The hub's own login — its admin or manager" },
   { key: "mentors", label: "Mentors", help: "Educators of this hub" },
-  { key: "parents", label: "Parents", help: "Parents of learners enrolled at this hub" },
 ];
 
 function Group({ group, people, selected, onToggle, onSetMany, leads }) {

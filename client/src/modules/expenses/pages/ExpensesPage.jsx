@@ -1,12 +1,13 @@
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { FiCheckCircle, FiCornerUpLeft, FiDollarSign, FiInbox, FiList, FiSettings, FiUser, FiXCircle } from "react-icons/fi";
+import { FiCheckCircle, FiCornerUpLeft, FiDollarSign, FiInbox, FiLink2, FiList, FiSettings, FiUser, FiXCircle } from "react-icons/fi";
 import { BRAND, FONT, HERO_GRADIENT } from "../../../theme/brand";
 import { Tabs } from "../../../components/ui/TabBar";
 import { expensesApi, formatMoney } from "../services/expensesApi";
 import ClaimList from "../components/ClaimList";
 import ClaimView from "../components/ClaimView";
 import SettingsPanel from "../components/SettingsPanel";
+import ByLinkReport from "../components/ByLinkReport";
 import MyExpensesPage from "./MyExpensesPage";
 import { btn } from "../components/ui";
 
@@ -29,7 +30,7 @@ export default function ExpensesPage({ mode = "admin" }) {
 
   const toDecide = claims.filter((c) => PENDING.has(c.status) && c.canDecide);
   const waitingOthers = claims.filter((c) => PENDING.has(c.status) && !c.canDecide);
-  const toPay = claims.filter((c) => c.status === "approved");
+  const toPay = claims.filter((c) => ["approved", "partially_paid"].includes(c.status));
   const TABS = supervisor
     ? [
       { key: "review", label: "To review", icon: FiInbox, count: toDecide.length || null, alert: toDecide.length > 0 },
@@ -43,6 +44,8 @@ export default function ExpensesPage({ mode = "admin" }) {
       { key: "returned", label: "Sent back", icon: FiCornerUpLeft },
       { key: "rejected", label: "Declined", icon: FiXCircle },
       { key: "all", label: "All", icon: FiList },
+      // Spending by what each expense was linked to (27 Nov 2026).
+      { key: "for", label: "What it was for", icon: FiLink2 },
       ...(options?.canApprove ? [{ key: "settings", label: "Settings", icon: FiSettings }] : []),
     ];
   const tab = TABS.some((t) => t.key === params.get("tab")) ? params.get("tab") : TABS[0].key;
@@ -64,13 +67,15 @@ export default function ExpensesPage({ mode = "admin" }) {
     review: "Nothing waiting for you. Your educators' claims arrive here.",
     done: "No claims reviewed yet.",
     approve: "Nothing waiting for approval.",
-    pay: "Nothing approved and waiting to be paid.",
+    pay: "Nothing approved and waiting for reimbursement.",
     paid: "No claims paid yet.",
     returned: "No claims are with their claimants to change.",
     rejected: "No declined claims.",
     all: "No expense claims yet.",
   };
-  const paidThisMonth = claims.filter((c) => c.status === "paid" && String(c.paidAt || "").slice(0, 7) === new Date().toISOString().slice(0, 7)).reduce((s, c) => s + Number(c.approvedAmount || 0), 0);
+  const month = new Date().toISOString().slice(0, 7);
+  const currency = claims[0]?.currency || "KES";
+  const paidThisMonth = claims.reduce((sum, c) => sum + (c.payments || []).filter((p) => String(p.paidAt || "").slice(0, 7) === month).reduce((s, p) => s + Number(p.amount || 0), 0), 0);
 
   return (
     <div style={{ fontFamily: FONT, display: "grid", gap: 16, gridTemplateColumns: "100%" }}>
@@ -85,8 +90,8 @@ export default function ExpensesPage({ mode = "admin" }) {
             </p>
             <div style={{ display: "flex", gap: 18, flexWrap: "wrap", marginTop: 12, color: "#fff", fontSize: 13 }}>
               <span><strong>{toDecide.length}</strong> to approve</span>
-              <span><strong>{formatMoney(toPay.reduce((s, c) => s + Number(c.approvedAmount || 0), 0))}</strong> to pay</span>
-              <span><strong>{formatMoney(paidThisMonth)}</strong> paid this month</span>
+              <span><strong>{formatMoney(toPay.reduce((s, c) => s + Number(c.balanceAmount ?? c.approvedAmount ?? 0), 0), currency)}</strong> to pay</span>
+              <span><strong>{formatMoney(paidThisMonth, currency)}</strong> paid this month</span>
             </div>
           </div>
           <Link to="/my-expenses" style={{ ...btn, padding: "11px 18px", fontSize: 14, background: "rgba(255,255,255,0.14)", color: "#fff", borderColor: "rgba(255,255,255,0.3)", textDecoration: "none" }}>
@@ -99,7 +104,8 @@ export default function ExpensesPage({ mode = "admin" }) {
 
       {tab === "mine" && <MyExpensesPage embedded />}
       {tab === "settings" && <SettingsPanel />}
-      {tab !== "mine" && tab !== "settings" && (
+      {tab === "for" && <ByLinkReport />}
+      {tab !== "mine" && tab !== "settings" && tab !== "for" && (
         isLoading ? <p style={{ color: BRAND.muted, fontSize: 13 }}>Loading…</p> : (
           <>
             {tab === "approve" && waitingOthers.length > 0 && (

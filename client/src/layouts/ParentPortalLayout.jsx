@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
-import CheckinsDuePopup from "../modules/checkins/components/CheckinsDuePopup";
 import MentorCheckinsPopup from "../modules/mentor-checkins/components/MentorCheckinsPopup";
 import ParentSidebar from "../modules/parent/components/ParentSidebar";
 import Header from "../components/ui/Header";
@@ -64,8 +63,6 @@ export default function ParentPortalLayout() {
         </main>
         <Footer />
       </div>
-      {/* Hub check-ins this parent takes part in (modules/checkins). */}
-      <CheckinsDuePopup />
       <MentorCheckinsPopup />
       {/* General events: the sign-in pop-up (waits for the check-in pop-ups). */}
       <GeneralEventPopup />

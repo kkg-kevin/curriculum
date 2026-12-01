@@ -17,7 +17,7 @@ export const checkinsApi = {
   deleteTemplate: (id) => api.delete(`${BASE}/templates/${id}`).then(data),
   checkDeleteTemplate: (id) => checkDelete(`${BASE}/templates/${id}`),
   hubs: () => api.get(`${BASE}/hubs`).then(data),
-  // Who can take part in a hub's check-ins: { team, hub, mentors, parents } (managers).
+  // Who can take part in a hub's check-ins: { team, hub, mentors } (managers).
   hubPeople: (hubId) => api.get(`${BASE}/hubs/${hubId}/people`).then(data),
   due: () => api.get(`${BASE}/due`).then(data),
 

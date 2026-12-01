@@ -20,7 +20,8 @@ import { childNames, kenyaToday, safeMeetingLink } from "../shared";
 //   attend   a check-in in the next 3 days or today. A parent confirms it or picks another time
 //            without leaving the pop-up; Join on the day of an online one.
 //   approve  (parents) a report waiting for them to read and approve.
-//   write    (educators) a check-in whose day has passed with no report.
+//   write    (educators) a check-in due today with no report. Older check-ins stop prompting after
+//            their planned day.
 // Parents also see the three steps (confirm → meet → approve) with theirs lit up.
 // It waits while the hub check-ins pop-up is showing (one at a time); "Remind me later" hides it
 // until they next sign in (this browser tab).
@@ -154,7 +155,7 @@ export default function MentorCheckinsPopup() {
   }, []);
   const { data: hubDue = [], isFetched: hubFetched } = useDueCheckins({ enabled: allowed && !hubClosed });
   const hubShowing = !hubClosed && (!hubFetched || hubDue.length > 0);
-  const { data: due = [] } = useMentorDue({ enabled: allowed && !dismissed });
+  const { data: due = [] } = useMentorDue({ enabled: allowed && !dismissed, refetchInterval: 60_000 });
   const confirm = useMentorMutation((id) => mentorCheckinsApi.confirm(id), "Thanks — your time is confirmed");
   const [picking, setPicking] = useState(null);
   const navigate = useNavigate();

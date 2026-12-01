@@ -79,6 +79,7 @@ export const ADMIN_SECTIONS = [
           { name: "Bookings", path: "/mentor-bookings?tab=bookings", isDefault: true, match: (l) => l.pathname.startsWith("/mentor-bookings") && (!tabOf(l) || tabOf(l) === "bookings") },
           { name: "Refunds", path: "/mentor-bookings?tab=refunds" },
           { name: "Hub settlements", path: "/mentor-bookings?tab=hubs" },
+          { name: "Credits", path: "/mentor-bookings?tab=credits" },
         ],
       },
       {
@@ -123,6 +124,7 @@ export const ADMIN_SECTIONS = [
           { name: "To pay", path: "/expenses?tab=pay" },
           { name: "Paid", path: "/expenses?tab=paid" },
           { name: "All", path: "/expenses?tab=all" },
+          { name: "What it was for", path: "/expenses?tab=for" },
           { name: "Settings", path: "/expenses?tab=settings" },
         ],
       },

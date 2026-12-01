@@ -96,4 +96,10 @@ module.exports = {
     title: "Expense claim paid",
     message: `${money(claim, claim.approvedAmount)} has been paid back for ${label(claim)}${claim.paymentReference ? ` (ref ${claim.paymentReference})` : ""}.`,
   })),
+
+  partiallyPaid: guarded((claim, { amount, remaining }) => toClaimant(claim, {
+    type: "expense_partially_paid",
+    title: "Part of your expense claim was paid",
+    message: `${money(claim, amount)} has been paid back for ${label(claim)}. ${money(claim, remaining)} is still to come.`,
+  })),
 };

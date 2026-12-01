@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FiAward, FiBookOpen, FiEdit3, FiSearch, FiUser } from "react-icons/fi";
 import Avatar from "../../../components/ui/Avatar";
+import { PeopleList, PeopleTable, ViewSwitcher, cellStyle, mutedText, useViewMode } from "../../../components/ui/PeopleViews";
 import { useTotLearners } from "../hooks/useTot";
 
 // Learners → TOT learners: the workspace's educators in training, as learners — each opens on the
@@ -11,7 +12,10 @@ import { useTotLearners } from "../hooks/useTot";
 
 const T = { ink: "#111827", muted: "#6B7280", faint: "#9CA3AF", border: "#E5E7EB", accent: "#25476a", mid: "#2e7db5", tint: "#e8f5fb", tintBorder: "#a8d5ee" };
 
-const pill = (bg, color, border) => ({ display: "inline-flex", alignItems: "center", gap: 5, padding: "2px 9px", borderRadius: 999, fontSize: 11.5, fontWeight: 700, background: bg, color, border: `1px solid ${border}`, whiteSpace: "nowrap" });
+const pill = (bg, color, border) => ({ display: "inline-flex", alignItems: "center", gap: 5, padding: "3px 9px", borderRadius: 999, fontSize: 11.5, fontWeight: 700, background: bg, color, border: `1px solid ${border}`, whiteSpace: "normal", overflowWrap: "anywhere", minWidth: 0, maxWidth: "100%", boxSizing: "border-box" });
+
+const personName = (row) => [row.firstName, row.lastName].filter(Boolean).join(" ");
+const classSummary = (row) => row.classes.map((c) => `${c.curriculumName} · ${c.className} — ${c.hubName}${c.status === "active" ? "" : " · withdrawn"}`).join("; ");
 
 function StatusPills({ row }) {
   const educatorStatus = row.educator?.status;
@@ -30,6 +34,7 @@ export default function TotLearnersPanel() {
   const navigate = useNavigate();
   const { data: rows = [], isLoading, isError } = useTotLearners();
   const [search, setSearch] = useState("");
+  const [view, setView] = useViewMode("tot-learners.admin");
 
   const shown = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -55,6 +60,7 @@ export default function TotLearnersPanel() {
         <span style={{ marginLeft: "auto", fontSize: 13, color: T.faint }}>
           {isLoading ? "Loading…" : `${shown.length} TOT learner${shown.length === 1 ? "" : "s"}`}
         </span>
+        <ViewSwitcher value={view} onChange={setView} />
       </div>
 
       {isError ? (
@@ -67,6 +73,66 @@ export default function TotLearnersPanel() {
             {search ? "Try a different name." : "Educators show here once they're in training — enrolled from their educator page (Training (TOT)) or signed up for a TOT bootcamp on the website."}
           </p>
         </div>
+      ) : view === "list" ? (
+        <PeopleList>
+          {shown.map((row, index) => (
+            <div key={row.id} role="button" tabIndex={0}
+              onClick={() => navigate(`/learners/${row.id}`)}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate(`/learners/${row.id}`); } }}
+              style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 14, padding: "13px 16px", borderBottom: index < shown.length - 1 ? `1px solid ${T.border}` : "none", cursor: "pointer", minWidth: 0 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, flex: "1 1 220px", minWidth: 0 }}>
+                <Avatar firstName={row.firstName} lastName={row.lastName} photo={row.photo} size={38} />
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: 13.5, fontWeight: 800, color: T.ink, overflowWrap: "anywhere" }}>{personName(row)}</div>
+                  <div style={{ marginTop: 2, fontSize: 11.5, color: T.muted, overflowWrap: "anywhere" }}>{row.educator?.email || row.educator?.phone || "—"}</div>
+                </div>
+              </div>
+              <div style={{ flex: "2 1 260px", minWidth: 0, display: "grid", gap: 5 }}>
+                <StatusPills row={row} />
+                <div style={{ fontSize: 12, color: row.classes.length ? T.muted : T.faint, overflowWrap: "anywhere", lineHeight: 1.45 }}>{classSummary(row) || "Not in a TOT class"}</div>
+              </div>
+              <div style={{ flex: "1 1 150px", minWidth: 0, display: "flex", gap: 12, flexWrap: "wrap", fontSize: 12, color: T.muted }}>
+                <span><FiUser size={12} /> {row.educator?.supervisorName || "No supervisor"}</span>
+                <span><FiAward size={12} color="#16A34A" /> {row.certificates} certificate{row.certificates === 1 ? "" : "s"}</span>
+                {row.toMark > 0 && <span style={{ color: "#B45309", fontWeight: 700 }}><FiEdit3 size={12} /> {row.toMark} to mark</span>}
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", marginLeft: "auto" }}>
+                <Link to={`/learners/${row.id}`} onClick={(e) => e.stopPropagation()} style={{ fontSize: 12, fontWeight: 700, color: T.mid, textDecoration: "none" }}>Learner profile →</Link>
+                {row.educator && <Link to={`/teachers/${row.educator.id}/view`} onClick={(e) => e.stopPropagation()} style={{ fontSize: 12, fontWeight: 700, color: T.accent, textDecoration: "none" }}>Educator page →</Link>}
+              </div>
+            </div>
+          ))}
+        </PeopleList>
+      ) : view === "table" ? (
+        <PeopleTable
+          columns={[
+            { key: "name", label: "TOT learner", sortValue: (r) => personName(r).toLowerCase() },
+            { key: "training", label: "Training", sortValue: (r) => classSummary(r).toLowerCase() },
+            { key: "supervisor", label: "Supervisor", sortValue: (r) => (r.educator?.supervisorName || "").toLowerCase() },
+            { key: "certificates", label: "Certificates", sortValue: (r) => Number(r.certificates || 0), align: "right" },
+            { key: "toMark", label: "To mark", sortValue: (r) => Number(r.toMark || 0), align: "right" },
+            { key: "educator", label: "Educator page" },
+          ]}
+          rows={shown}
+          renderRow={(row) => (
+            <tr key={row.id}>
+              <td style={cellStyle}>
+                <div style={{ display: "flex", alignItems: "center", gap: 9, minWidth: 190 }}>
+                  <Avatar firstName={row.firstName} lastName={row.lastName} photo={row.photo} size={32} />
+                  <div style={{ minWidth: 0 }}>
+                    <Link to={`/learners/${row.id}`} style={{ color: T.ink, fontWeight: 700, textDecoration: "none" }}>{personName(row)}</Link>
+                    <div style={{ fontSize: 11, color: T.faint, overflowWrap: "anywhere" }}>{row.educator?.email || row.educator?.phone || "—"}</div>
+                  </div>
+                </div>
+              </td>
+              <td style={{ ...cellStyle, minWidth: 200, whiteSpace: "normal", overflowWrap: "anywhere" }}>{classSummary(row) || <span style={mutedText}>Not in a TOT class</span>}</td>
+              <td style={cellStyle}>{row.educator?.supervisorName || <span style={mutedText}>None</span>}</td>
+              <td style={{ ...cellStyle, textAlign: "right" }}>{row.certificates || 0}</td>
+              <td style={{ ...cellStyle, textAlign: "right" }}>{row.toMark || 0}</td>
+              <td style={cellStyle}>{row.educator ? <Link to={`/teachers/${row.educator.id}/view`} style={{ color: T.accent, fontWeight: 700, textDecoration: "none", whiteSpace: "nowrap" }}>Open educator →</Link> : <span style={mutedText}>—</span>}</td>
+            </tr>
+          )}
+        />
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))", gap: 14 }}>
           {shown.map((row) => (
@@ -76,7 +142,7 @@ export default function TotLearnersPanel() {
               tabIndex={0}
               onClick={() => navigate(`/learners/${row.id}`)}
               onKeyDown={(e) => { if (e.key === "Enter") navigate(`/learners/${row.id}`); }}
-              style={{ background: "#fff", borderRadius: 16, border: `1.5px solid ${T.border}`, boxShadow: "0 1px 4px rgba(0,0,0,0.06)", padding: "16px 18px", display: "flex", flexDirection: "column", gap: 12, cursor: "pointer", minWidth: 0 }}
+              style={{ background: "#fff", borderRadius: 16, border: `1.5px solid ${T.border}`, boxShadow: "0 1px 4px rgba(0,0,0,0.06)", padding: "16px 18px", display: "flex", flexDirection: "column", gap: 12, cursor: "pointer", minWidth: 0, boxSizing: "border-box", overflow: "hidden" }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
                 <Avatar firstName={row.firstName} lastName={row.lastName} photo={row.photo} size={44} />
@@ -88,7 +154,7 @@ export default function TotLearnersPanel() {
 
               <StatusPills row={row} />
 
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, minWidth: 0 }}>
                 {row.classes.length === 0 ? (
                   <span style={{ fontSize: 12, color: T.faint }}>Not in a TOT class</span>
                 ) : row.classes.map((c) => (

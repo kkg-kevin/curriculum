@@ -7,6 +7,7 @@ import { askConfirm, askText } from "../../../components/ui/AskDialog";
 import { HistoryButton } from "../../activity/components/RecordStamp";
 import { ACTION_WORD, METHOD, errorOf, expensesApi, formatDay, formatMoney, formatWhen, kenyaToday } from "../services/expensesApi";
 import { Modal, ProofFile, StatusPill, btn, danger, hint, input, label, primary } from "./ui";
+import { LinkChip } from "./LinkPicker";
 
 // One expense claim, for whoever may see it: the claimant (edit, send, take back, delete), its
 // supervisor or an approver (approve — turning single lines down if need be —, send back,
@@ -18,25 +19,53 @@ const ROLE_WORD = { admin: "Admin", collaborator: "Staff", teacher: "Educator", 
 function PayForm({ claim, onDone, onCancel }) {
   const [method, setMethod] = useState("mpesa");
   const [reference, setReference] = useState("");
+  const remaining = Number(claim.balanceAmount ?? claim.approvedAmount ?? 0);
+  const [amount, setAmount] = useState(String(remaining));
   const [paidAt, setPaidAt] = useState(kenyaToday());
   const [note, setNote] = useState("");
+  const [attempted, setAttempted] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const pay = useMutation({
-    mutationFn: () => expensesApi.pay(claim.id, { method, reference: reference.trim() || null, paidAt, note: note.trim() || null }),
-    onSuccess: (saved) => { toast.success("Payment recorded"); onDone(saved); },
-    onError: (err) => toast.error(errorOf(err, "Couldn't record the payment")),
+    mutationFn: () => expensesApi.pay(claim.id, { amount: Number(amount), method, reference: reference.trim() || null, paidAt, note: note.trim() || null }),
+    onSuccess: (saved) => { setSaveError(""); toast.success("Payment recorded"); onDone(saved); },
+    onError: (err) => {
+      const message = errorOf(err, "Couldn't record the payment");
+      setSaveError(message);
+      toast.error(message);
+    },
   });
   const needsRef = method === "mpesa" || method === "bank";
+  const amountProblem = !(Number(amount) > 0) ? "Enter an amount above zero."
+    : Number(amount) > remaining ? `The amount can't be more than the ${formatMoney(remaining, claim.currency)} balance.` : null;
+  const referenceProblem = needsRef && !reference.trim()
+    ? method === "mpesa" ? "Enter the M-Pesa transaction code to continue." : "Enter the bank reference to continue."
+    : null;
+  const submit = () => {
+    setAttempted(true);
+    if (amountProblem || referenceProblem) {
+      toast.error(amountProblem || referenceProblem);
+      return;
+    }
+    setSaveError("");
+    pay.mutate();
+  };
   return (
     <section style={{ ...card, padding: 14, display: "grid", gap: 10, gridTemplateColumns: "100%", borderColor: BRAND.skyBorder, background: BRAND.skyTint }}>
-      <h3 style={cardHeading}><FiDollarSign size={13} /> Record the payment — {formatMoney(claim.approvedAmount, claim.currency)}</h3>
+      <h3 style={cardHeading}><FiDollarSign size={13} /> Record a payment · {formatMoney(remaining, claim.currency)} remaining</h3>
       <div style={{ display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 170px), 1fr))" }}>
-        <label style={label}>Paid by
+        <label style={label}>Amount paid
+          <input type="number" inputMode="decimal" min="0.01" max={remaining} step="0.01" style={input} value={amount} onChange={(e) => setAmount(e.target.value)} required aria-invalid={attempted && !!amountProblem} />
+          {attempted && amountProblem && <span style={{ color: BRAND.danger, fontSize: 11.5, fontWeight: 600 }}>{amountProblem}</span>}
+        </label>
+        <label style={label}>Payment method
           <select style={input} value={method} onChange={(e) => setMethod(e.target.value)}>
             {Object.entries(METHOD).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
         </label>
         <label style={label}>{method === "mpesa" ? "M-Pesa code" : method === "bank" ? "Bank reference" : "Reference (optional)"}
-          <input style={input} value={reference} onChange={(e) => setReference(e.target.value)} maxLength={120} placeholder={needsRef ? "Required" : ""} />
+          <input style={input} value={reference} onChange={(e) => setReference(e.target.value)} maxLength={120} placeholder={needsRef ? "Required" : ""} required={needsRef} aria-invalid={attempted && !!referenceProblem} />
+          {attempted && referenceProblem && <span style={{ color: BRAND.danger, fontSize: 11.5, fontWeight: 600 }}>{referenceProblem}</span>}
+          {needsRef && !referenceProblem && <span style={{ color: BRAND.muted, fontSize: 11.5 }}>Required to record this payment.</span>}
         </label>
         <label style={label}>Date paid
           <input type="date" style={input} value={paidAt} max={kenyaToday()} onChange={(e) => setPaidAt(e.target.value)} />
@@ -45,15 +74,16 @@ function PayForm({ claim, onDone, onCancel }) {
       <label style={label}>Note (optional)
         <input style={input} value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} />
       </label>
+      {saveError && <p role="alert" style={{ margin: 0, padding: "9px 11px", borderRadius: 8, border: `1px solid ${BRAND.dangerBorder}`, background: BRAND.dangerTint, color: BRAND.danger, fontSize: 12.5 }}>{saveError}</p>}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <button type="button" style={primary} disabled={pay.isPending || (needsRef && !reference.trim())} onClick={() => pay.mutate()}><FiCheck size={14} /> {pay.isPending ? "Saving…" : "Mark as paid"}</button>
+        <button type="button" style={primary} disabled={pay.isPending} onClick={submit}><FiCheck size={14} /> {pay.isPending ? "Saving…" : Number(amount) >= remaining ? "Record final payment" : "Record partial payment"}</button>
         <button type="button" style={btn} onClick={onCancel}>Cancel</button>
       </div>
     </section>
   );
 }
 
-function Line({ item, claim, reviewing, decision, setDecision }) {
+function Line({ item, claim, reviewing, decision, setDecision, linkable }) {
   const turnedDown = reviewing ? decision?.rejected : item.status === "rejected";
   return (
     <section style={{ ...card, padding: 14, display: "grid", gap: 10, gridTemplateColumns: "100%", opacity: turnedDown ? 0.75 : 1 }}>
@@ -65,6 +95,8 @@ function Line({ item, claim, reviewing, decision, setDecision }) {
             {item.vendor && <><span>·</span><span>{item.vendor}</span></>}
             {item.mpesaCode && <><span>·</span><span style={{ fontFamily: "ui-monospace, monospace", fontWeight: 700, color: BRAND.inkSoft }}>M-Pesa {item.mpesaCode}</span></>}
           </div>
+          {item.linkType ? <div style={{ marginTop: 6 }}><LinkChip item={item} linkable={linkable} /></div>
+            : <div style={{ marginTop: 6, fontSize: 12, color: BRAND.faint, fontStyle: "italic" }}>Not linked to anything</div>}
         </div>
         <div style={{ fontSize: 15, fontWeight: 900, color: BRAND.ink, whiteSpace: "nowrap" }}>{formatMoney(item.amount, claim.currency)}</div>
       </div>
@@ -93,6 +125,9 @@ function Line({ item, claim, reviewing, decision, setDecision }) {
 export default function ClaimView({ id, onClose, onEdit }) {
   const qc = useQueryClient();
   const { data: claim, isLoading, error } = useQuery({ queryKey: ["expenses", "claim", id], queryFn: () => expensesApi.get(id) });
+  // Linked records open from here only for people who see the team's expenses (the admin app).
+  const { data: options } = useQuery({ queryKey: ["expenses", "options"], queryFn: expensesApi.options, staleTime: 5 * 60 * 1000 });
+  const linkable = !!options?.canViewAll;
   const [lineDecisions, setLineDecisions] = useState({});
   const [paying, setPaying] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -174,6 +209,10 @@ export default function ClaimView({ id, onClose, onEdit }) {
     </>
   );
   const hasActions = can.canDelete || can.canWithdraw || can.canEdit || can.canSubmit || can.canDecide || can.canPay;
+  const payments = claim.payments?.length ? claim.payments : claim.status === "paid" && claim.paidAt ? [{
+    amount: claim.approvedAmount, paidAt: claim.paidAt, paidByName: claim.paidByName,
+    paymentMethod: claim.paymentMethod, paymentReference: claim.paymentReference, paymentNote: claim.paymentNote,
+  }] : [];
 
   return (
     <Modal
@@ -188,16 +227,26 @@ export default function ClaimView({ id, onClose, onEdit }) {
           <StatusPill status={claim.status} />
           {claim.hubName && <span style={pill("info")}><FiMapPin size={11} /> {claim.hubName}</span>}
           {claim.selfApproved && <span style={pill("danger")}>Self-approved</span>}
-          <span style={{ marginLeft: "auto", fontSize: 13, color: BRAND.muted }}>
-            Claimed <strong style={{ color: BRAND.ink, fontSize: 15 }}>{formatMoney(claim.totalAmount, claim.currency)}</strong>
-            {claim.approvedAmount != null && claim.approvedAmount !== claim.totalAmount && <> · approved <strong style={{ color: BRAND.ink }}>{formatMoney(claim.approvedAmount, claim.currency)}</strong></>}
-          </span>
           {!can.isClaimant && <HistoryButton type="expense_claims" id={claim.id} label={claim.number || claim.title} />}
         </div>
 
+        <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 150px), 1fr))", gap: 8 }} aria-label="Claim amounts">
+          {[
+            ["Claimed", claim.totalAmount],
+            ["Approved", claim.approvedAmount],
+            ["Paid back", claim.paidAmount || 0],
+            ["Still to pay", claim.approvedAmount == null ? null : claim.balanceAmount ?? claim.approvedAmount],
+          ].map(([labelText, value]) => (
+            <div key={labelText} style={{ ...card, padding: "11px 13px", display: "grid", gap: 4, background: labelText === "Still to pay" && Number(value) > 0 ? BRAND.goldTint : "#fff", borderColor: labelText === "Still to pay" && Number(value) > 0 ? BRAND.goldBorder : BRAND.border }}>
+              <span style={{ fontSize: 10.5, fontWeight: 800, color: BRAND.muted, textTransform: "uppercase", letterSpacing: "0.04em" }}>{labelText}</span>
+              <strong style={{ fontSize: 15, color: BRAND.ink }}>{value == null ? "—" : formatMoney(value, claim.currency)}</strong>
+            </div>
+          ))}
+        </section>
+
         {claim.status === "returned" && claim.returnReason && <div style={{ padding: "10px 12px", borderRadius: 10, background: BRAND.goldTint, border: `1px solid ${BRAND.goldBorder}`, color: BRAND.goldText, fontSize: 13 }}><strong>Sent back:</strong> {claim.returnReason}</div>}
         {claim.status === "rejected" && claim.rejectionReason && <div style={{ padding: "10px 12px", borderRadius: 10, background: BRAND.dangerTint, border: `1px solid ${BRAND.dangerBorder}`, color: BRAND.danger, fontSize: 13 }}><strong>Declined:</strong> {claim.rejectionReason}</div>}
-        {claim.status === "paid" && (
+        {claim.status === "paid" && !payments.length && (
           <div style={{ padding: "10px 12px", borderRadius: 10, background: BRAND.navyTint, border: `1px solid ${BRAND.navyBorder}`, color: BRAND.navy, fontSize: 13 }}>
             <strong>Paid {formatMoney(claim.approvedAmount, claim.currency)}</strong> on {formatDay(claim.paidAt)} by {METHOD[claim.paymentMethod] || claim.paymentMethod}{claim.paymentReference ? ` · ref ${claim.paymentReference}` : ""}{claim.paidByName ? ` · recorded by ${claim.paidByName}` : ""}{claim.paymentNote ? ` — ${claim.paymentNote}` : ""}
           </div>
@@ -206,9 +255,30 @@ export default function ClaimView({ id, onClose, onEdit }) {
         {reviewing && <p style={hint}>Tick any expense you won't pay back and say why — the rest is approved. To have the claimant change something, send it back instead.</p>}
 
         {claim.items.map((item) => (
-          <Line key={item.id} item={item} claim={claim} reviewing={reviewing}
+          <Line key={item.id} item={item} claim={claim} reviewing={reviewing} linkable={linkable}
             decision={lineDecisions[item.id]} setDecision={(d) => setLineDecisions((all) => ({ ...all, [item.id]: d }))} />
         ))}
+
+        {payments.length > 0 && (
+          <section style={{ display: "grid", gap: 8, gridTemplateColumns: "100%" }}>
+            <h3 style={cardHeading}>Payment history</h3>
+            <div style={{ ...card, overflow: "hidden", padding: 0 }}>
+              {payments.map((payment, index) => (
+                <div key={payment.id || `${payment.paidAt}-${index}`} style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap", padding: "11px 14px", borderTop: index ? `1px solid ${BRAND.line}` : 0 }}>
+                  <div style={{ minWidth: 0, flex: "1 1 220px" }}>
+                    <strong style={{ fontSize: 13.5, color: BRAND.ink }}>{formatMoney(payment.amount, claim.currency)}</strong>
+                    <div style={{ marginTop: 3, fontSize: 12, color: BRAND.muted }}>
+                      {METHOD[payment.paymentMethod] || payment.paymentMethod || "Payment"} · {formatDay(payment.paidAt)}
+                      {payment.paymentReference ? ` · ref ${payment.paymentReference}` : ""}
+                    </div>
+                    {(payment.paidByName || payment.paymentNote) && <div style={{ marginTop: 2, fontSize: 12, color: BRAND.inkSoft }}>{[payment.paidByName && `Recorded by ${payment.paidByName}`, payment.paymentNote].filter(Boolean).join(" · ")}</div>}
+                  </div>
+                  <span style={pill("strong")}>Recorded</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {claim.removedFiles?.length > 0 && !can.isClaimant && (
           <section style={{ display: "grid", gap: 8, gridTemplateColumns: "100%" }}>
