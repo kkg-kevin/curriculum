@@ -250,8 +250,17 @@ const ACTION_OVERRIDES = [
   { method: "POST", pattern: /^\/api\/checkins\/schedules$/, module: "checkins-manage", action: "create" },
   { method: "PUT", pattern: /^\/api\/checkins\/schedules\/[^/]+$/, module: "checkins-manage", action: "edit" },
   { method: "POST", pattern: /^\/api\/checkins\/schedules\/[^/]+\/end$/, module: "checkins-manage", action: "edit" },
+  // Reminders from the work page (1 Dec 2026) work on existing check-ins and tasks.
+  { method: "POST", pattern: /^\/api\/checkins\/(sessions|tasks)\/[^/]+\/remind$/, module: "checkins-manage", action: "edit" },
   // Parent–mentor check-ins: drawing a round's times is part of setting it up.
   { method: "POST", pattern: /^\/api\/mentor-checkins\/rounds\/preview$/, module: "mentor-checkins", action: "create" },
+  // The to-do pages (1 Dec 2026): the set-up form's running count is part of setting up; a reminder
+  // is working on an existing record.
+  { method: "POST", pattern: /^\/api\/mentor-checkins\/rounds\/capacity$/, module: "mentor-checkins", action: "create" },
+  { method: "POST", pattern: /^\/api\/mentor-checkins\/meetings\/[^/]+\/remind$/, module: "mentor-checkins", action: "edit" },
+  // Automatic check-in rules (1 Dec 2026): running them now works on existing rules.
+  { method: "POST", pattern: /^\/api\/mentor-checkins\/automation\/run$/, module: "mentor-checkins", action: "edit" },
+  { method: "POST", pattern: /^\/api\/qa\/visits\/[^/]+\/remind$/, module: "qa", action: "edit" },
 ];
 
 // A POST that only works something out without saving it.

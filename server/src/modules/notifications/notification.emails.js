@@ -167,6 +167,8 @@ const EMAIL_TYPES = {
   checkin_due: { label: "A hub check-in of yours is due — write its report", roles: CHECKIN_ROLES, default: true, look: { tone: "info", icon: "document", eyebrow: "Hub check-in" }, path: checkinPath },
   checkin_task_assigned: { label: "You're given a task from a hub check-in", roles: CHECKIN_ROLES, default: true, look: { tone: "info", icon: "check", eyebrow: "Check-in task" }, path: checkinPath },
   checkin_task_due: { label: "A check-in task of yours is due", roles: CHECKIN_ROLES, default: true, look: { tone: "warning", icon: "alert", eyebrow: "Check-in task" }, path: checkinPath },
+  checkin_report_reminder: { label: "An admin reminds you to write a hub check-in's report", roles: CHECKIN_ROLES, default: true, look: { tone: "warning", icon: "pencil", eyebrow: "Hub check-in" }, path: checkinPath },
+  checkin_task_reminder: { label: "An admin reminds you about a check-in task past its deadline", roles: CHECKIN_ROLES, default: true, look: { tone: "warning", icon: "alert", eyebrow: "Check-in task" }, path: checkinPath },
   checkin_invited: { label: "You're invited to a hub's check-ins", roles: CHECKIN_PARTICIPANT_ROLES, default: true, look: { tone: "info", icon: "home", eyebrow: "Hub check-in" }, path: participantCheckinPath },
   checkin_today: { label: "A check-in you're taking part in is today", roles: CHECKIN_PARTICIPANT_ROLES, default: true, look: { tone: "info", icon: "home", eyebrow: "Hub check-in" }, path: participantCheckinPath },
   checkin_report_ready: { label: "The report from a check-in you took part in is ready", roles: CHECKIN_PARTICIPANT_ROLES, default: true, look: { tone: "info", icon: "document", eyebrow: "Check-in report" }, path: participantCheckinPath },
@@ -208,6 +210,12 @@ const EMAIL_TYPES = {
   qa_review_submitted: { label: "A QA report on you is ready", roles: EDUCATOR_ROLES, default: true, look: { tone: "info", icon: "document", eyebrow: "QA report" }, path: (p) => routeOr(p, "/teacher-portal/qa") },
   qa_visit_due: { label: "A QA visit of yours is due — fill in the review", roles: QA_REVIEWER_ROLES, default: true, look: { tone: "info", icon: "document", eyebrow: "QA visit" }, path: (p) => routeOr(p, "/qa") },
   qa_review_reply: { label: "An educator replies to a QA report", roles: QA_REVIEWER_ROLES, default: true, look: { tone: "info", icon: "pencil", eyebrow: "QA report" }, path: (p) => routeOr(p, "/qa") },
+  qa_review_reminder: { label: "An admin reminds you about a QA review that's overdue", roles: QA_REVIEWER_ROLES, default: true, look: { tone: "warning", icon: "alert", eyebrow: "QA visit" }, path: (p) => routeOr(p, "/qa") },
+  mentor_checkin_auto_meeting: { label: "A family's parent check-in is set up automatically", roles: MENTOR_CHECKIN_EDUCATOR_ROLES, default: true, look: { tone: "info", icon: "home", eyebrow: "Parent check-ins" }, path: mentorCheckinPath("/teacher-portal/mentor-checkins") },
+  mentor_checkin_auto_set_up: { label: "Parent check-ins are set up automatically for a class", roles: EVENT_ADMIN_ROLES, default: false, look: { tone: "info", icon: "home", eyebrow: "Parent check-ins" }, path: mentorCheckinPath("/mentor-checkins") },
+  mentor_checkin_auto_problem: { label: "Automatic parent check-ins couldn't be set up", roles: EVENT_ADMIN_ROLES, default: true, look: { tone: "warning", icon: "alert", eyebrow: "Parent check-ins" }, path: mentorCheckinPath("/mentor-checkins") },
+  mentor_checkin_report_reminder: { label: "A reminder to write up a parent check-in", roles: MENTOR_CHECKIN_EDUCATOR_ROLES, default: true, look: { tone: "warning", icon: "pencil", eyebrow: "Parent check-ins" }, path: mentorCheckinPath("/teacher-portal/mentor-checkins") },
+  mentor_checkin_parent_reminder: { label: "A reminder to confirm your mentor check-in or approve its report", roles: MENTOR_CHECKIN_PARENT_ROLES, default: true, look: { tone: "info", icon: "home", eyebrow: "Mentor check-in" }, path: mentorCheckinPath("/parent/mentor-checkins") },
   // Parent feedback on mentors (modules/mentor-reviews/): the "how is the mentor doing?" prompt to a
   // parent (or a TOT learner's own login), and a conduct concern to the admins and the supervisor.
   mentor_review_request: {

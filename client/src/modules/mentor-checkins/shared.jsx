@@ -22,7 +22,7 @@ export const useMentorBase = () => mentorBaseFor(useLocation().pathname);
 export const STATE = {
   upcoming: { label: "Upcoming", bg: "#EFF6FF", color: "#1D4ED8" },
   today: { label: "Today", bg: "#DCFCE7", color: "#166534" },
-  report_due: { label: "Report due", bg: "#FFFBEB", color: "#B45309" },
+  report_due: { label: "Report overdue", bg: "#FFFBEB", color: "#B45309" },
   awaiting_approval: { label: "Waiting for the parent", bg: "#F5F3FF", color: "#6D28D9" },
   approved: { label: "Approved", bg: "#ECFDF5", color: "#047857" },
   missed: { label: "Missed", bg: "#FEF2F2", color: "#B91C1C" },
@@ -51,3 +51,10 @@ export const joinNames = (list) => {
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 };
 export const childNames = (m) => joinNames((m.learners || []).map((l) => l.firstName || l.name));
+
+// A check-in in the shared words of the work pages (components/ui/Workbench.jsx, 1 Dec 2026):
+// Upcoming · Today · Overdue (report) · With the parent · Done · Missed · Cancelled.
+const WORK_STATE = { upcoming: "upcoming", today: "today", report_due: "overdue", awaiting_approval: "with_parent", approved: "done", missed: "missed", cancelled: "cancelled" };
+export const workStateOf = (m) => WORK_STATE[m?.state] || "upcoming";
+// The label a row shows: an overdue report says how late it is.
+export const workLabelOf = (m) => (m?.state === "report_due" && m.daysLate ? `Report overdue · ${m.daysLate === 1 ? "1 day" : `${m.daysLate} days`}` : m?.state === "report_due" ? "Report overdue" : undefined);

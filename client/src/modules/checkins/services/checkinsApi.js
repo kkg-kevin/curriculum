@@ -36,4 +36,9 @@ export const checkinsApi = {
   updateTask: (id, body) => api.put(`${BASE}/tasks/${id}`, body).then(data),
   setTaskStatus: (id, status) => api.put(`${BASE}/tasks/${id}/status`, { status }).then(data),
   deleteTask: (id) => api.delete(`${BASE}/tasks/${id}`).then(data),
+
+  // The work page's to-do list and reminders (1 Dec 2026).
+  todo: () => api.get(`${BASE}/todo`).then(data),
+  remindLeads: (sessionId) => api.post(`${BASE}/sessions/${sessionId}/remind`).then(data),
+  remindTask: (taskId) => api.post(`${BASE}/tasks/${taskId}/remind`).then(data),
 };

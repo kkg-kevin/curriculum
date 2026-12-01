@@ -55,9 +55,23 @@ const listVisitsSchema = z.object({
   view: z.enum(["due", "upcoming", "submitted", "cancelled", "all"]).optional().default("all"),
   teacherId: z.string().max(36).optional(),
   hubId: z.string().max(36).optional(),
+  from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   page: z.coerce.number().int().min(1).optional().default(1),
-  limit: z.coerce.number().int().min(1).max(200).optional().default(30),
+  limit: z.coerce.number().int().min(1).max(500).optional().default(30),
 });
+
+// Planning several educators at once (the Educators table, 1 Dec 2026). No reviewer = each
+// educator's own supervisor; no hub = their one hub when they have just one.
+const ymd = (message) => z.string({ message }).regex(/^\d{4}-\d{2}-\d{2}$/, message);
+const bulkBase = {
+  teacherIds: z.array(z.string().max(36)).min(1, "Choose at least one educator").max(100, "Plan for up to 100 educators at a time"),
+  templateId: z.string({ message: "Choose a template" }).min(1, "Choose a template").max(36),
+  reviewerId: z.string().max(36).optional().nullable(),
+  visitType: z.enum(["announced", "surprise"]).optional().default("announced"),
+};
+const bulkVisitSchema = z.object({ ...bulkBase, scheduledDate: ymd("Choose the day of the visits") });
+const bulkScheduleSchema = z.object({ ...bulkBase, frequency: z.enum(FREQUENCIES, { message: "Choose how often" }), startDate: ymd("Choose the first day") });
 
 const richText = z.string().trim().max(50000, "That part is too long").optional().nullable().transform((v) => v || "");
 
@@ -75,4 +89,4 @@ const reviewSchema = z.object({
 
 const replySchema = z.object({ reply: richText });
 
-module.exports = { templateSchema, templateStatusSchema, scheduleSchema, visitSchema, visitUpdateSchema, listVisitsSchema, reviewSchema, replySchema };
+module.exports = { templateSchema, templateStatusSchema, scheduleSchema, visitSchema, visitUpdateSchema, listVisitsSchema, reviewSchema, replySchema, bulkVisitSchema, bulkScheduleSchema };

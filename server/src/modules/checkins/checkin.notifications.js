@@ -117,6 +117,30 @@ const CheckinNotifications = {
     }).catch((err) => console.error("[checkins] could not send a notification:", err.message));
   },
 
+  // Reminders from the Hub Check-ins to-do page (1 Dec 2026), once a day at most each.
+  // The Account Manager and Training Lead: the report of a check-in that has happened.
+  reportReminder(session, hubName, userIds, fromName, today) {
+    return send(userIds, {
+      type: "checkin_report_reminder",
+      title: "A hub check-in still needs its report",
+      message: `${fromName || "Your admin"} is asking for the report from the ${day(session.scheduledDate)} check-in with ${hubName}: the highs, the lows and the resolutions.`,
+      payload: { route: `/checkins/sessions/${session.id}`, sessionId: session.id },
+      dedupeKey: `checkin_report_reminder:${session.id}:${today}`,
+    }, session.ownerAdminId);
+  },
+
+  // The person a task is for: it's past its deadline.
+  async taskReminder(task, hubName, fromName, today) {
+    await NotificationService._deliver(task.assigneeId, {
+      type: "checkin_task_reminder",
+      title: "A reminder about a check-in task",
+      message: `${fromName || "Your admin"} is asking about "${plainText(task.title)}" (check-in with ${hubName}), due ${day(task.dueDate)}. Mark it done once it's finished.`,
+      payload: { route: `/checkins/sessions/${task.sessionId}`, sessionId: task.sessionId, taskId: task.id },
+      dedupeKey: `checkin_task_reminder:${task.id}:${today}`,
+      ownerAdminId: task.ownerAdminId,
+    }).catch((err) => console.error("[checkins] could not send a notification:", err.message));
+  },
+
   // Its deadline has come (sent once per deadline; checkin.service.js's sendTaskDueNotices).
   async taskDue(task, hubName, today) {
     const late = task.dueDate < today;

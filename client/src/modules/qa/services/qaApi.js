@@ -31,4 +31,10 @@ export const qaApi = {
   cancelVisit: (id) => api.post(`${BASE}/visits/${id}/cancel`).then(data),
   saveReview: (id, body) => api.put(`${BASE}/visits/${id}/review`, body).then(data),
   saveReply: (id, reply) => api.put(`${BASE}/visits/${id}/reply`, { reply }).then(data),
+
+  // The to-do page, reminders and planning several educators at once (1 Dec 2026).
+  todo: () => api.get(`${BASE}/todo`).then(data),
+  remindReviewer: (id) => api.post(`${BASE}/visits/${id}/remind`).then(data),
+  bulkVisits: (body) => api.post(`${BASE}/visits/bulk`, body).then(data),
+  bulkSchedules: (body) => api.post(`${BASE}/schedules/bulk`, body).then(data),
 };

@@ -245,7 +245,8 @@ function Header({ isMobile = false, onMenuClick = () => {}, photo }) {
     if (pathname.startsWith("/supervisor-portal/educators/"))
       return "My Educators";
     // Parent–mentor check-ins, in every app it's in (the list, a round, a check-in).
-    if (pathname.startsWith("/supervisor-portal/checkins/"))
+    // Hub check-ins, in every app it's in (the list, a check-in, its templates).
+    if (/^\/(supervisor-portal\/|teacher-portal\/|school-portal\/|parent\/)?checkins(\/|$)/.test(pathname))
       return "Hub Check-ins";
     if (/^\/(supervisor-portal\/|teacher-portal\/|school-portal\/|parent\/)?mentor-checkins(\/|$)/.test(pathname))
       return pathname.startsWith("/parent") ? "Mentor Check-ins" : "Parent–Mentor Check-ins";

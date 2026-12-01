@@ -23,6 +23,18 @@ router.get("/hubs", ctl.hubs);
 router.get("/hubs/:id/classes", ctl.hubClasses);
 router.get("/classes/:id/people", ctl.classPeople);
 router.post("/rounds/preview", ctl.preview);
+router.post("/rounds/capacity", ctl.capacity);
+
+// Automatic check-ins (1 Dec 2026): rules, managers only.
+router.get("/automation/options", ctl.ruleOptions);
+router.post("/automation/run", ctl.runRules);
+router.route("/automation/rules").get(ctl.listRules).post(ctl.createRule);
+router.route("/automation/rules/:id").put(ctl.updateRule).delete(ctl.deleteRule);
+router.put("/automation/rules/:id/status", ctl.setRuleStatus);
+router.put("/automation/rules/:id/classes/:classId", ctl.pauseRuleClass);
+
+// The managers' to-do page (1 Dec 2026).
+router.get("/todo", ctl.todo);
 
 // The sign-in pop-up (parents and educators).
 router.get("/due", ctl.due);
@@ -40,5 +52,6 @@ router.post("/meetings/:id/cancel", ctl.cancelMeeting);
 router.post("/meetings/:id/missed", ctl.setMissed);
 router.put("/meetings/:id/report", ctl.saveReport);
 router.post("/meetings/:id/approve", ctl.approve);
+router.post("/meetings/:id/remind", ctl.remind);
 
 module.exports = router;

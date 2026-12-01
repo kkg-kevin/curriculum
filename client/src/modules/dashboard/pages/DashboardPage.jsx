@@ -244,8 +244,9 @@ function HealthChart({ trends }) {
             <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: C.faint }} />
             <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: C.faint }} width={42} tickFormatter={(v) => `${v}%`} />
             <Tooltip content={<ChartTip suffix="%" />} />
-            <Line type="monotone" dataKey="attendance" name="Attendance" stroke={C.mid} strokeWidth={2.5} dot={false} connectNulls isAnimationActive={false} />
-            <Line type="monotone" dataKey="onTime" name="On-time work" stroke={C.gold} strokeWidth={2.5} dot={false} connectNulls isAnimationActive={false} />
+            {/* Dots too: a figure for one month alone has no line to draw (1 Dec 2026). */}
+            <Line type="monotone" dataKey="attendance" name="Attendance" stroke={C.mid} strokeWidth={2.5} dot={{ r: 3, fill: C.mid, strokeWidth: 0 }} connectNulls isAnimationActive={false} />
+            <Line type="monotone" dataKey="onTime" name="On-time work" stroke={C.gold} strokeWidth={2.5} dot={{ r: 3, fill: C.gold, strokeWidth: 0 }} connectNulls isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -317,9 +318,10 @@ function GrowthFunnel({ enrolment }) {
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {stages.map(([label, n, color]) => (
           <div key={label} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div style={{ flex: 1, minWidth: 0, height: 34, borderRadius: 10, background: C.canvas, overflow: "hidden", position: "relative" }}>
-              <div style={{ position: "absolute", inset: 0, width: `${Math.max(6, ((n || 0) / top) * 100)}%`, background: color, borderRadius: 10, opacity: 0.92 }} />
-              <span style={{ position: "relative", zIndex: 1, display: "flex", alignItems: "center", height: "100%", padding: "0 12px", fontSize: 12.5, fontWeight: 800, color: "#fff", textShadow: "0 1px 2px rgba(0,0,0,0.15)", whiteSpace: "nowrap" }}>{label}</span>
+            {/* The label beside its bar, so a small (or nil) figure never hides it (1 Dec 2026). */}
+            <span style={{ width: 104, flexShrink: 0, fontSize: 12.5, fontWeight: 800, color: C.ink, whiteSpace: "nowrap" }}>{label}</span>
+            <div style={{ flex: 1, minWidth: 0, height: 26, borderRadius: 8, background: C.canvas, overflow: "hidden", position: "relative" }}>
+              <div style={{ position: "absolute", top: 0, left: 0, bottom: 0, width: n ? `${Math.max(4, (n / top) * 100)}%` : 0, background: color, borderRadius: 8, opacity: 0.92 }} />
             </div>
             <strong style={{ width: 34, textAlign: "right", fontSize: 15, color: C.ink }}>{n || 0}</strong>
           </div>
@@ -427,6 +429,9 @@ export default function DashboardPage() {
   const months = t?.months || [];
   const spark = (key) => months.map((m) => ({ v: m[key] ?? null })).filter((p) => p.v != null);
   const moneySpark = (inc?.months || []).map((m) => ({ v: m.total }));
+  const withAttendance = months.filter((m) => m.attendance != null);
+  const attLast = withAttendance[withAttendance.length - 1] || null;
+  const attPrev = withAttendance[withAttendance.length - 2] || null;
   const [fn, ...ln] = (d?.person?.name || "Admin").split(" ");
   const onToday = (d?.today?.length || 0) + (d?.day?.classes?.length || 0);
 
@@ -434,7 +439,9 @@ export default function DashboardPage() {
     counts.learners != null && { key: "learners", icon: FiUsers, label: "Active learners", value: counts.learners.toLocaleString("en-KE"), color: C.mid, featured: true, spark: spark("active"), delta: newL ? <DeltaPill value={newL.thisMonth - newL.lastMonth} onDark /> : null, sub: newL ? `${newL.thisMonth} new this month` : null, onOpen: () => navigate("/learners") },
     inc && { key: "money", icon: FiDollarSign, label: "Money in this month", value: ksh(inc.inPeriod), color: C.mid, spark: moneySpark, delta: moneyChange != null ? <DeltaPill value={moneyChange} suffix="%" /> : null, sub: "vs last month", onOpen: () => navigate("/billing?tab=payments") },
     inc && { key: "owed", icon: FiCreditCard, label: "Owed to you", value: ksh(inc.owed), color: C.goldText, spark: [], delta: inc.overdue ? <span style={{ padding: "2px 8px", borderRadius: 999, fontSize: 11.5, fontWeight: 800, background: C.goldTint, color: C.goldText }}>{inc.overdue} overdue</span> : null, sub: "unpaid invoices", onOpen: () => navigate("/billing?tab=invoices") },
-    t?.latest?.attendance != null && { key: "attendance", icon: FiCalendar, label: "Attendance", value: `${t.latest.attendance}%`, color: C.sky, spark: spark("attendance"), delta: <DeltaPill value={t.change.attendance} suffix=" pts" />, sub: "this month", onOpen: () => navigate("/reports?tab=attendance") },
+    // Early in a month nothing may be taken yet: show the latest month that has a figure, and say
+    // which (1 Dec 2026 — the card used to disappear on the 1st).
+    attLast && { key: "attendance", icon: FiCalendar, label: "Attendance", value: `${attLast.attendance}%`, color: C.sky, spark: spark("attendance"), delta: attPrev ? <DeltaPill value={Math.round(attLast.attendance - attPrev.attendance)} suffix=" pts" /> : null, sub: attLast === months[months.length - 1] ? "this month" : `in ${attLast.label} · none taken yet this month`, onOpen: () => navigate("/reports?tab=attendance") },
   ].filter(Boolean);
   // Without Reports access, the workspace counts fill the KPI row instead.
   const fallbackKpis = !kpis.length || (kpis.length === 1 && !reports) ? [

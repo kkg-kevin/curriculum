@@ -6,13 +6,16 @@ import { Modal, T, btn, chip, hint, shortDay } from "../shared";
 // Picks another time for a check-in from its round's free times — never one another family has or
 // the educators are busy at (the server's list, checked again on save). A parent's start tomorrow;
 // our team's today. `asParent` words it for the parent.
+// A check-in that didn't happen (missed, or past with no report) is REBOOKED onto a new time (1 Dec
+// 2026) — the same list, which for our team then runs up to 60 days on.
 export default function TimePickerDialog({ meeting, asParent = false, onClose }) {
+  const rebooking = !asParent && ["missed", "report_due"].includes(meeting.state);
   const { data: times = [], isLoading, isError, error } = useFreeTimes(meeting.id);
   const [chosen, setChosen] = useState(null);
   const [problem, setProblem] = useState("");
   const save = useMentorMutation(
     (t) => mentorCheckinsApi.changeTime(meeting.id, { date: t.date, startTime: t.startTime }),
-    asParent ? "Your new time is booked" : "Check-in moved — the family has been told",
+    asParent ? "Your new time is booked" : rebooking ? "Check-in rebooked — the family has been told" : "Check-in moved — the family has been told",
     { toastErrors: false },
   );
   const byDay = useMemo(() => {
@@ -29,7 +32,7 @@ export default function TimePickerDialog({ meeting, asParent = false, onClose })
 
   return (
     <Modal
-      title={asParent ? "Pick another time" : "Move this check-in"}
+      title={asParent ? "Pick another time" : rebooking ? `Rebook the check-in with ${meeting.parentName || "this family"}` : "Move this check-in"}
       onClose={onClose}
       width={620}
       footer={<>
@@ -40,7 +43,7 @@ export default function TimePickerDialog({ meeting, asParent = false, onClose })
       </>}
     >
       <p style={{ ...hint, fontSize: 13, marginTop: 0 }}>
-        Now: <strong style={{ color: T.ink }}>{shortDay(meeting.date)}, {meeting.startTime}–{meeting.endTime}</strong>.{" "}
+        {rebooking ? "Was" : "Now"}: <strong style={{ color: T.ink }}>{shortDay(meeting.date)}, {meeting.startTime}–{meeting.endTime}</strong>{rebooking ? (meeting.state === "missed" ? " (missed)" : " (not written up)") : ""}.{" "}
         {asParent ? "These are the times still free — the mentor is told of your new time." : "These are the round's times still free. The family is told and asked to confirm again."}
       </p>
       {isLoading && <p style={hint}>Finding free times…</p>}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { FiAward, FiLock, FiX, FiChevronRight, FiStar, FiTarget, FiMaximize2 } from "react-icons/fi";
+import { FiAward, FiX, FiChevronRight, FiChevronDown, FiTarget, FiMaximize2, FiCheck, FiPlay, FiClock, FiBookOpen, FiMap } from "react-icons/fi";
 import CertificateViewer from "./CertificateViewer";
 import { certificateFields, formatCertificateDate, KIND_LABELS } from "../utils/certificate";
 
@@ -44,7 +44,6 @@ const MILESTONES = [
 const KIND_COLOR = { course: SKY, module: "#D97706", pathway: "#7C3AED", bootcamp: "#059669" };
 const NEW_FOR_DAYS = 14;
 const COLLECTION_PREVIEW = 6;
-const NEXT_PREVIEW = 3;
 
 const isNew = (issuedAt) => issuedAt && Date.now() - new Date(issuedAt).getTime() < NEW_FOR_DAYS * 86400000;
 
@@ -100,32 +99,287 @@ function CertificateTile({ certificate, onOpen }) {
   );
 }
 
-// Something still to earn, with how far along they really are.
-function NextTile({ item }) {
-  const course = item.kind === "course";
-  // A module (19 Nov 2026) counts sessions like a course.
-  const bySession = course || item.kind === "module";
-  const ready = item.done >= item.total;
-  const unit = bySession ? "session" : "course";
+/* ── Up next: the learning journey (1 Dec 2026) ───────────────────────────────
+ * What's still to earn, drawn the way the learning is built — a pathway holds
+ * courses, a course holds modules — instead of one flat pile of cards:
+ *
+ *   next step   one sentence: the module (or course) to carry on with
+ *   pathway     a labelled frame around its courses, in the pathway's order;
+ *               courses already earned or not started are one-line rows
+ *   course      a card with one bar split by module, then its modules as
+ *               numbered steps in course order, each in one of five states,
+ *               and the certificate finishing it earns
+ *
+ * Wording stays neutral ("Keep going with…") — the same section shows on the
+ * learner's own profile, the parent's view and the staff learner page.
+ * ────────────────────────────────────────────────────────────────────────── */
+
+const PURPLE = KIND_COLOR.pathway;
+const SKY_DEEP = "#0369A1";
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+// "Module 1:" → "Module 1" — some module names end in punctuation.
+const tidy = (name) => (name || "").replace(/[\s:.\-–—·|]+$/, "") || "Untitled";
+
+// earned (certificate held) · waiting (every session done, certificate not given yet) ·
+// started · todo · open (nothing marked in it — its certificate comes at its last session).
+function stepState(m) {
+  if (m.earned) return "earned";
+  if (m.total === 0) return "open";
+  if (m.done >= m.total) return "waiting";
+  return m.done > 0 ? "started" : "todo";
+}
+const courseState = (c) => (c.done >= c.total ? "waiting" : c.done > 0 ? "started" : "todo");
+
+// The step to carry on with: the first one under way, else the first not started.
+function currentStep(course) {
+  const steps = course.modules || [];
+  return steps.find((m) => stepState(m) === "started") || steps.find((m) => stepState(m) === "todo") || null;
+}
+
+// The course the "next step" points at: one under way (furthest first), then one not started,
+// then one finished and waiting for its certificate.
+function pickFocus(courses) {
+  const rank = { started: 0, todo: 1, waiting: 2 };
+  return [...courses].sort((a, b) => rank[courseState(a)] - rank[courseState(b)] || b.done / b.total - a.done / a.total)[0] || null;
+}
+
+const STEP_LOOK = {
+  earned: { bg: "#FEF3E2", color: GOLD_DEEP, line: GOLD },
+  waiting: { bg: "#FEF3E2", color: GOLD_DEEP, line: GOLD },
+  started: { bg: "#E0F2FE", color: SKY_DEEP, line: BORDER },
+  todo: { bg: "#F1F5F9", color: INK_MUTED, line: BORDER },
+  open: { bg: "#F1F5F9", color: INK_MUTED, line: BORDER },
+};
+
+function Pill({ children, tone = "sky" }) {
+  const look = tone === "sky" ? { bg: SKY, color: "#fff" } : tone === "gold" ? { bg: "#FEF3E2", color: GOLD_DEEP } : { bg: "#F1F5F9", color: INK_MUTED };
   return (
-    <div style={{ padding: "14px 16px", borderRadius: 14, border: `1.5px dashed ${BORDER}`, backgroundColor: "#FAFBFC", display: "flex", gap: 12, alignItems: "flex-start" }}>
-      <div style={{ width: 38, height: 38, borderRadius: 11, backgroundColor: ready ? "#FEF3E2" : "#F1F5F9", color: ready ? GOLD_DEEP : INK_FAINT, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-        {ready ? <FiStar size={17} /> : <FiLock size={16} />}
+    <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", borderRadius: 20, padding: "3px 9px", backgroundColor: look.bg, color: look.color, whiteSpace: "nowrap" }}>
+      {children}
+    </span>
+  );
+}
+
+// One sentence on top: what to do next.
+function NextStepBanner({ course }) {
+  const step = currentStep(course);
+  const count = (course.modules || []).length;
+  let title;
+  let detail;
+  if (courseState(course) === "waiting") {
+    title = `Every session of ${course.title} is done`;
+    detail = "The course certificate is given out by the teacher at the course's last session.";
+  } else if (step) {
+    const started = stepState(step) === "started";
+    title = `${started ? "Keep going with" : "Start"} ${tidy(step.title)}`;
+    detail = `Module ${step.number} of ${count} in ${course.title} · ${started ? `${plural(step.total - step.done, "session")} to go` : plural(step.total, "session")}`;
+  } else {
+    const started = courseState(course) === "started";
+    title = `${started ? "Keep going with" : "Start"} ${course.title}`;
+    detail = `${plural(course.total - course.done, "session")} to go for the course certificate`;
+  }
+  const waiting = courseState(course) === "waiting";
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 16px", borderRadius: 14, background: waiting ? "linear-gradient(135deg, #FFF8EC, #FEF3E2)" : "linear-gradient(135deg, #F0F9FF, #E0F2FE)", border: `1px solid ${waiting ? "#FDE3B5" : "#BAE6FD"}` }}>
+      <div style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: waiting ? GOLD : SKY, color: waiting ? NAVY_DEEP : "#fff", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        {waiting ? <FiClock size={18} /> : <FiPlay size={18} />}
       </div>
-      <div style={{ minWidth: 0, flex: 1 }}>
+      <div style={{ minWidth: 0 }}>
+        <p style={{ margin: 0, fontSize: 10.5, fontWeight: 800, letterSpacing: "0.09em", textTransform: "uppercase", color: waiting ? GOLD_DEEP : SKY_DEEP }}>Next step</p>
+        <p style={{ margin: "2px 0 0", fontSize: 15, fontWeight: 800, color: INK, lineHeight: 1.3 }}>{title}</p>
+        <p style={{ margin: "3px 0 0", fontSize: 12.5, color: INK_MUTED, lineHeight: 1.45 }}>{detail}</p>
+      </div>
+    </div>
+  );
+}
+
+// The course's bar, split into its modules (each as wide as its sessions), so 10 of 37 reads
+// as "one module done, the next one started". A course without modules gets one plain bar.
+function ModuleBar({ course }) {
+  const segments = (course.modules || []).filter((m) => m.total > 0);
+  const finished = courseState(course) === "waiting";
+  if (segments.length < 2) return <ProgressBar done={course.done} total={course.total} color={finished ? GOLD : SKY} />;
+  const percent = course.total ? Math.round((course.done / course.total) * 100) : 0;
+  return (
+    <div role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={`${course.title}: ${course.done} of ${course.total} sessions done`} style={{ display: "flex", gap: 3 }}>
+      {segments.map((m) => {
+        const state = stepState(m);
+        const fill = state === "earned" ? 100 : Math.round((m.done / m.total) * 100);
+        return (
+          <div key={m.id} title={`${tidy(m.title)}: ${m.done} of ${m.total}`} style={{ flex: m.total, height: 10, borderRadius: 6, backgroundColor: "#EEF2F6", overflow: "hidden" }}>
+            <div style={{ width: `${fill}%`, height: "100%", backgroundColor: state === "earned" || state === "waiting" ? GOLD : SKY, transition: "width 400ms ease" }} />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// A module as a numbered step: where it stands, and what it's waiting for.
+function ModuleStep({ step, count, isCurrent, last, onOpenCertificate }) {
+  const state = stepState(step);
+  const look = STEP_LOOK[state];
+  const icon = state === "earned" ? <FiAward size={14} /> : state === "waiting" ? <FiCheck size={15} /> : state === "started" ? <FiPlay size={13} /> : <span style={{ fontSize: 12.5, fontWeight: 800 }}>{step.number}</span>;
+  const left = step.total - step.done;
+  return (
+    <li className={`un-step${isCurrent ? " un-step-current" : ""}`}>
+      <div className="un-rail" aria-hidden="true">
+        <span style={{ width: 30, height: 30, borderRadius: "50%", backgroundColor: look.bg, color: look.color, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: isCurrent ? `0 0 0 3px #fff, 0 0 0 5px ${SKY}` : "none", flexShrink: 0 }}>
+          {icon}
+        </span>
+        {!last && <span style={{ flex: 1, width: 2, minHeight: 12, backgroundColor: look.line, marginTop: 4 }} />}
+      </div>
+      <div style={{ minWidth: 0, flex: 1, paddingBottom: last ? 0 : 14 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: INK, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "100%" }}>{item.title}</p>
-          <KindChip kind={item.kind} />
+          <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.07em", textTransform: "uppercase", color: INK_FAINT }}>Module {step.number} of {count}</span>
+          {isCurrent && <Pill>{state === "started" ? "You are here" : "Start here"}</Pill>}
         </div>
-        {item.partOf && <p style={{ margin: "2px 0 0", fontSize: 11.5, color: INK_MUTED }}>Part of {item.partOf}</p>}
-        <div style={{ margin: "9px 0 6px" }}>
-          <ProgressBar done={item.done} total={item.total} color={ready ? GOLD : KIND_COLOR[item.kind]} />
+        <p style={{ margin: "2px 0 0", fontSize: 14, fontWeight: 700, color: state === "todo" || state === "open" ? "#374151" : INK, lineHeight: 1.35 }}>{tidy(step.title)}</p>
+        {state === "earned" && (
+          <p style={{ margin: "3px 0 0", fontSize: 12, color: GOLD_DEEP, fontWeight: 600 }}>
+            Certificate earned
+            {step.certificateId && onOpenCertificate && (
+              <> · <button type="button" onClick={() => onOpenCertificate(step.certificateId)} className="un-link">View it</button></>
+            )}
+          </p>
+        )}
+        {state === "waiting" && (
+          <p style={{ margin: "3px 0 0", fontSize: 12, color: INK_MUTED, lineHeight: 1.45 }}>
+            <strong style={{ color: GOLD_DEEP }}>All {plural(step.total, "session")} done · certificate on its way.</strong> The teacher gives it out at the end of the module.
+          </p>
+        )}
+        {state === "started" && (
+          <>
+            <div style={{ margin: "7px 0 5px", maxWidth: 280 }}><ProgressBar done={step.done} total={step.total} /></div>
+            <p style={{ margin: 0, fontSize: 12, color: INK_MUTED }}>{step.done} of {plural(step.total, "session")} done · {left === 1 ? "just 1 to go" : `${left} to go`}</p>
+          </>
+        )}
+        {state === "todo" && <p style={{ margin: "3px 0 0", fontSize: 12, color: INK_FAINT }}>{plural(step.total, "session")} · not started yet</p>}
+        {state === "open" && <p style={{ margin: "3px 0 0", fontSize: 12, color: INK_FAINT }}>No marked work in this module · its certificate comes at its last session</p>}
+      </div>
+    </li>
+  );
+}
+
+// What finishing something earns — said under the thing itself.
+function Reward({ children }) {
+  return (
+    <p style={{ margin: 0, display: "flex", alignItems: "flex-start", gap: 8, fontSize: 12.5, color: INK_MUTED, lineHeight: 1.45 }}>
+      <FiAward size={15} color={GOLD_DEEP} style={{ flexShrink: 0, marginTop: 1 }} />
+      <span>{children}</span>
+    </p>
+  );
+}
+
+function courseSummary(course) {
+  const state = courseState(course);
+  if (state === "waiting") return `All ${plural(course.total, "session")} done · certificate on its way`;
+  if (state === "todo") return `Not started yet · ${plural(course.total, "session")}`;
+  return `${course.done} of ${plural(course.total, "session")} done · ${course.total - course.done} to go`;
+}
+
+// A course under way: its bar, its modules as steps (folded unless it's the one in focus).
+function CourseCard({ course, open, onToggle, isFocus, onOpenCertificate }) {
+  const steps = course.modules || [];
+  const current = currentStep(course);
+  const waiting = courseState(course) === "waiting";
+  const toggles = steps.length > 0;
+  return (
+    <div className="un-course" style={{ borderRadius: 14, border: `1px solid ${isFocus ? "#BAE6FD" : BORDER}`, backgroundColor: "#fff", boxShadow: isFocus ? "0 4px 14px rgba(56,170,225,0.12)" : "none" }}>
+      <div className="un-course-head">
+        <div style={{ width: 38, height: 38, borderRadius: 11, backgroundColor: waiting ? "#FEF3E2" : "#E0F2FE", color: waiting ? GOLD_DEEP : SKY_DEEP, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+          <FiBookOpen size={17} />
         </div>
-        <p style={{ margin: 0, fontSize: 12, color: INK_MUTED }}>
-          {ready && bySession
-            ? `Every session is done. Your certificate arrives when your teacher publishes your ${course ? "final" : "module"} report.`
-            : `${item.done} of ${item.total} ${unit}${item.total === 1 ? "" : "s"} done${item.done === 0 ? "" : item.total - item.done === 1 ? ` · just 1 ${unit} to go` : ` · ${item.total - item.done} to go`}`}
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <KindChip kind="course" />
+            {steps.length > 0 && <span style={{ fontSize: 11.5, color: INK_FAINT }}>{plural(steps.length, "module")}</span>}
+          </div>
+          <p style={{ margin: "4px 0 0", fontSize: 15.5, fontWeight: 800, color: INK, lineHeight: 1.3 }}>{course.title}</p>
+          <div style={{ margin: "10px 0 6px" }}><ModuleBar course={course} /></div>
+          <p style={{ margin: 0, fontSize: 12, color: waiting ? GOLD_DEEP : INK_MUTED, fontWeight: waiting ? 600 : 400 }}>{courseSummary(course)}</p>
+        </div>
+        {toggles && (
+          <button type="button" onClick={onToggle} aria-expanded={open} aria-label={open ? `Hide the modules of ${course.title}` : `Show the modules of ${course.title}`} className="un-toggle">
+            <FiChevronDown size={18} style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform 160ms ease" }} />
+          </button>
+        )}
+      </div>
+
+      {toggles && open && (
+        <ol className="un-steps">
+          {steps.map((m, i) => (
+            <ModuleStep key={m.id} step={m} count={steps.length} isCurrent={current?.id === m.id} last={i === steps.length - 1} onOpenCertificate={onOpenCertificate} />
+          ))}
+        </ol>
+      )}
+      {toggles && !open && current && (
+        <button type="button" onClick={onToggle} className="un-peek">
+          {stepState(current) === "started" ? "You are on" : "Next:"} <strong>Module {current.number} · {tidy(current.title)}</strong>
+        </button>
+      )}
+
+      <div className="un-course-foot">
+        <Reward>
+          {steps.length > 1
+            ? <>Finish all {steps.length} modules to earn the <strong style={{ color: INK }}>{course.title}</strong> course certificate. Each module has a certificate of its own on the way.</>
+            : <>Finish every session to earn the <strong style={{ color: INK }}>{course.title}</strong> course certificate.</>}
+        </Reward>
+      </div>
+    </div>
+  );
+}
+
+// A pathway course that isn't drawn as a card: earned, not started, or drawn in another pathway.
+function CourseRow({ course, under, onOpenCertificate }) {
+  const earned = course.earned;
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 14px", borderRadius: 12, border: `1px ${earned ? "solid #FDE3B5" : `dashed ${BORDER}`}`, backgroundColor: earned ? "#FFFBF3" : "#fff" }}>
+      <span style={{ width: 30, height: 30, borderRadius: "50%", backgroundColor: earned ? "#FEF3E2" : "#F1F5F9", color: earned ? GOLD_DEEP : INK_FAINT, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        {earned ? <FiAward size={14} /> : <FiBookOpen size={14} />}
+      </span>
+      <div style={{ minWidth: 0, flex: 1 }}>
+        <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: earned ? INK : "#374151", lineHeight: 1.35 }}>{course.title}</p>
+        <p style={{ margin: "2px 0 0", fontSize: 12, color: earned ? GOLD_DEEP : INK_FAINT, fontWeight: earned ? 600 : 400 }}>
+          {earned ? "Course certificate earned" : under ? courseSummary(under) : course.startedElsewhere ? "Under way in another class" : "Not started yet"}
+          {earned && course.certificateId && onOpenCertificate && (
+            <> · <button type="button" onClick={() => onOpenCertificate(course.certificateId)} className="un-link">View it</button></>
+          )}
         </p>
+      </div>
+    </div>
+  );
+}
+
+// A pathway: a labelled frame around its courses, in the pathway's order.
+function PathwayFrame({ pathway, renderCourse, onOpenCertificate }) {
+  const left = pathway.total - pathway.done;
+  return (
+    <div style={{ borderRadius: 16, border: `1.5px solid ${PURPLE}33`, backgroundColor: "#FBF9FF", overflow: "hidden" }}>
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: "14px 16px 12px", flexWrap: "wrap" }}>
+        <div style={{ width: 38, height: 38, borderRadius: 11, backgroundColor: `${PURPLE}1A`, color: PURPLE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+          <FiMap size={17} />
+        </div>
+        <div style={{ minWidth: 0, flex: "1 1 220px" }}>
+          <KindChip kind="pathway" />
+          <p style={{ margin: "4px 0 0", fontSize: 15.5, fontWeight: 800, color: INK, lineHeight: 1.3 }}>{pathway.title}</p>
+        </div>
+        <div className="un-path-progress">
+          <p>{pathway.done} of {plural(pathway.total, "course")} done</p>
+          <ProgressBar done={pathway.done} total={pathway.total} color={PURPLE} />
+        </div>
+      </div>
+      <div className="un-path-body">
+        {pathway.items.map((item) => item.type === "card"
+          ? <div key={item.course.id}>{renderCourse(item.course)}</div>
+          : <CourseRow key={item.course.id} course={item.course} under={item.under} onOpenCertificate={onOpenCertificate} />)}
+      </div>
+      <div style={{ padding: "11px 16px", borderTop: `1px solid ${PURPLE}22`, backgroundColor: `${PURPLE}0A` }}>
+        <Reward>
+          {left === 0
+            ? <>Every course is done. The <strong style={{ color: INK }}>{pathway.title}</strong> pathway certificate is on its way.</>
+            : <>Finish {pathway.total === 1 ? "this course" : `all ${pathway.total} courses`} to earn the <strong style={{ color: INK }}>{pathway.title}</strong> pathway certificate{left < pathway.total ? ` (${left} to go)` : ""}.</>}
+        </Reward>
       </div>
     </div>
   );
@@ -186,12 +440,39 @@ const CSS = `
   .ach-latest { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); align-items: center; }
   @media (min-width: 820px) { .ach-latest { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
   @media (prefers-reduced-motion: reduce) { .ach-tile, .ach-feature-btn { transition: none; } .ach-tile:hover, .ach-feature-btn:hover { transform: none; } }
+
+  .un-course-head { display: flex; align-items: flex-start; gap: 12px; padding: 16px 18px 14px; }
+  .un-course-foot { padding: 11px 18px; border-top: 1px solid #EEF2F6; background: #FAFBFC; border-radius: 0 0 14px 14px; }
+  .un-steps { list-style: none; margin: 0; padding: 4px 18px 16px 18px; }
+  .un-step { display: flex; gap: 12px; }
+  .un-rail { display: flex; flex-direction: column; align-items: center; width: 30px; flex-shrink: 0; }
+  .un-step-current > div:last-child { background: #F0F9FF; border-radius: 10px; padding: 8px 10px 10px; margin: -4px 0 10px; }
+  .un-toggle { width: 34px; height: 34px; border-radius: 9px; border: 1.5px solid ${BORDER}; background: #fff; color: ${INK_MUTED}; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .un-toggle:hover, .un-toggle:focus-visible { border-color: #a8d5ee; color: ${NAVY}; }
+  .un-peek { display: block; width: calc(100% - 36px); margin: 0 18px 14px; text-align: left; padding: 8px 12px; border-radius: 10px; border: none; background: #F0F9FF; color: ${INK_MUTED}; font-size: 12.5px; font-family: Inter, sans-serif; cursor: pointer; }
+  .un-peek strong { color: ${SKY_DEEP}; }
+  .un-link { background: none; border: none; padding: 0; color: ${NAVY}; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+  .un-path-progress { flex: 0 1 220px; min-width: 160px; }
+  .un-path-progress p { margin: 0 0 6px; font-size: 12px; color: ${INK_MUTED}; text-align: right; }
+  .un-path-body { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+  .un-grid { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 1100px) { .un-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+  @media (max-width: 520px) {
+    .un-course-head { padding: 14px 14px 12px; }
+    .un-steps { padding: 4px 14px 14px; }
+    .un-course-foot { padding: 10px 14px; }
+    .un-peek { width: calc(100% - 28px); margin: 0 14px 12px; }
+    .un-path-progress { flex: 1 1 100%; }
+    .un-path-progress p { text-align: left; }
+    .un-path-body { padding: 0 8px 8px; }
+  }
 `;
 
 export default function AchievementsShowcase({ certificates = [], progress, isLoading = false }) {
   const [open, setOpen] = useState(null);
   const [showAll, setShowAll] = useState(false);
-  const [showAllNext, setShowAllNext] = useState(false);
+  // Which course cards show their modules: the one in focus unless folded; others when opened.
+  const [openCourses, setOpenCourses] = useState({});
 
   // Newest first — the list arrives that way, but the showcase depends on it.
   const earned = useMemo(
@@ -203,12 +484,37 @@ export default function AchievementsShowcase({ certificates = [], progress, isLo
   const reached = [...MILESTONES].reverse().find((m) => earned.length >= m.at) || null;
   const nextMilestone = MILESTONES.find((m) => earned.length < m.at) || null;
 
-  // What to chase next: modules and courses under way (closest to done first), then pathways.
-  const next = useMemo(() => {
-    const nearest = (a, b) => b.done / b.total - a.done / a.total;
-    return [...[...(progress?.modules || []), ...(progress?.courses || [])].sort(nearest), ...(progress?.pathways || [])];
+  // The journey: each pathway with its courses in order (a course under way drawn as a card once,
+  // in the first pathway that has it), the courses in no pathway, and the course in focus.
+  const journey = useMemo(() => {
+    const courses = progress?.courses || [];
+    const byId = new Map(courses.map((c) => [c.id, c]));
+    const drawn = new Set();
+    const pathways = (progress?.pathways || []).map((p) => ({
+      ...p,
+      items: (p.courses || []).map((pc) => {
+        const under = byId.get(pc.id);
+        if (under && !drawn.has(under.id)) { drawn.add(under.id); return { type: "card", course: under }; }
+        return { type: "row", course: pc, under: under || null };
+      }),
+    }));
+    const focus = pickFocus(courses);
+    // In no pathway: the one in focus first, then as the server sorted them (closest to done).
+    const loose = courses.filter((c) => !drawn.has(c.id)).sort((a, b) => (b.id === focus?.id) - (a.id === focus?.id));
+    return { pathways, loose, focus, any: courses.length > 0 || pathways.length > 0 };
   }, [progress]);
-  const nextShown = showAllNext ? next : next.slice(0, NEXT_PREVIEW);
+  const certificateById = useMemo(() => new Map(earned.filter((c) => c.id).map((c) => [c.id, c])), [earned]);
+  const openCertificate = (id) => { const c = certificateById.get(id); if (c) setOpen(c); };
+  const isOpen = (course) => openCourses[course.id] ?? course.id === journey.focus?.id;
+  const renderCourse = (course) => (
+    <CourseCard
+      course={course}
+      open={isOpen(course)}
+      isFocus={course.id === journey.focus?.id}
+      onToggle={() => setOpenCourses((s) => ({ ...s, [course.id]: !isOpen(course) }))}
+      onOpenCertificate={openCertificate}
+    />
+  );
   const collection = showAll ? rest : rest.slice(0, COLLECTION_PREVIEW);
 
   return (
@@ -308,26 +614,32 @@ export default function AchievementsShowcase({ certificates = [], progress, isLo
           </div>
         )}
 
-        {/* next — what to earn */}
-        {next.length > 0 && (
+        {/* next — the journey: next step, then pathway → course → module steps */}
+        {journey.any && (
           <div>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 12 }}>
-              <h3 style={{ margin: 0, fontSize: 14, fontWeight: 800, color: INK, display: "inline-flex", alignItems: "center", gap: 7 }}>
-                <FiTarget size={15} color={SKY} /> {earned.length === 0 ? "Earn your first" : "Up next"}
-              </h3>
-              {next.length > NEXT_PREVIEW && (
-                <button type="button" onClick={() => setShowAllNext((v) => !v)} style={{ background: "none", border: "none", color: NAVY, fontSize: 12.5, fontWeight: 700, cursor: "pointer", fontFamily: "Inter, sans-serif" }}>
-                  {showAllNext ? "Show fewer" : `Show all ${next.length}`}
-                </button>
+            <h3 style={{ margin: "0 0 12px", fontSize: 14, fontWeight: 800, color: INK, display: "inline-flex", alignItems: "center", gap: 7 }}>
+              <FiTarget size={15} color={SKY} /> {earned.length === 0 ? "Earn your first" : "Up next"}
+            </h3>
+            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              {journey.focus && <NextStepBanner course={journey.focus} />}
+              {journey.pathways.map((p) => (
+                <PathwayFrame key={p.id} pathway={p} renderCourse={renderCourse} onOpenCertificate={openCertificate} />
+              ))}
+              {journey.loose.length > 0 && (
+                <div>
+                  {journey.pathways.length > 0 && (
+                    <p style={{ margin: "2px 0 10px", fontSize: 11, fontWeight: 800, letterSpacing: "0.09em", textTransform: "uppercase", color: INK_FAINT }}>Other courses</p>
+                  )}
+                  <div className={`un-grid${journey.loose.length > 1 ? " un-grid-2" : ""}`}>
+                    {journey.loose.map((c) => <div key={c.id}>{renderCourse(c)}</div>)}
+                  </div>
+                </div>
               )}
-            </div>
-            <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 280px), 1fr))" }}>
-              {nextShown.map((item) => <NextTile key={`${item.kind}:${item.id}`} item={item} />)}
             </div>
           </div>
         )}
 
-        {!isLoading && earned.length === 0 && next.length === 0 && (
+        {!isLoading && earned.length === 0 && !journey.any && (
           <p style={{ margin: 0, fontSize: 13.5, color: INK_MUTED, lineHeight: 1.55 }}>
             You earn a certificate for every course you complete, and another for finishing a whole pathway or bootcamp. They will appear here.
           </p>

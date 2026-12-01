@@ -26,6 +26,12 @@ router.get("/reviewers", ctl.reviewers);
 // An educator's timetable and what's coming up, to plan a visit around.
 router.get("/educators/:id/schedule", ctl.educatorSchedule);
 
+// The reviewers' to-do page and planning several educators at once (1 Dec 2026).
+router.get("/todo", ctl.todo);
+router.post("/visits/bulk", ctl.bulkCreateVisits);
+router.post("/schedules/bulk", ctl.bulkCreateSchedules);
+router.post("/visits/:id/remind", ctl.remindReviewer);
+
 router.route("/schedules").get(ctl.listSchedules).post(ctl.createSchedule);
 router.put("/schedules/:id", ctl.updateSchedule);
 router.post("/schedules/:id/end", ctl.endSchedule);

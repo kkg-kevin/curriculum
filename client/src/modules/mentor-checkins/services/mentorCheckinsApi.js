@@ -36,4 +36,19 @@ export const mentorCheckinsApi = {
   setMissed: (id, missed) => api.post(`${BASE}/meetings/${id}/missed`, { missed }).then(data),
   saveReport: (id, body) => api.put(`${BASE}/meetings/${id}/report`, body).then(data),
   approve: (id, body) => api.post(`${BASE}/meetings/${id}/approve`, body).then(data),
+
+  // The managers' to-do page, reminders and the set-up form's running count (1 Dec 2026).
+  todo: () => api.get(`${BASE}/todo`).then(data),
+  remind: (id) => api.post(`${BASE}/meetings/${id}/remind`).then(data),
+  capacity: (body) => api.post(`${BASE}/rounds/capacity`, body).then(data),
+
+  // Automatic check-ins (1 Dec 2026): rules that set rounds up as classes or learners reach a session.
+  rules: () => api.get(`${BASE}/automation/rules`).then(data),
+  ruleOptions: () => api.get(`${BASE}/automation/options`).then(data),
+  createRule: (body) => api.post(`${BASE}/automation/rules`, body).then(data),
+  updateRule: (id, body) => api.put(`${BASE}/automation/rules/${id}`, body).then(data),
+  setRuleStatus: (id, status) => api.put(`${BASE}/automation/rules/${id}/status`, { status }).then(data),
+  deleteRule: (id) => api.delete(`${BASE}/automation/rules/${id}`).then(data),
+  pauseRuleClass: (id, classId, paused) => api.put(`${BASE}/automation/rules/${id}/classes/${classId}`, { paused }).then(data),
+  runRules: () => api.post(`${BASE}/automation/run`).then(data),
 };

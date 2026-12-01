@@ -93,3 +93,28 @@ test("an old A–G report keeps everything written, under highs, lows and resolu
     "Follow-up: Hire an educator — due 2026-11-01 (resolved)", "Resolved (Hire an educator): Hired Jane",
   ]);
 });
+
+// ---- The admin's work page (1 Dec 2026) ----
+const W = require("../src/modules/checkins/checkin.rules");
+
+test("the work page reads a check-in as due today or overdue, and how late", () => {
+  const today = "2026-12-01";
+  assert.equal(W.workState({ status: "open", scheduledDate: "2026-12-01" }, today), "due_today");
+  assert.equal(W.workState({ status: "open", scheduledDate: "2026-11-25" }, today), "overdue");
+  assert.equal(W.workState({ status: "open", scheduledDate: "2026-12-09" }, today), "upcoming");
+  assert.equal(W.workState({ status: "reported", scheduledDate: "2026-11-25" }, today), "reported");
+  assert.equal(W.sessionDaysLate({ status: "open", scheduledDate: "2026-11-25" }, today), 6);
+  assert.equal(W.sessionDaysLate({ status: "reported", scheduledDate: "2026-11-25" }, today), 0);
+  assert.equal(W.taskDaysLate({ status: "open", dueDate: "2026-11-30" }, today), 1);
+  assert.equal(W.taskDaysLate({ status: "done", dueDate: "2026-11-30" }, today), 0);
+});
+
+test("a report reminder goes to the Account Manager and Training Lead, never the person reminding", () => {
+  const today = "2026-12-01";
+  const s = { status: "open", scheduledDate: "2026-11-28", accountManagerId: "am", trainingLeadId: "tl" };
+  assert.deepEqual(W.reportReminderTargets(s, today, "admin").userIds, ["am", "tl"]);
+  assert.deepEqual(W.reportReminderTargets(s, today, "am").userIds, ["tl"]);
+  assert.equal(W.reportReminderTargets({ ...s, accountManagerId: "me", trainingLeadId: "me" }, today, "me").userIds.length, 0);
+  assert.equal(W.reportReminderTargets({ ...s, status: "reported" }, today, "admin").userIds.length, 0);
+  assert.equal(W.reportReminderTargets({ ...s, scheduledDate: "2026-12-05" }, today, "admin").userIds.length, 0);
+});

@@ -527,8 +527,11 @@ const CertificateService = {
   //   courses   — every course of each class they're in that they don't hold a certificate for,
   //               with how many of its assessed sessions already have a published report.
   //               A course with nothing to assess can't earn a certificate, so it isn't listed.
+  //               Each carries `modules`: its modules as steps in course order (see below).
+  //   modules   — those modules not yet earned, as one flat list (kept for older screens).
   //   pathways  — every pathway of those classes' curricula they don't hold one for, with how
-  //               many of its courses they have a certificate for.
+  //               many of its courses they have a certificate for, and `courses` in its order.
+  // The profile's "Up next" journey (AchievementsShowcase) draws pathway → course → module steps.
   // hubId scopes it to the hub the portal switcher is on.
   async progressForLearner(learnerId, hubId = null) {
     // Required lazily: report.service.js requires this module, and these reach back into classes.
@@ -539,8 +542,9 @@ const CertificateService = {
     const links = (await LearnerHubLinkModel.findByLearnerId(learnerId))
       .filter((l) => l.status === "active" && l.classId && (!hubId || l.hubId === hubId));
     const standing = await CertificateModel.findAll({ learnerId, status: "issued" });
-    const heldKeys = new Set(standing.map((c) => c.identityKey));
+    const heldByKey = new Map(standing.map((c) => [c.identityKey, c]));
     const heldCourseIds = new Set(standing.filter((c) => c.kind === "course").map((c) => c.courseId));
+    const courseCertificateId = new Map(standing.filter((c) => c.kind === "course").map((c) => [c.courseId, c.id]));
     // Only the pathway(s) the learner is actually in — placed by their diagnostic or by staff
     // (learner_pathways) — not every pathway their curriculum offers.
     const placedPathwayIds = new Set((await LearnerPathwayModel.findByLearner(learnerId)).map((p) => p.pathwayId));
@@ -553,7 +557,6 @@ const CertificateService = {
     // Keyed by course: a learner in two classes that run the same course sees it once, at
     // whichever class they're furthest along in — and not at all once they hold its certificate.
     const courses = new Map();
-    const modules = new Map();
     const pathways = new Map();
     for (const link of links) {
       const cls = await ClassModel.findById(link.classId);
@@ -561,40 +564,77 @@ const CertificateService = {
       const { hubName } = await hubFor(cls.schoolId);
 
       const classCourses = await CurriculumVersionService.getCurrentCourses(cls.curriculumId, cls.gradeId);
+      const outlines = await courseOutlines(classCourses.map((c) => c.id));
       for (const course of classCourses) {
         if (heldCourseIds.has(course.id)) continue;
         const progress = await ReportService.getCourseProgressForLearner(course.id, cls.id, learnerId, earlierFor(cls));
         if (progress.totalSessions === 0) continue;
-        const entry = { kind: "course", id: course.id, classId: cls.id, title: course.name, hubName, done: progress.doneSessions, total: progress.totalSessions };
         const seen = courses.get(course.id);
-        if (!seen || entry.done / entry.total > seen.done / seen.total) courses.set(course.id, entry);
+        if (seen && progress.doneSessions / progress.totalSessions <= seen.done / seen.total) continue;
 
-        // Its modules with their own certificate (19 Nov 2026) that they don't hold yet.
-        const { modules: reportable } = await ReportService.reportableModules(course.id);
-        if (reportable.length) {
-          const mp = await ReportService.getModulesProgress(cls.id, course.id, reportable.map((m) => m.id), [learnerId]);
-          for (const m of reportable) {
-            if (heldKeys.has(moduleKey(m.id, cls.id))) continue;
-            const p = mp.get(m.id).get(learnerId);
-            if (!p?.total) continue;
-            modules.set(`${m.id}:${cls.id}`, { kind: "module", id: m.id, classId: cls.id, title: m.name, partOf: course.name, hubName, done: p.done, total: p.total });
-          }
+        // Its modules as steps, in course order (1 Dec 2026) — the same modules certificateScopes
+        // gives a certificate of their own (none when the course has fewer than two), each with
+        // its own count and whether that certificate is already held.
+        const outline = outlines.get(course.id) || [];
+        let steps = [];
+        if (outline.length) {
+          const mp = await ReportService.getModulesProgress(cls.id, course.id, outline.map((m) => m.id), [learnerId]);
+          steps = outline.map((m, at) => {
+            const p = mp.get(m.id)?.get(learnerId) || { done: 0, total: 0 };
+            const held = heldByKey.get(moduleKey(m.id, cls.id));
+            return { id: m.id, title: m.name, number: at + 1, done: p.done, total: p.total, earned: Boolean(held), certificateId: held?.id || null };
+          });
         }
+        courses.set(course.id, {
+          kind: "course", id: course.id, classId: cls.id, title: course.name, hubName,
+          done: progress.doneSessions, total: progress.totalSessions, modules: steps,
+        });
       }
 
       for (const pathway of cls.curriculumId ? await PathwayModel.findByCurriculumId(cls.curriculumId) : []) {
         const courseIds = Array.isArray(pathway.courses) ? pathway.courses.filter(Boolean) : [];
         if (!placedPathwayIds.has(pathway.id)) continue;
-        if (courseIds.length === 0 || heldKeys.has(pathwayKey(pathway.id)) || pathways.has(pathway.id)) continue;
+        if (courseIds.length === 0 || heldByKey.has(pathwayKey(pathway.id)) || pathways.has(pathway.id)) continue;
         pathways.set(pathway.id, {
-          kind: "pathway", id: pathway.id, title: pathway.name, hubName,
+          kind: "pathway", id: pathway.id, title: pathway.name, hubName, courseIds,
           done: courseIds.filter((id) => heldCourseIds.has(id)).length, total: courseIds.length,
         });
       }
     }
+
+    // Each pathway's courses in its own order (1 Dec 2026): held, under way (with counts) or not
+    // started yet.
+    const pathwayCourseIds = [...new Set([...pathways.values()].flatMap((p) => p.courseIds))];
+    const courseNames = new Map(pathwayCourseIds.length
+      ? (await db("courses").whereIn("id", pathwayCourseIds).select("id", "name")).map((c) => [c.id, c.name])
+      : []);
+    // A course with no count here (not in a class at this hub — the hub switcher scopes the
+    // classes) but with session reports elsewhere is under way, never "not started".
+    const elsewhere = pathwayCourseIds.filter((id) => !courses.has(id) && !heldCourseIds.has(id));
+    const startedElsewhere = new Set(elsewhere.length
+      ? (await db("reports").where({ learnerId, status: "published" }).whereNotNull("sessionId").whereIn("courseId", elsewhere).distinct("courseId")).map((r) => r.courseId)
+      : []);
+    for (const pathway of pathways.values()) {
+      pathway.courses = pathway.courseIds.map((id) => {
+        const under = courses.get(id);
+        return {
+          id, title: under?.title || courseNames.get(id) || "Course",
+          earned: heldCourseIds.has(id), certificateId: courseCertificateId.get(id) || null,
+          done: under ? under.done : null, total: under ? under.total : null,
+          startedElsewhere: startedElsewhere.has(id),
+        };
+      });
+      delete pathway.courseIds;
+    }
+
+    // The modules not yet earned as one flat list, as before (kept for older screens).
+    const modules = [...courses.values()].flatMap((course) => course.modules
+      .filter((m) => !m.earned && m.total > 0)
+      .map((m) => ({ kind: "module", id: m.id, classId: course.classId, courseId: course.id, number: m.number, title: m.title, partOf: course.title, hubName: course.hubName, done: m.done, total: m.total })));
+
     // Closest to finished first — the one worth chasing sits at the top.
     const byNearest = (a, b) => b.done / b.total - a.done / a.total || a.title.localeCompare(b.title);
-    return { courses: [...courses.values()].sort(byNearest), modules: [...modules.values()].sort(byNearest), pathways: [...pathways.values()].sort(byNearest) };
+    return { courses: [...courses.values()].sort(byNearest), modules: modules.sort(byNearest), pathways: [...pathways.values()].sort(byNearest) };
   },
 
   // ---- Staff actions --------------------------------------------------------------------------

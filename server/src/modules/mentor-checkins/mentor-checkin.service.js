@@ -230,6 +230,8 @@ async function decorateRounds(rounds, today) {
       minutes: r.minutes, gapMinutes: r.gapMinutes, spread: r.spread,
       templateId: r.templateId || null, templateName: templates.get(r.templateId)?.name || null,
       status: r.status, cancelledAt: r.cancelledAt || null, createdAt: r.createdAt, createdByName: users.get(r.createdBy) || null,
+      // Set up by an automatic rule (1 Dec 2026) — no person behind it.
+      ruleId: r.ruleId || null, auto: Boolean(r.ruleId),
       counts,
     };
   });
@@ -259,6 +261,10 @@ async function decorateMeetings(meetings, today, { withReport = false } = {}) {
       date: m.date, startTime: m.startTime, endTime: m.endTime,
       format: round.format || "in_person", meetingLink: round.format === "online" ? round.meetingLink || null : null, location: round.location || null,
       status: m.status, state: R.meetingState(m, today),
+      // For the managers' lists (1 Dec 2026): the educators, how late a report is, last reminders.
+      educatorIds: round.educatorIds || [],
+      daysLate: R.meetingState(m, today) === "report_due" ? R.dayDiff(m.date, today) : 0,
+      educatorsRemindedAt: m.educatorsRemindedAt || null, parentRemindedAt: m.parentRemindedAt || null,
       confirmed: Boolean(m.confirmedAt), confirmedAt: m.confirmedAt || null, parentChangedAt: m.parentChangedAt || null,
       reportSubmittedAt: m.reportSubmittedAt || null, approvedAt: m.approvedAt || null,
       ...(withReport ? { score: m.score } : {}),
@@ -293,13 +299,72 @@ function answerProblems(template, answers = {}) {
 
 const changeable = (state) => state === "upcoming" || state === "today";
 
+// A list of check-ins narrowed to one state (the same states R.meetingState works out).
+function byState(q, state, today) {
+  switch (state) {
+    case "upcoming": return q.where({ status: "scheduled" }).whereNull("reportSubmittedAt").where("date", ">", today);
+    case "today": return q.where({ status: "scheduled" }).whereNull("reportSubmittedAt").where({ date: today });
+    case "report_due": return q.where({ status: "scheduled" }).whereNull("reportSubmittedAt").where("date", "<", today);
+    case "awaiting_approval": return q.whereNotIn("status", ["cancelled", "missed"]).whereNotNull("reportSubmittedAt").whereNull("approvedAt");
+    case "approved": return q.whereNotIn("status", ["cancelled", "missed"]).whereNotNull("reportSubmittedAt").whereNotNull("approvedAt");
+    case "missed": return q.where({ status: "missed" });
+    case "cancelled": return q.where({ status: "cancelled" });
+    case "unconfirmed": return q.where({ status: "scheduled" }).whereNull("reportSubmittedAt").whereNull("confirmedAt").where("date", ">=", today);
+    default: return q;
+  }
+}
+
+// The Kenyan calendar date of a moment.
+const kenyaDateOf = (moment) => (moment ? new Date(new Date(moment).getTime() + 3 * 3600 * 1000).toISOString().slice(0, 10) : null);
+
+// How each child of a check-in is doing in its class, for the people who read the report (1 Dec
+// 2026): attendance, marked work that counts (counted-work.js — released, latest attempt, not
+// revoked), session reports, open follow-ups. Worked out each time; nothing stored.
+async function learnerSnapshots(meeting) {
+  const { sortLearnerWork } = require("../assessments/submissions/counted-work");
+  const out = [];
+  for (const learnerId of meeting.learnerIds) {
+    const [attendance, work, reports, followups] = await Promise.all([
+      db("attendance").where({ learnerId, classId: meeting.classId }).select("status"),
+      sortLearnerWork(learnerId, { published: true }),
+      db("reports").where({ learnerId, classId: meeting.classId, status: "published" }).whereNotNull("sessionId").select("publishedAt").orderBy("publishedAt", "desc"),
+      db("learner_followup_cases").where({ learnerId }).whereNot({ status: "resolved" }).select("reason"),
+    ]);
+    const counted = attendance.filter((a) => a.status !== "excused");
+    const present = counted.filter((a) => a.status === "present" || a.status === "late").length;
+    const marked = work.counted.map((e) => e.submission).filter((s) => (s.classId ? s.classId === meeting.classId : true) && Number(s.maxScore) > 0);
+    const average = marked.length ? Math.round((marked.reduce((n, s) => n + Number(s.totalScore || 0) / Number(s.maxScore), 0) / marked.length) * 100) : null;
+    out.push({
+      learnerId,
+      attendance: counted.length ? { present, total: counted.length, percent: Math.round((present / counted.length) * 100) } : null,
+      work: { marked: marked.length, averagePercent: average },
+      reports: { count: reports.length, lastAt: reports[0]?.publishedAt || null },
+      openFollowups: followups.length,
+    });
+  }
+  return out;
+}
+
 // The round's free times for one check-in (another family's, a class or another check-in of the
 // educators' are taken), from `earliest` on.
 async function freeTimesFor(round, meeting, earliest) {
   const slots = R.buildSlots(round, { earliest });
   if (!slots.length) return [];
   const busy = await busyFor(round.educatorIds, slots[0].date, slots[slots.length - 1].date, { classId: round.classId, excludeMeetingId: meeting.id });
-  return slots.filter((s) => !R.isBusy(s, busy) && s.key !== R.slotKey(meeting.date, meeting.startTime));
+  // A time earlier today has already gone (1 Dec 2026) — never offered to move or rebook onto.
+  const now = new Date(Date.now() + 3 * 3600 * 1000).toISOString();
+  const [today, clock] = [now.slice(0, 10), now.slice(11, 16)];
+  return slots.filter((s) => !R.isBusy(s, busy) && s.key !== R.slotKey(meeting.date, meeting.startTime) && !(s.date === today && s.startTime <= clock));
+}
+
+// Rebooking a check-in that didn't happen (managers, 1 Dec 2026): the round's weekdays and hours,
+// up to the later of the round's last day and 60 days from today — its window has often closed.
+function rebookWindow(round, meeting, today, access) {
+  if (!access?.asManager) return round;
+  const state = R.meetingState(meeting, today);
+  if (state !== "missed" && state !== "report_due") return round;
+  const end = addDays(today, 60);
+  return { ...round, windowEnd: round.windowEnd > end ? round.windowEnd : end };
 }
 
 // ---- Keeping current: on-the-day notices ------------------------------------------------------------
@@ -363,6 +428,46 @@ async function checkNewRound(ctx, body) {
   if (!families.length) fail("Choose at least one family");
   const slots = R.buildSlots(body, { earliest });
   return { people, families, slots, today };
+}
+
+// Saves a round with its families' times and tells everyone — the families their time, the
+// educators the schedule. One place for a round set up by hand (createRound) and one set up by a
+// rule (mentor-checkin.automation.js, `ruleId`, no person behind it). `rows`: [{ family, slot, key }].
+async function publishRound({ ownerAdminId, actorUserId = null, people, settings, rows, ruleId = null }) {
+  const educatorIds = people.educators.map((e) => e.id);
+  const roundId = generateId();
+  const now = new Date();
+  const round = {
+    id: roundId, ownerAdminId, hubId: people.hub.id, classId: people.cls.id,
+    educatorIds: JSON.stringify(educatorIds), templateId: settings.templateId || null, format: settings.format,
+    meetingLink: settings.format === "online" ? settings.meetingLink : null, location: settings.format === "in_person" ? settings.location || null : null,
+    windowStart: settings.windowStart, windowEnd: settings.windowEnd, days: JSON.stringify(settings.days), dayStart: settings.dayStart, dayEnd: settings.dayEnd,
+    minutes: settings.minutes, gapMinutes: settings.gapMinutes || 0, spread: settings.spread || "spread", status: "published", ruleId,
+    createdBy: actorUserId, updatedBy: actorUserId, createdAt: now, updatedAt: now,
+  };
+  const meetings = rows.map(({ family, slot, key }) => ({
+    id: generateId(), ownerAdminId, roundId, hubId: people.hub.id, classId: people.cls.id,
+    parentUserId: family.parentUserId, learnerIds: JSON.stringify(family.learners.map((l) => l.id)),
+    date: slot.date, startTime: slot.startTime, endTime: slot.endTime, slotKey: key, status: "scheduled",
+    updatedBy: actorUserId, createdAt: now, updatedAt: now,
+  }));
+  try {
+    await db.transaction(async (trx) => {
+      await trx(ROUNDS).insert(round);
+      if (meetings.length) await trx(MEETINGS).insert(meetings);
+    });
+  } catch (err) {
+    if (isDuplicate(err)) fail("Two families ended up on one time — draw again", 409);
+    throw err;
+  }
+  const saved = shapeRound({ ...round });
+  const familyOf = new Map(rows.map((r) => [r.family.parentUserId, r.family]));
+  const educatorNames = people.educators.map((e) => e.name);
+  for (const m of meetings) {
+    await Notify.scheduled(saved, { ...m }, { childNames: familyOf.get(m.parentUserId).learners.map((l) => l.name.split(" ")[0]), educatorNames });
+  }
+  if (meetings.length) await Notify.roundScheduled(saved, await educatorUserIds(educatorIds), { className: people.className, count: meetings.length });
+  return { roundId, round: saved, meetings };
 }
 
 // ---- Templates ---------------------------------------------------------------------------------------
@@ -533,39 +638,7 @@ const MentorCheckinService = {
       return { family, slot, key };
     });
     if (!rows.length) fail("Give at least one family a time");
-
-    const roundId = generateId();
-    const now = new Date();
-    const round = {
-      id: roundId, ownerAdminId: ctx.ownerAdminId, hubId: people.hub.id, classId: body.classId,
-      educatorIds: JSON.stringify(educatorIds), templateId: body.templateId || null, format: body.format,
-      meetingLink: body.format === "online" ? body.meetingLink : null, location: body.format === "in_person" ? body.location || null : null,
-      windowStart: body.windowStart, windowEnd: body.windowEnd, days: JSON.stringify(body.days), dayStart: body.dayStart, dayEnd: body.dayEnd,
-      minutes: body.minutes, gapMinutes: body.gapMinutes, spread: body.spread, status: "published",
-      createdBy: ctx.userId, updatedBy: ctx.userId, createdAt: now, updatedAt: now,
-    };
-    const meetings = rows.map(({ family, slot, key }) => ({
-      id: generateId(), ownerAdminId: ctx.ownerAdminId, roundId, hubId: people.hub.id, classId: body.classId,
-      parentUserId: family.parentUserId, learnerIds: JSON.stringify(family.learners.map((l) => l.id)),
-      date: slot.date, startTime: slot.startTime, endTime: slot.endTime, slotKey: key, status: "scheduled",
-      updatedBy: ctx.userId, createdAt: now, updatedAt: now,
-    }));
-    try {
-      await db.transaction(async (trx) => {
-        await trx(ROUNDS).insert(round);
-        await trx(MEETINGS).insert(meetings);
-      });
-    } catch (err) {
-      if (isDuplicate(err)) fail("Two families ended up on one time — draw again", 409);
-      throw err;
-    }
-
-    const saved = shapeRound({ ...round });
-    const educatorNames = people.educators.map((e) => e.name);
-    for (const m of meetings) {
-      await Notify.scheduled(saved, { ...m }, { childNames: familyOf.get(m.parentUserId).learners.map((l) => l.name.split(" ")[0]), educatorNames });
-    }
-    await Notify.roundScheduled(saved, await educatorUserIds(educatorIds), { className: people.className, count: meetings.length });
+    const { roundId } = await publishRound({ ownerAdminId: ctx.ownerAdminId, actorUserId: ctx.userId, people, settings: body, rows });
     return this.getRound(req, roundId);
   },
 
@@ -593,7 +666,22 @@ const MentorCheckinService = {
     const meetingRows = (await db(MEETINGS).where({ roundId: id }).orderBy([{ column: "date", order: "asc" }, { column: "startTime", order: "asc" }])).map(shapeMeeting);
     const meetings = await decorateMeetings(meetingRows, today, { withReport: ["manager", "educator", "supervisor"].includes(ctx.kind) });
     const canManage = ctx.kind === "manager" && ctx.canManage;
-    return { ...view, meetings, permissions: { canManage, canCancel: canManage && round.status === "published" } };
+    // For managers (1 Dec 2026): the class's learners left out because their parent can't sign in,
+    // and families with a login now in the class who have no check-in in this round (joined since).
+    let leftOut = null;
+    if (ctx.kind === "manager") {
+      try {
+        const people = await classPeople(round.ownerAdminId, round.classId);
+        const inRound = new Set(meetingRows.map((m) => m.parentUserId));
+        leftOut = {
+          withoutLogin: people.withoutLogin,
+          notInRound: people.families.filter((f) => !inRound.has(f.parentUserId)).map((f) => ({ parentUserId: f.parentUserId, parentName: f.parentName, learners: f.learners })),
+        };
+      } catch {
+        leftOut = null; // the class has gone — nothing to say
+      }
+    }
+    return { ...view, meetings, leftOut, permissions: { canManage, canCancel: canManage && round.status === "published" } };
   },
 
   // Calls off every check-in of the round still to come (reports already written stay).
@@ -640,8 +728,9 @@ const MentorCheckinService = {
   // ---- Check-ins ----
 
   // "My" check-ins: a parent's own; an educator's rounds'; a hub's or a supervisor's (schedule
-  // only); a manager's for one round. view: coming | todo | done | all.
-  async listMeetings(req, { view = "coming", roundId } = {}) {
+  // only); a manager's for one round. view: coming | todo | done | all. Filters (1 Dec 2026 — the
+  // managers' Check-ins list and calendar): hub, class, educator, state, a date range.
+  async listMeetings(req, { view = "coming", roundId, hubId, classId, teacherId, state, from, to } = {}) {
     const ctx = await ctxOf(req);
     const today = todayInKenya();
     let q = db(MEETINGS);
@@ -653,8 +742,14 @@ const MentorCheckinService = {
       else if (ctx.kind === "hub") rounds = rounds.whereIn("hubId", ctx.hubIds.length ? ctx.hubIds : ["__none__"]);
       else rounds = withEducators(rounds, ctx.teacherIds);
       if (roundId) rounds = rounds.where({ id: roundId });
+      if (teacherId) rounds = withEducators(rounds, [teacherId]);
       q = q.whereIn("roundId", await rounds.pluck("id"));
     }
+    if (hubId) q = q.where({ hubId });
+    if (classId) q = q.where({ classId });
+    if (from) q = q.where("date", ">=", from);
+    if (to) q = q.where("date", "<=", to);
+    if (state) q = byState(q, state, today);
     const owners = await q.clone().distinct("ownerAdminId").pluck("ownerAdminId");
     for (const owner of owners) await keepCurrent(owner);
 
@@ -679,10 +774,10 @@ const MentorCheckinService = {
       const meetings = await decorateMeetings(rows, today, { withReport: ["manager", "educator", "supervisor"].includes(ctx.kind) });
       return { meetings, counts, today, viewer: ctx.kind };
     }
-    const ascending = view === "coming";
+    const ascending = view === "coming" || Boolean(from);
     const rows = (await (views[view] || views.coming)(q.clone())
       .orderBy([{ column: "date", order: ascending ? "asc" : "desc" }, { column: "startTime", order: ascending ? "asc" : "desc" }])
-      .limit(300)).map(shapeMeeting);
+      .limit(from && to ? 1000 : 300)).map(shapeMeeting);
     const meetings = await decorateMeetings(rows, today, { withReport: ["manager", "educator", "supervisor"].includes(ctx.kind) });
     return { meetings, counts, today, viewer: ctx.kind };
   },
@@ -704,6 +799,9 @@ const MentorCheckinService = {
         answers: meeting.answers || {}, sectionScores: meeting.sectionScores || [], score: meeting.score,
         report: meeting.report || null, parentComment: meeting.parentComment || null,
         reportSubmittedByName: meeting.reportSubmittedBy ? (await userNames([meeting.reportSubmittedBy])).get(meeting.reportSubmittedBy) : null,
+        // How the child is doing in the class, beside the report (1 Dec 2026). Never for a parent
+        // (they have their child's own pages) or the hub.
+        ...(access.asParent ? {} : { learnerSnapshots: await learnerSnapshots(meeting) }),
       } : {}),
       permissions: {
         viewer: ctx.kind,
@@ -715,20 +813,133 @@ const MentorCheckinService = {
         canUndoMissed: (access.asEducator || (access.asManager && ctx.canManage)) && state === "missed",
         canMove: Boolean(access.asManager) && ctx.canManage && changeable(state),
         canCancel: Boolean(access.asManager) && ctx.canManage && changeable(state),
+        // Rebooking one that didn't happen onto a new time, and reminding (1 Dec 2026).
+        canRebook: Boolean(access.asManager) && ctx.canManage && round.status === "published" && (state === "missed" || state === "report_due"),
+        remind: access.asManager && ctx.canManage ? R.reminderTarget(meeting, today) : null,
       },
     };
   },
 
   // The round's free times this check-in could move to: a parent's from tomorrow on, our team's
-  // from today.
+  // from today. Rebooking one that didn't happen can also go past the round's last day (up to 60
+  // days on, same weekdays and hours) — its window has often closed by then.
   async freeTimes(req, id) {
     const ctx = await ctxOf(req);
     const { meeting, round, access } = await loadMeeting(ctx, id);
     if (!access.asParent && !(access.asManager && ctx.canManage)) fail("You can't move this check-in", 403);
     const today = todayInKenya();
     const earliest = access.asParent ? addDays(today, R.PARENT_CHANGE_MIN_DAYS) : today;
-    const free = await freeTimesFor(round, meeting, earliest);
+    const free = await freeTimesFor(rebookWindow(round, meeting, today, access), meeting, earliest);
     return free.slice(0, 400).map(({ date, startTime, endTime }) => ({ date, startTime, endTime }));
+  },
+
+  // ---- The managers' to-do page (1 Dec 2026) ----
+
+  // What needs the team: reports overdue (by educator), families who haven't confirmed a check-in
+  // coming within a week, check-ins missed, reports waiting on a parent 3+ days, and classes that
+  // have had no check-ins lately. Counts for the tiles.
+  async todo(req) {
+    const ctx = await ctxOf(req);
+    requireManager(ctx);
+    await keepCurrent(ctx.ownerAdminId);
+    const today = todayInKenya();
+    const workspaceRounds = db(ROUNDS).where({ ownerAdminId: ctx.ownerAdminId });
+    const rows = (await db(MEETINGS).whereIn("roundId", workspaceRounds.clone().select("id"))
+      .where((w) => w
+        .where((x) => x.where({ status: "scheduled" }).whereNull("reportSubmittedAt").where("date", "<=", addDays(today, R.CONFIRM_NUDGE_DAYS)))
+        .orWhere({ status: "missed" })
+        .orWhere((x) => x.whereNotNull("reportSubmittedAt").whereNull("approvedAt").whereNot({ status: "cancelled" })))
+      .orderBy([{ column: "date", order: "asc" }, { column: "startTime", order: "asc" }]).limit(1000)).map(shapeMeeting);
+    const kinds = new Map(rows.map((m) => [m.id, R.todoKind(m, today, { submittedOn: kenyaDateOf(m.reportSubmittedAt) })]));
+    const listed = rows.filter((m) => kinds.get(m.id));
+    const decorated = await decorateMeetings(listed, today, { withReport: true });
+    const roundCancelled = new Set(decorated.filter((m) => m.roundCancelled).map((m) => m.id));
+    const of = (kind) => decorated.filter((m) => kinds.get(m.id) === kind && !(roundCancelled.has(m.id) && kind !== "report"));
+
+    // Classes with no round ending in the last CLASS_QUIET_DAYS and none to come: active classes
+    // at the workspace's active hubs with learners, never a TOT (educators') curriculum.
+    const quietSince = addDays(today, -R.CLASS_QUIET_DAYS);
+    const recentClassIds = await db(ROUNDS).where({ ownerAdminId: ctx.ownerAdminId, status: "published" }).where("windowEnd", ">=", quietSince).distinct("classId").pluck("classId");
+    const hubs = await db("learning_hubs").where({ ownerAdminId: ctx.ownerAdminId }).where((w) => w.whereNull("status").orWhere({ status: "active" })).select("id", "name");
+    const hubName = new Map(hubs.map((h) => [h.id, h.name]));
+    const educatorCurricula = await db("curricula").where({ audience: "educators" }).pluck("id");
+    let classQuery = db("classes").whereIn("schoolId", hubs.length ? hubs.map((h) => h.id) : ["__none__"]).where({ status: "active" });
+    if (recentClassIds.length) classQuery = classQuery.whereNotIn("id", recentClassIds);
+    if (educatorCurricula.length) classQuery = classQuery.where((w) => w.whereNull("curriculumId").orWhereNotIn("curriculumId", educatorCurricula));
+    const quietClasses = await classQuery.select("id", "schoolId", "gradeName", "streamName");
+    const learnerCounts = quietClasses.length
+      ? await db("learner_hub_links").whereIn("classId", quietClasses.map((c) => c.id)).where({ status: "active" }).select("classId").count({ n: "*" }).groupBy("classId")
+      : [];
+    const countOf = new Map(learnerCounts.map((r) => [r.classId, Number(r.n)]));
+    const lastRound = quietClasses.length
+      ? await db(ROUNDS).whereIn("classId", quietClasses.map((c) => c.id)).where({ status: "published" }).select("classId").max({ last: "windowEnd" }).groupBy("classId")
+      : [];
+    const lastOf = new Map(lastRound.map((r) => [r.classId, r.last]));
+    const classesWithout = quietClasses
+      .map((c) => ({ classId: c.id, className: classLabel(c), hubId: c.schoolId, hubName: hubName.get(c.schoolId) || null, learnerCount: countOf.get(c.id) || 0, lastCheckinsEnded: lastOf.get(c.id) || null }))
+      .filter((c) => c.learnerCount > 0)
+      .sort((a, b) => b.learnerCount - a.learnerCount || a.className.localeCompare(b.className));
+
+    const reports = of("report").sort((a, b) => b.daysLate - a.daysLate);
+    const [upcomingWeek, approvedThisMonth] = await Promise.all([
+      byState(db(MEETINGS).whereIn("roundId", workspaceRounds.clone().where({ status: "published" }).select("id")), "upcoming", today).where("date", "<=", addDays(today, 7)).count({ n: "*" }).first(),
+      db(MEETINGS).whereIn("roundId", workspaceRounds.clone().select("id")).whereNotNull("approvedAt").where("approvedAt", ">=", new Date(`${today.slice(0, 7)}-01T00:00:00+03:00`)).count({ n: "*" }).first(),
+    ]);
+    // Automatic check-ins: what their rules need from someone, and what they set up lately.
+    const auto = await require("./mentor-checkin.automation").todoSummary(ctx.ownerAdminId).catch((err) => { console.error("[mentor-checkins] automatic summary:", err.message); return { problems: [], recent: [], recentMeetings: 0 }; });
+    return {
+      today,
+      auto,
+      nudgeDays: { confirm: R.CONFIRM_NUDGE_DAYS, approve: R.WITH_PARENT_NUDGE_DAYS, quiet: R.CLASS_QUIET_DAYS },
+      reports, unconfirmed: of("confirm"), missed: of("missed"), withParent: of("approve"),
+      classesWithout: classesWithout.slice(0, 40), classesWithoutTotal: classesWithout.length,
+      counts: {
+        reportsOverdue: reports.length, unconfirmed: of("confirm").length, missed: of("missed").length, withParent: of("approve").length,
+        classesWithout: classesWithout.length, upcomingWeek: Number(upcomingWeek?.n || 0), approvedThisMonth: Number(approvedThisMonth?.n || 0),
+        autoProblems: auto.problems.length,
+      },
+    };
+  },
+
+  // A nudge about one check-in (managers): the educators to write the report, or the parent to
+  // confirm their time or approve the report — whichever it's waiting on. Once a day at most.
+  async remind(req, id) {
+    const ctx = await ctxOf(req);
+    requireManager(ctx, { manage: true });
+    const { meeting, round } = await loadMeeting(ctx, id);
+    const today = todayInKenya();
+    const target = R.reminderTarget(meeting, today);
+    if (!target.who) fail(target.reason, 409);
+    const column = target.who === "educators" ? "educatorsRemindedAt" : "parentRemindedAt";
+    const already = kenyaDateOf(meeting[column]) === today;
+    if (!already) {
+      const [learners, parents] = await Promise.all([learnerNames(meeting.learnerIds), userNames([meeting.parentUserId])]);
+      const childNames = meeting.learnerIds.map((l) => learners.get(l)?.first);
+      if (target.who === "educators") {
+        const userIds = await educatorUserIds(round.educatorIds);
+        if (!userIds.length) fail("None of this class's educators can sign in — nobody to remind", 409);
+        await Notify.reportReminder(round, meeting, userIds, { parentName: parents.get(meeting.parentUserId), childNames, today });
+      } else {
+        await Notify.parentReminder(round, meeting, { about: target.about, childNames, today });
+      }
+      await db(MEETINGS).where({ id }).update({ [column]: new Date() });
+    }
+    return { reminded: true, who: target.who, about: target.about, alreadyToday: already };
+  },
+
+  // How many free times a round's settings give its class, before drawing (the set-up form's
+  // running count, 1 Dec 2026): the times in the window, those the educators are free at, and how
+  // many families there are to place.
+  async capacity(req, body) {
+    const ctx = await ctxOf(req);
+    requireManager(ctx);
+    const people = await classPeople(ctx.ownerAdminId, body.classId);
+    const today = todayInKenya();
+    const earliest = R.firstAllowedDate(today);
+    const slots = body.windowStart && body.windowEnd && body.windowEnd >= body.windowStart ? R.buildSlots(body, { earliest }) : [];
+    const busy = slots.length ? await busyFor(people.educators.map((e) => e.id), slots[0].date, slots[slots.length - 1].date, { classId: body.classId }) : { weekly: [], dated: [] };
+    const free = slots.filter((s) => !R.isBusy(s, busy)).length;
+    return { times: slots.length, free, families: people.families.length, withoutLogin: people.withoutLogin.length, educators: people.educators.length, earliestDate: earliest };
   },
 
   // A parent picks another free time (which counts as confirming it), or our team moves it (the
@@ -741,17 +952,18 @@ const MentorCheckinService = {
     if (round.status !== "published") fail("These check-ins have been cancelled", 409);
     const today = todayInKenya();
     const state = R.meetingState(meeting, today);
-    if (byParent ? state !== "upcoming" : !changeable(state)) {
+    // Our team may also rebook one that didn't happen (missed, or past with no report) — 1 Dec 2026.
+    if (byParent ? state !== "upcoming" : !R.rebookable(state)) {
       fail(byParent && state === "today" ? "Your check-in is today — it can't move now. Get in touch with the mentor if you can't make it." : "This check-in can't be moved now", 409);
     }
     const earliest = byParent ? addDays(today, R.PARENT_CHANGE_MIN_DAYS) : today;
-    const free = await freeTimesFor(round, meeting, earliest);
+    const free = await freeTimesFor(rebookWindow(round, meeting, today, access), meeting, earliest);
     const slot = free.find((s) => s.date === date && s.startTime === startTime);
     if (!slot) fail("That time isn't free any more — pick another", 409);
     const now = new Date();
     try {
       await db(MEETINGS).where({ id }).update({
-        date: slot.date, startTime: slot.startTime, endTime: slot.endTime, slotKey: slot.key,
+        date: slot.date, startTime: slot.startTime, endTime: slot.endTime, slotKey: slot.key, status: "scheduled",
         confirmedAt: byParent ? now : null, ...(byParent ? { parentChangedAt: now } : {}), remindedFor: null,
         updatedBy: ctx.userId, updatedAt: now,
       });
@@ -910,3 +1122,9 @@ const MentorCheckinService = {
 };
 
 module.exports = MentorCheckinService;
+// What the automatic check-ins (mentor-checkin.automation.js) build on, so a rule's round is drawn
+// and published exactly like one set up by hand.
+module.exports._internal = {
+  classPeople, busyFor, publishRound, learnerNames, userNames, teacherNames, educatorUserIds, shapeRound, shapeMeeting,
+  classLabel, kenyaDateOf, decorateRounds, isDuplicate, ROUNDS, MEETINGS, TEMPLATES,
+};

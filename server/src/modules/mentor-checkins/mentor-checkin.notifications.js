@@ -153,6 +153,70 @@ const MentorCheckinNotifications = {
     }, round.ownerAdminId);
   },
 
+  // ---- Automatic check-ins (1 Dec 2026, mentor-checkin.automation.js) ----
+
+  // A learner reached the rule's session and their family has a check-in — to the class's educators.
+  autoMeeting(round, meeting, educatorUserIds, { parentName, childNames, className }) {
+    return sendAll(educatorUserIds, {
+      type: "mentor_checkin_auto_meeting",
+      title: `Parent check-in with ${parentName || "a family"}`,
+      message: `${names(childNames) || "A learner"} in ${className} reached the point in the course for a parent check-in. It's on ${when(meeting)}, ${where(round)}.`,
+      payload: { route: `${EDUCATOR_BASE}/meetings/${meeting.id}`, meetingId: meeting.id },
+      dedupeKey: `mentor_checkin_auto_meeting:${meeting.id}`,
+    }, round.ownerAdminId);
+  },
+
+  // A rule set a class's round up — to the workspace's admins (every one, NotificationService._notify).
+  autoRoundSetUp(round, { className, courseName, sessionLabel, count }) {
+    return NotificationService._notify(round.ownerAdminId, {
+      type: "mentor_checkin_auto_set_up",
+      title: `Parent check-ins set up for ${className}`,
+      message: `${className} reaches ${sessionLabel} of ${courseName}, so ${count} parent check-in${count === 1 ? " was" : "s were"} set up automatically between ${day(round.windowStart)} and ${day(round.windowEnd)}. The families and educators have been told.`,
+      payload: { route: `/mentor-checkins/rounds/${round.id}`, roundId: round.id },
+      dedupeKey: `mentor_checkin_auto_set_up:${round.id}`,
+      ownerAdminId: round.ownerAdminId,
+    }).catch((err) => console.error("[mentor-checkins] could not send a notification:", err.message));
+  },
+
+  // A rule couldn't do its job for a class (or a learner) — to the admins, once per problem.
+  autoProblem(ownerAdminId, targetId, { title, message }) {
+    return NotificationService._notify(ownerAdminId, {
+      type: "mentor_checkin_auto_problem",
+      title,
+      message,
+      payload: { route: "/mentor-checkins?tab=auto" },
+      dedupeKey: `mentor_checkin_auto_problem:${targetId}:${message.slice(0, 60)}`,
+      ownerAdminId,
+    }).catch((err) => console.error("[mentor-checkins] could not send a notification:", err.message));
+  },
+
+  // Reminders sent from the managers' to-do page (1 Dec 2026), once a day at most each.
+  // The educators: the report of a check-in that has happened is still to write.
+  reportReminder(round, meeting, educatorUserIds, { parentName, childNames, today }) {
+    return sendAll(educatorUserIds, {
+      type: "mentor_checkin_report_reminder",
+      title: "A parent check-in still needs its report",
+      message: `Please write up the check-in with ${parentName || "the parent"} about ${names(childNames) || "their child"} from ${day(meeting.date)}. The family is waiting to read it.`,
+      payload: { route: `${EDUCATOR_BASE}/meetings/${meeting.id}`, meetingId: meeting.id },
+      dedupeKey: `mentor_checkin_report_reminder:${meeting.id}:${today}`,
+    }, round.ownerAdminId);
+  },
+
+  // The parent: confirm the time, or read and approve the report.
+  async parentReminder(round, meeting, { about, childNames, today }) {
+    const educators = await educatorNamesOf(round);
+    const confirming = about === "confirm";
+    return send(meeting.parentUserId, {
+      type: "mentor_checkin_parent_reminder",
+      title: confirming ? "Please confirm your check-in time" : "Your check-in report is waiting for you",
+      message: confirming
+        ? `Your check-in with ${educatorPhrase(childNames, educators)} is on ${when(meeting)} (${where(round)}). Confirm the time, or pick another that suits you.`
+        : `${educatorPhrase(childNames, educators)} wrote up your check-in on ${day(meeting.date)}. Read it through, then approve it.`,
+      payload: { route: `${PARENT_BASE}/meetings/${meeting.id}`, meetingId: meeting.id },
+      dedupeKey: `mentor_checkin_parent_reminder:${meeting.id}:${about}:${today}`,
+    }, round.ownerAdminId);
+  },
+
   approved(round, meeting, { parentName, childNames, educatorUserIds }) {
     return sendAll(educatorUserIds, {
       type: "mentor_checkin_approved",

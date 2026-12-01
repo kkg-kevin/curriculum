@@ -1,5 +1,6 @@
 const asyncHandler = require("express-async-handler");
 const S = require("./mentor-checkin.service");
+const Auto = require("./mentor-checkin.automation");
 const V = require("./mentor-checkin.validation");
 
 // Request/response only — every rule lives in mentor-checkin.service.js. A bad value comes back as
@@ -49,4 +50,19 @@ module.exports = {
   setMissed: handle((req) => S.setMissed(req, req.params.id, parse(V.missedSchema, req.body).missed)),
   saveReport: handle((req) => S.saveReport(req, req.params.id, parse(V.reportSchema, req.body))),
   approve: handle((req) => S.approve(req, req.params.id, parse(V.approveSchema, req.body))),
+
+  // The managers' to-do page, reminders and the set-up form's running count (1 Dec 2026).
+  todo: handle((req) => S.todo(req)),
+  remind: handle((req) => S.remind(req, req.params.id)),
+  capacity: handle((req) => S.capacity(req, parse(V.capacitySchema, req.body))),
+
+  // Automatic check-ins (1 Dec 2026, mentor-checkin.automation.js).
+  listRules: handle((req) => Auto.listRules(req)),
+  ruleOptions: handle((req) => Auto.options(req)),
+  createRule: handle((req) => Auto.createRule(req, parse(V.ruleSchema, req.body)), 201),
+  updateRule: handle((req) => Auto.updateRule(req, req.params.id, parse(V.ruleSchema, req.body))),
+  setRuleStatus: handle((req) => Auto.setRuleStatus(req, req.params.id, parse(V.ruleStatusSchema, req.body).status)),
+  deleteRule: handle((req) => Auto.deleteRule(req, req.params.id)),
+  pauseRuleClass: handle((req) => Auto.pauseClass(req, req.params.id, req.params.classId, parse(V.pauseClassSchema, req.body).paused)),
+  runRules: handle((req) => Auto.runNow(req)),
 };

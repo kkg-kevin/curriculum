@@ -177,3 +177,18 @@ export function Pager({ page, limit, total, onPage }) {
     </div>
   );
 }
+
+// A check-in and a task in the shared words of the work pages (components/ui/Workbench.jsx,
+// 1 Dec 2026): Upcoming · Due today · Overdue · Done. `label` says how late an overdue one is.
+export function sessionWork(s) {
+  const state = s?.workState === "reported" || s?.state === "reported" ? "done"
+    : s?.workState || (s?.state === "due" ? (s.daysLate > 0 ? "overdue" : "due_today") : "upcoming");
+  const label = state === "overdue" ? `Report overdue${s.daysLate ? ` · ${s.daysLate === 1 ? "1 day" : `${s.daysLate} days`}` : ""}`
+    : state === "due_today" ? "Report due today" : state === "done" ? "Reported" : undefined;
+  return { state, label };
+}
+export function taskWork(t) {
+  const state = { done: "done", overdue: "overdue", due: "due_today", open: "upcoming" }[t?.state] || "upcoming";
+  const label = state === "overdue" ? `Overdue${t.daysLate ? ` · ${t.daysLate === 1 ? "1 day" : `${t.daysLate} days`}` : ""}` : state === "upcoming" ? "Open" : undefined;
+  return { state, label };
+}

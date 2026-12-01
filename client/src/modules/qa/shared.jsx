@@ -114,3 +114,12 @@ export function VisitTypePill({ type }) {
 
 // Today in Kenya, as the server counts it ("YYYY-MM-DD").
 export const todayKe = () => new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
+
+// A visit in the shared words of the work pages (components/ui/Workbench.jsx, 1 Dec 2026):
+// Upcoming · Due today · Overdue · Done · Cancelled. Reviewers' lists carry `reviewerState`.
+export function workStateOf(visit) {
+  const s = visit?.reviewerState || visit?.state;
+  if (s === "submitted") return "done";
+  if (s === "due") return visit.scheduledDate < todayKe() ? "overdue" : "due_today";
+  return ["overdue", "due_today", "upcoming", "cancelled"].includes(s) ? s : "upcoming";
+}

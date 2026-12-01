@@ -44,7 +44,10 @@ async function summary(req) {
   const out = { person: { name: user?.name || null, photo: user?.photo || null, jobTitle: user?.jobTitle || null }, today, isStaff };
 
   // ── Counts ──────────────────────────────────────────────────────────────────────────────
-  const activeLearnerIds = await db("learner_hub_links").whereIn("hubId", ids).where({ status: "active" }).distinct("learnerId").pluck("learnerId");
+  // Learners, not educators in training (their own learner records — TOT) — as Reports & Analytics
+  // counts them (1 Dec 2026), so the two pages agree.
+  const activeLearnerIds = await db("learner_hub_links").whereIn("hubId", ids).where({ status: "active" })
+    .whereIn("learnerId", db("learners").whereNull("teacherId").select("id")).distinct("learnerId").pluck("learnerId");
   const teacherIds = await workspaceTeacherIds(owner);
   const thisMonth = monthStart(k);
   const lastMonth = monthStart(k, 1);

@@ -3,7 +3,7 @@ const CheckinModel = require("./checkin.model");
 const CheckinNotifications = require("./checkin.notifications");
 const { contextOf, contextForReading, hubsOf, assignedHubIds, isAssignedTo, workspacePeople, participantOptions, isParticipant } = require("./checkin.access");
 const { todayInKenya, addDays, occurrenceDates } = require("./checkin.dates");
-const { sessionState, reportProblems, taskState } = require("./checkin.rules");
+const { sessionState, reportProblems, taskState, workState, sessionDaysLate, taskDaysLate, reportReminderTargets } = require("./checkin.rules");
 // Templates and their answers follow quality assurance's rules exactly.
 const { normaliseTemplate, templateProblems, scoreReview, cleanAnswers } = require("../qa/qa.rules");
 const { DEFAULT_SCALE } = require("../qa/qa.constants");
@@ -223,6 +223,10 @@ async function decorateSessions(sessions, today) {
     trainingLeadName: names.get(s.trainingLeadId) || null,
     status: s.status,
     state: sessionState(s, today),
+    // The work page (1 Dec 2026): overdue / due today apart, how late, the last reminder.
+    workState: workState(s, today),
+    daysLate: sessionDaysLate(s, today),
+    leadsRemindedAt: s.leadsRemindedAt || null,
     reportSubmittedAt: s.reportSubmittedAt,
     reportSubmittedByName: names.get(s.reportSubmittedBy) || null,
     hasTemplate: Boolean(s.templateId || s.template),
@@ -302,6 +306,8 @@ async function decorateTasks(rows, today) {
     dueDate: t.dueDate,
     status: t.status,
     state: taskState(t, today),
+    daysLate: taskDaysLate(t, today),
+    nudgedAt: t.nudgedAt || null,
     doneAt: t.doneAt,
     doneByName: names.get(t.doneBy) || null,
     createdByName: names.get(t.createdBy) || null,
@@ -383,6 +389,27 @@ function answerProblems(template, answers = {}) {
     if (missing.length) problems.push(`Answer ${missing.length === 1 ? "1 item" : `${missing.length} items`} in "${s.title}" (or mark them not applicable)`);
   }
   return problems;
+}
+
+// ---- The admin's work page (1 Dec 2026) ----
+
+// The Kenyan calendar date of a moment (for "reminded today").
+const kenyaDateOf = (moment) => (moment ? new Date(new Date(moment).getTime() + 3 * 3600 * 1000).toISOString().slice(0, 10) : null);
+
+// The hub beside a check-in's report: its learners, classes and educators now, and the tasks
+// still open from its other check-ins (the overdue ones first).
+async function hubContext(session, today) {
+  const [learners, classes, educators, taskRows] = await Promise.all([
+    db("learner_hub_links").where({ hubId: session.hubId, status: "active" }).countDistinct({ n: "learnerId" }).first(),
+    db("classes").where({ schoolId: session.hubId, status: "active" }).count({ n: "*" }).first(),
+    db("teacher_hub_links").where({ hubId: session.hubId }).countDistinct({ n: "teacherId" }).first(),
+    db("checkin_tasks").where({ hubId: session.hubId, status: "open" }).whereNot({ sessionId: session.id }).orderBy("dueDate", "asc").limit(6),
+  ]);
+  const tasks = await decorateTasks(taskRows, today);
+  return {
+    learners: Number(learners?.n || 0), classes: Number(classes?.n || 0), educators: Number(educators?.n || 0),
+    openTasks: tasks.map((t) => ({ id: t.id, title: t.title, assigneeName: t.assigneeName, dueDate: t.dueDate, state: t.state, daysLate: t.daysLate, sessionId: t.sessionId })),
+  };
 }
 
 const CheckinService = {
@@ -681,6 +708,9 @@ const CheckinService = {
     }
     if (filters.hubId) q = q.where({ hubId: filters.hubId });
     if (filters.staffId) q = q.where((w) => w.where({ accountManagerId: filters.staffId }).orWhere({ trainingLeadId: filters.staffId }));
+    // The calendar asks for a date range (1 Dec 2026).
+    if (filters.from) q = q.where("scheduledDate", ">=", filters.from);
+    if (filters.to) q = q.where("scheduledDate", "<=", filters.to);
 
     const views = {
       due: (x) => x.where({ status: "open" }).where("scheduledDate", "<=", today),
@@ -760,6 +790,8 @@ const CheckinService = {
       // Who takes part: names for those running it (and the hub, and managers); numbers for the rest.
       participants: await participantView(session, fullView),
       earlierReports: earlier,
+      // The side column (1 Dec 2026): the hub in figures and its other open tasks.
+      context: fullView ? await hubContext(session, today) : null,
       tasks,
       taskAssignees: manageTasks ? await taskAssignees(session) : [],
       permissions: {
@@ -770,6 +802,93 @@ const CheckinService = {
         isManager: ctx.isManager,
       },
     };
+  },
+
+  // ---- The work page (1 Dec 2026) ----
+
+  // What needs attention, most pressing first:
+  //   mine       reports I'm to write (I'm the check-in's Account Manager or Training Lead)
+  //   others     (managers) reports someone else is to write, whose day has come — remind them
+  //   tasks      tasks past their deadline — managers every hub's, others their own
+  //   hubs       (managers) active hubs with no check-ins set up; whether they've named their people
+  //   counts     the figures for the tiles
+  async todo(req) {
+    const ctx = contextOf(req);
+    if (ctx.isHub || ctx.isParticipantOnly || !ctx.ownerAdminId) fail("Hub check-ins' to-do list is for the people who run them", 403);
+    await keepCurrent(ctx.ownerAdminId);
+    const today = todayInKenya();
+    let scope = CheckinModel.sessionsQuery(ctx.ownerAdminId);
+    if (!ctx.isManager) scope = scope.where(leads(ctx));
+    const [dueRows, upcomingWeek, reportsThisMonth] = await Promise.all([
+      CheckinModel.findSessions(scope.clone().where({ status: "open" }).where("scheduledDate", "<=", today).orderBy("scheduledDate", "asc").limit(300)),
+      scope.clone().where({ status: "open" }).where("scheduledDate", ">", today).where("scheduledDate", "<=", addDays(today, 7)).count({ n: "*" }).first(),
+      scope.clone().where({ status: "reported" }).where("reportSubmittedAt", ">=", new Date(`${today.slice(0, 7)}-01T00:00:00+03:00`)).count({ n: "*" }).first(),
+    ]);
+    const due = await decorateSessions(dueRows, today);
+    const mineDue = due.filter((s) => s.accountManagerId === ctx.userId || s.trainingLeadId === ctx.userId);
+    const othersDue = ctx.isManager ? due.filter((s) => !mineDue.includes(s)) : [];
+
+    let taskQ = db("checkin_tasks").where({ ownerAdminId: ctx.ownerAdminId, status: "open" }).where("dueDate", "<=", today);
+    if (!ctx.isManager) taskQ = taskQ.where({ assigneeId: ctx.userId });
+    const taskRows = await taskQ.orderBy("dueDate", "asc").limit(300);
+    const tasks = (await decorateTasks(taskRows, today)).map((t) => ({ ...t, canTick: true, mine: t.assigneeId === ctx.userId }));
+
+    let hubs = [];
+    if (ctx.isManager) {
+      const scheduled = await db("checkin_schedules").where({ ownerAdminId: ctx.ownerAdminId, status: "active" }).distinct("hubId").pluck("hubId");
+      let hq = db("learning_hubs").where({ ownerAdminId: ctx.ownerAdminId }).where((w) => w.whereNull("status").orWhere({ status: "active" }))
+        .where((w) => w.whereNull("isHomeLearning").orWhere({ isHomeLearning: false }));
+      if (scheduled.length) hq = hq.whereNotIn("id", scheduled);
+      const rows = await hq.select("id", "name", "accountManagerId", "trainingLeadId").orderBy("name", "asc");
+      const names = await peopleNames(rows.flatMap((h) => [h.accountManagerId, h.trainingLeadId]));
+      hubs = rows.map((h) => ({ id: h.id, name: h.name, accountManagerName: names.get(h.accountManagerId) || null, trainingLeadName: names.get(h.trainingLeadId) || null, peopleNamed: Boolean(h.accountManagerId && h.trainingLeadId) }));
+    }
+    return {
+      today, isManager: ctx.isManager,
+      mine: mineDue, others: othersDue, tasks, hubs,
+      counts: {
+        reportsDue: due.length, overdue: due.filter((s) => s.daysLate > 0).length, mine: mineDue.length,
+        tasksOverdue: tasks.filter((t) => t.daysLate > 0).length, tasksDue: tasks.length,
+        hubsWithout: hubs.length, upcomingWeek: Number(upcomingWeek?.n || 0), reportsThisMonth: Number(reportsThisMonth?.n || 0),
+      },
+    };
+  },
+
+  // Nudges a check-in's Account Manager and Training Lead (not the person reminding) to write its
+  // report — managers, from its day on, at most once a day.
+  async remindLeads(req, id) {
+    const ctx = contextOf(req);
+    if (!ctx.isManager) fail("Only an admin can send reminders about a report", 403);
+    const session = await loadSession(ctx, id);
+    const today = todayInKenya();
+    const target = reportReminderTargets(session, today, ctx.userId);
+    if (!target.userIds.length) fail(target.reason, 409);
+    const already = kenyaDateOf(session.leadsRemindedAt) === today;
+    if (!already) {
+      const [hubs, names] = await Promise.all([hubNames([session.hubId]), peopleNames([ctx.userId])]);
+      await CheckinNotifications.reportReminder(session, hubs.get(session.hubId) || "the hub", target.userIds, names.get(ctx.userId), today);
+      await db("checkin_sessions").where({ id }).update({ leadsRemindedAt: new Date() });
+    }
+    return { reminded: true, alreadyToday: already, count: target.userIds.length };
+  },
+
+  // Nudges the person an open task is for, once it's due — managers (or whoever runs its check-in),
+  // at most once a day. Never your own task.
+  async remindTask(req, id) {
+    const ctx = contextOf(req);
+    const { task, session } = await loadTask(ctx, id);
+    if (!ctx.isManager && !canWriteReport(ctx, session)) fail("Only an admin or the check-in's Account Manager or Training Lead can send a reminder", 403);
+    if (task.status === "done") fail("This task is done", 409);
+    const today = todayInKenya();
+    if (task.dueDate > today) fail("The task isn't due yet", 409);
+    if (task.assigneeId === ctx.userId) fail("This task is yours", 409);
+    const already = kenyaDateOf(task.nudgedAt) === today;
+    if (!already) {
+      const [hubs, names] = await Promise.all([hubNames([session.hubId]), peopleNames([ctx.userId])]);
+      await CheckinNotifications.taskReminder(task, hubs.get(session.hubId) || "a hub", names.get(ctx.userId), today);
+      await db("checkin_tasks").where({ id }).update({ nudgedAt: new Date() });
+    }
+    return { reminded: true, alreadyToday: already };
   },
 
   // The tasks from check-ins: "mine" — given to me; "all" (managers) — every hub's.

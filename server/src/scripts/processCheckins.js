@@ -23,6 +23,8 @@ const MentorCheckinService = require("../modules/mentor-checkins/mentor-checkin.
   // Parent–mentor check-ins: "it's today" to each family and the class's educators.
   const mentorToday = await MentorCheckinService.sendTodayNotices();
   console.log("Parent–mentor check-ins:", JSON.stringify({ today: mentorToday }));
+  // Automatic parent–mentor check-ins: rules set rounds up as classes (or learners) reach their session.
+  console.log("Automatic parent–mentor check-ins:", JSON.stringify(await require("../modules/mentor-checkins/mentor-checkin.automation").runAll()));
   // Mentor bookings: "it's today" to the family and the mentor.
   console.log("Mentor bookings today:", await require("../modules/mentor-bookings/mentor-booking.service").sendTodayNotices());
   // Mentor bookings a class has since landed on: ask the family for a new time (the class wins).

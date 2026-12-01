@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { FiAlertTriangle, FiArrowLeft, FiCheck, FiRefreshCw, FiSend, FiShuffle, FiUser } from "react-icons/fi";
 import { useClassPeople, useHubClasses, useMentorHubs, useMentorMutation } from "../hooks/useMentorCheckins";
 import { mentorCheckinsApi } from "../services/mentorCheckinsApi";
@@ -124,6 +125,23 @@ export default function NewRoundPage() {
   const taken = useMemo(() => new Map((draw?.meetings || []).map((m) => [key(m), m])), [draw]);
   const chosenFamilies = people?.families.filter((f) => form.parentUserIds.includes(f.parentUserId)) || [];
   const canDraw = form.classId && chosenFamilies.length > 0 && people?.educators.length > 0 && form.days.length > 0 && form.windowStart && form.windowEnd;
+  // Why "Draw the times" can't be pressed yet — said beside it (1 Dec 2026).
+  const drawBlocker = !form.classId ? "Choose the hub and class first (step 1)."
+    : peopleLoading ? "Loading the class…"
+    : !people?.educators.length ? "The class has no educators yet."
+    : !chosenFamilies.length ? "Tick at least one family (step 1)."
+    : !form.windowStart || !form.windowEnd ? "Choose the first and last day (step 3)."
+    : !form.days.length ? "Choose at least one day of the week (step 3)."
+    : null;
+  // The running count of free times for these settings, before drawing (1 Dec 2026).
+  const capacityBody = { classId: form.classId, windowStart: form.windowStart, windowEnd: form.windowEnd, days: form.days, dayStart: form.dayStart, dayEnd: form.dayEnd, minutes: Number(form.minutes), gapMinutes: Number(form.gapMinutes) };
+  const { data: capacity, isFetching: capacityLoading } = useQuery({
+    queryKey: ["mentor-checkins", "capacity", capacityBody],
+    queryFn: () => mentorCheckinsApi.capacity(capacityBody),
+    enabled: Boolean(form.classId && form.windowStart && form.windowEnd && form.days.length && form.windowEnd >= form.windowStart),
+    placeholderData: keepPreviousData,
+    staleTime: 30 * 1000,
+  });
 
   return (
     <div style={{ fontFamily: font, display: "flex", flexDirection: "column", gap: 16, width: "100%", minWidth: 0 }}>
@@ -281,6 +299,18 @@ export default function NewRoundPage() {
         <p style={{ ...hint, marginTop: 10 }}>
           Families get at least 3 days&apos; notice{people ? `, so the first day can be ${shortDay(people.earliestDate)} at the earliest` : ""}. Times when an educator has a class or another check-in are skipped.
         </p>
+        {capacity && form.classId && (
+          <div aria-live="polite" style={{ marginTop: 10, display: "flex", gap: 8, alignItems: "flex-start", padding: "10px 12px", borderRadius: 10, fontSize: 13,
+            background: capacity.free >= chosenFamilies.length ? "#EAF6FD" : "#FFF5E1", border: `1px solid ${capacity.free >= chosenFamilies.length ? "#BFE3F7" : "#FDD89A"}`, color: capacity.free >= chosenFamilies.length ? "#25476a" : "#7A4F00" }}>
+            {capacity.free >= chosenFamilies.length ? <FiCheck size={15} style={{ flexShrink: 0, marginTop: 2 }} /> : <FiAlertTriangle size={15} style={{ flexShrink: 0, marginTop: 2 }} />}
+            <span>
+              <strong>{capacity.free} free time{capacity.free === 1 ? "" : "s"} for {chosenFamilies.length} famil{chosenFamilies.length === 1 ? "y" : "ies"}</strong>
+              {capacity.times > capacity.free ? ` (${capacity.times - capacity.free} of ${capacity.times} skipped because an educator is busy)` : ""}.
+              {capacity.free < chosenFamilies.length ? " Widen the dates, days or hours, or some families won't get a time." : " Enough for everyone."}
+              {capacityLoading ? " Updating…" : ""}
+            </span>
+          </div>
+        )}
       </Section>
 
       <Section
@@ -293,7 +323,7 @@ export default function NewRoundPage() {
             <button type="button" className="ci-btn" onClick={runDraw} disabled={!canDraw || preview.isPending} style={btn("primary", { disabled: !canDraw || preview.isPending })}>
               <FiShuffle size={14} /> {preview.isPending ? "Drawing…" : "Draw the times"}
             </button>
-            <span style={hint}>Each family gets a free time at random. You can draw again, or swap anyone, before publishing.</span>
+            <span style={{ ...hint, ...(drawBlocker ? { color: "#7A4F00", fontWeight: 700 } : {}) }}>{drawBlocker || "Each family gets a free time at random. You can draw again, or swap anyone, before publishing."}</span>
           </div>
         ) : (
           <div style={{ display: "grid", gap: 10 }}>
