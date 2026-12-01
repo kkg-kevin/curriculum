@@ -657,9 +657,6 @@ export default function AppRoutes() {
           <Route path="feedback" element={<MentorFeedbackPage />} />
           {/* Find a mentor — published educator profiles, and asking for one (modules/educator-profiles). */}
           <Route path="mentors" element={<FindMentorPage />} />
-          {/* Hub check-ins this parent takes part in (modules/checkins). */}
-          <Route path="checkins" element={<CheckinsPage />} />
-          <Route path="checkins/sessions/:id" element={<CheckinSessionPage />} />
           {/* Mentor sessions: their children's help requests, booking a mentor, each booking (modules/mentor-bookings). */}
           <Route path="bookings" element={<ParentBookingsPage />} />
           <Route path="bookings/new" element={<BookMentorPage />} />

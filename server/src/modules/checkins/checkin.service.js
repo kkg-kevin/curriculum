@@ -95,13 +95,13 @@ function sessionRowsFor(schedule, from, today) {
 
 // ---- Who takes part (6 Nov 2026) ----
 //   Chosen when the check-ins are set up (participantOptions: our team, the hub's login, its
-//   mentors, parents of its learners) and kept on the schedule; each check-in gets its own copy
+//   mentors) and kept on the schedule; each check-in gets its own copy
 //   (checkin_participants) as it's put on the calendar. A change to the schedule's people applies
 //   to every check-in not reported yet. They're told when chosen, get the pop-up as a check-in comes
 //   round and a notice on its day (with the link to join an online one), and the report once it's in.
 
-const KINDS = ["team", "hub", "mentor", "parent"];
-const GROUP_OF = { team: "team", hub: "hub", mentors: "mentor", parents: "parent" };
+const KINDS = ["team", "hub", "mentor"];
+const GROUP_OF = { team: "team", hub: "hub", mentors: "mentor" };
 
 function participantsOfSchedule(schedule) {
   let list = schedule?.participants;
@@ -163,7 +163,7 @@ async function sendDueNotices(ownerAdminId = null, today = todayInKenya()) {
     const hubName = names.get(s.hubId) || "a hub";
     await CheckinNotifications.due(s, hubName);
     // Everyone taking part: it's today (with the link to join an online one).
-    const people = await db("checkin_participants").where({ sessionId: s.id }).pluck("userId");
+    const people = await db("checkin_participants").where({ sessionId: s.id }).whereNot({ kind: "parent" }).pluck("userId");
     if (people.length) await CheckinNotifications.today(s, hubName, people);
   }
   return sessions.length;
@@ -235,7 +235,7 @@ async function decorateSessions(sessions, today) {
 const leads = (ctx) => (w) => w.where({ accountManagerId: ctx.userId }).orWhere({ trainingLeadId: ctx.userId });
 // …and the ones I take part in.
 const mine = (ctx) => (w) => w.where({ accountManagerId: ctx.userId }).orWhere({ trainingLeadId: ctx.userId })
-  .orWhereIn("id", db("checkin_participants").where({ userId: ctx.userId }).select("sessionId"));
+  .orWhereIn("id", db("checkin_participants").where({ userId: ctx.userId }).whereNot({ kind: "parent" }).select("sessionId"));
 
 async function loadSession(ctx, id, { forUpdate = false, connection = db } = {}) {
   const session = await CheckinModel.findSession(id, connection, forUpdate);
@@ -255,7 +255,7 @@ async function loadSession(ctx, id, { forUpdate = false, connection = db } = {})
 }
 
 // The report is written by the check-in's Account Manager or Training Lead, or a manager of its own
-// workspace — never from the teacher or parent portals (taking part is reading only).
+// workspace — never from the teacher portal (taking part is reading only).
 const canWriteReport = (ctx, session) => !ctx.isHub && !ctx.isParticipantOnly
   && ((ctx.isManager && session.ownerAdminId === ctx.ownerAdminId) || isAssignedTo(ctx, session));
 
@@ -327,13 +327,14 @@ const ATTEND_NOTICE_DAYS = 3;
 // A check-in's people: counts per group for everyone; names too for those who run or manage it.
 async function participantView(session, withNames) {
   const rows = await CheckinModel.participantsOf(session.id);
-  const counts = { team: 0, hub: 0, mentor: 0, parent: 0 };
-  rows.forEach((r) => { counts[r.kind] = (counts[r.kind] || 0) + 1; });
-  if (!withNames) return { counts, total: rows.length };
-  const names = await peopleNames(rows.map((r) => r.userId));
-  const people = rows.map((r) => ({ userId: r.userId, kind: r.kind, name: names.get(r.userId) || "Someone" }))
+  const participants = rows.filter((r) => r.kind !== "parent");
+  const counts = { team: 0, hub: 0, mentor: 0 };
+  participants.forEach((r) => { counts[r.kind] = (counts[r.kind] || 0) + 1; });
+  if (!withNames) return { counts, total: participants.length };
+  const names = await peopleNames(participants.map((r) => r.userId));
+  const people = participants.map((r) => ({ userId: r.userId, kind: r.kind, name: names.get(r.userId) || "Someone" }))
     .sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || a.name.localeCompare(b.name));
-  return { counts, total: rows.length, people };
+  return { counts, total: participants.length, people };
 }
 
 // ---- Templates (6 Nov 2026) ----
@@ -659,11 +660,11 @@ const CheckinService = {
     }
     let q;
     if (ctx.isParticipantOnly) {
-      // An educator or a parent: the check-ins they take part in, in whichever workspace.
-      const mineIds = db("checkin_participants").where({ userId: ctx.userId }).select("sessionId");
+      // An educator: the check-ins they take part in, in whichever workspace.
+      const mineIds = db("checkin_participants").where({ userId: ctx.userId }).whereNot({ kind: "parent" }).select("sessionId");
       const owners = await db("checkin_sessions").whereIn("id", mineIds).distinct("ownerAdminId").pluck("ownerAdminId");
       for (const ownerAdminId of owners) await keepCurrent(ownerAdminId);
-      q = db("checkin_sessions").whereIn("id", db("checkin_participants").where({ userId: ctx.userId }).select("sessionId"));
+      q = db("checkin_sessions").whereIn("id", db("checkin_participants").where({ userId: ctx.userId }).whereNot({ kind: "parent" }).select("sessionId"));
     } else {
       await keepCurrent(ctx.ownerAdminId);
       q = CheckinModel.sessionsQuery(ctx.ownerAdminId);
@@ -710,10 +711,10 @@ const CheckinService = {
     for (const ownerAdminId of owners) await keepCurrent(ownerAdminId);
     const today = todayInKenya();
     const writeRows = await CheckinModel.findSessions(db("checkin_sessions")
-      .where(leads(ctx)).where({ status: "open" }).where("scheduledDate", "<=", today)
+      .where(leads(ctx)).where({ status: "open", scheduledDate: today })
       .orderBy("scheduledDate", "asc").limit(20));
     const attendRows = await CheckinModel.findSessions(db("checkin_sessions")
-      .whereIn("id", db("checkin_participants").where({ userId: ctx.userId }).select("sessionId"))
+      .whereIn("id", db("checkin_participants").where({ userId: ctx.userId }).whereNot({ kind: "parent" }).select("sessionId"))
       .whereNot((w) => w.where({ accountManagerId: ctx.userId }).orWhere({ trainingLeadId: ctx.userId }))
       .where({ status: "open" }).whereBetween("scheduledDate", [today, addDays(today, ATTEND_NOTICE_DAYS)])
       .orderBy("scheduledDate", "asc").limit(20));
@@ -876,7 +877,7 @@ const CheckinService = {
     // The report goes to everyone involved: those taking part, and whichever of the Account Manager
     // and Training Lead didn't write it.
     if (firstSend) {
-      const people = await db("checkin_participants").where({ sessionId: id }).pluck("userId");
+      const people = await db("checkin_participants").where({ sessionId: id }).whereNot({ kind: "parent" }).pluck("userId");
       const recipients = [...new Set([...people, firstSend.accountManagerId, firstSend.trainingLeadId])].filter((u) => u && u !== ctx.userId);
       const names = await hubNames([firstSend.hubId]);
       if (recipients.length) await CheckinNotifications.reportReady(firstSend, names.get(firstSend.hubId) || "the hub", recipients);

@@ -47,6 +47,7 @@ const decisionSchema = z.object({
 });
 
 const paySchema = z.object({
+  amount: z.coerce.number().positive("The payment must be above 0").max(1000000000).optional(),
   method: z.enum(PAYMENT_METHODS),
   reference: optionalText(120),
   paidAt: day.optional().nullable(),

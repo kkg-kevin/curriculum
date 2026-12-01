@@ -7,10 +7,9 @@ import { useDueCheckins } from "../hooks/useCheckins";
 import { CheckinStyles, FORMAT_LABEL, FREQUENCY_LABEL, btn, font, formatDate, safeMeetingLink } from "../shared";
 
 // Shown at sign-in (GET /api/checkins/due) with two kinds of check-in:
-//   write   for a hub's Account Manager or Training Lead: check-ins whose day has come with no
-//           report yet;
-//   attend  for everyone chosen to take part (6 Nov 2026 — our team, the hub's login, mentors,
-//           parents): a check-in coming up in the next few days or today, with Join for an online
+//   write   for a hub's Account Manager or Training Lead: check-ins due today with no report yet;
+//   attend  for everyone chosen to take part (6 Nov 2026 — our team, the hub's login, and mentors):
+//           a check-in coming up in the next few days or today, with Join for an online
 //           one on its day. "Remind me later" hides it until they next
 // sign in — remembered for this browser tab, so reloading doesn't bring it back. Mounted in each
 // portal they can be in:
@@ -19,7 +18,6 @@ import { CheckinStyles, FORMAT_LABEL, FREQUENCY_LABEL, btn, font, formatDate, sa
 //   teacher the teacher portal (TeacherPortalLayout) — an educator named on a hub; "Write report"
 //           first switches them to their Account Manager / Training Lead sign-in; a mentor taking part
 //   hublogin the hub's own login (SchoolPortalLayout), taking part
-//   parent  the parent portal (ParentPortalLayout), taking part
 
 const dismissedKey = (userId) => `checkins.duePopup.dismissed:${userId}`;
 function isDismissed(userId) {
@@ -75,17 +73,15 @@ export default function CheckinsDuePopup() {
   const mode = user?.hubLead ? "hub"
     : user?.role === "teacher" ? "teacher"
     : user?.role === "school" ? "hublogin"
-    : user?.role === "learner" ? "parent"
     : "admin";
-  // Everyone may be taking part in a check-in; the server answers with only theirs. (A child's own
-  // username login never is.)
-  const allowed = !!user && !(mode === "parent" && user.username);
+  // Educators may be taking part; the server answers with only theirs.
+  const allowed = !!user && user.role !== "learner";
   // Where each opens: a report to write in the sign-in that writes it; a check-in to attend in the
   // person's own portal.
   const writeBase = mode === "admin" ? "/checkins" : "/school-portal/checkins";
-  const attendBase = { admin: "/checkins", hub: "/school-portal/checkins", hublogin: "/school-portal/checkins", teacher: "/teacher-portal/checkins", parent: "/parent/checkins" }[mode];
+  const attendBase = { admin: "/checkins", hub: "/school-portal/checkins", hublogin: "/school-portal/checkins", teacher: "/teacher-portal/checkins" }[mode];
   const [dismissed, setDismissed] = useState(() => (user ? isDismissed(user.id) : false));
-  const { data: due = [] } = useDueCheckins({ enabled: allowed && !dismissed });
+  const { data: due = [] } = useDueCheckins({ enabled: allowed && !dismissed, refetchInterval: 60_000 });
   const toWrite = due.filter((s) => s.kind !== "attend");
   const toAttend = due.filter((s) => s.kind === "attend");
   const base = toWrite.length ? writeBase : attendBase;

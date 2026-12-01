@@ -288,8 +288,15 @@ async function guardianPathwaySubscriptionIds(req) {
 // Learning household's and Tech Club memberships' (withGuardianInvoices below).
 async function familyInvoices(req) {
   const childIds = (req.ownLearners || []).map((l) => l.id);
-  const own = childIds.length ? await db("billing_invoices").whereIn("learnerId", childIds).orderBy("createdAt", "desc") : [];
-  return withGuardianInvoices(req, own);
+  const [own, billedToParent] = await Promise.all([
+    childIds.length ? db("billing_invoices").whereIn("learnerId", childIds).orderBy("createdAt", "desc") : [],
+    // Some family purchases (such as mentor credits for several children) are billed to the
+    // parent without being assigned to one learner. Include those by payer so the invoice is
+    // still visible in the family billing list.
+    db("billing_invoices").where({ payerUserId: req.user.id }).orderBy("createdAt", "desc"),
+  ]);
+  const invoices = [...new Map([...own, ...billedToParent].map((invoice) => [invoice.id, invoice])).values()];
+  return withGuardianInvoices(req, invoices);
 }
 
 async function withGuardianInvoices(req, invoices) {
@@ -330,6 +337,10 @@ async function assertAccess(req, invoice) {
   }
   if (isChildLogin(req)) throw forbidden("Learner accounts cannot access invoices");
   if (req.user.role === "learner" && (req.ownLearners || []).some((l) => l.id === invoice.learnerId)) return;
+  // Parent-billed invoices need not belong to one specific child (e.g. mentor credits shared
+  // across siblings). The child-login guard above ensures this grants the payer access only to
+  // their own family invoices, never to another parent's invoice.
+  if (req.user.role === "learner" && invoice.payerUserId === req.user.id) return;
   // A guardian login sees its own Home Learning household's package invoices (matched on the
   // guardian email the household was registered with).
   if (req.user.role === "learner" && invoice.householdId && (await guardianHouseholdIds(req)).includes(invoice.householdId)) return;

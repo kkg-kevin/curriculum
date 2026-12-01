@@ -6,7 +6,7 @@
 // line is checked when a claim is sent (proof, M-Pesa codes, dates, a declaration) and reviewers
 // see no flags — the person reviewing judges each claim on what it shows.
 
-const STATUSES = ["draft", "pending_supervisor", "pending_admin", "approved", "paid", "returned", "rejected"];
+const STATUSES = ["draft", "pending_supervisor", "pending_admin", "approved", "partially_paid", "paid", "returned", "rejected"];
 // The claimant may change a claim only while it is theirs: not yet sent, or sent back to them.
 const EDITABLE = new Set(["draft", "returned"]);
 // Waiting for someone to decide.
@@ -61,8 +61,11 @@ function summariseByLink(lines) {
     const amount = Number(item.amount) || 0;
     g.claimed += amount;
     g.lines += 1;
-    if (item.status !== "rejected" && ["approved", "paid"].includes(claim.status)) g.approved += amount;
+    if (item.status !== "rejected" && ["approved", "partially_paid", "paid"].includes(claim.status)) g.approved += amount;
     if (item.status !== "rejected" && claim.status === "paid") g.paid += amount;
+    else if (item.status !== "rejected" && claim.status === "partially_paid" && Number(claim.approvedAmount) > 0) {
+      g.paid += amount * Math.min(1, Number(claim.paidAmount || 0) / Number(claim.approvedAmount));
+    }
     g.claimIds.add(claim.id);
     g.people.add(claim.claimantUserId);
     if (!g.linkLabel && item.linkLabel) g.linkLabel = item.linkLabel;
@@ -120,7 +123,11 @@ function canDecide(claim, viewer, { soleApprover = false } = {}) {
   return false;
 }
 
-const canPay = (claim, viewer, opts) => claim.status === "approved" && viewer.role !== "supervisor" && canDecide(claim, viewer, opts);
+const canPay = (claim, viewer, { soleApprover = false } = {}) =>
+  ["approved", "partially_paid"].includes(claim.status)
+  && viewer.role !== "supervisor"
+  && viewer.canApprove
+  && (claim.claimantUserId !== viewer.userId || soleApprover);
 
 module.exports = {
   STATUSES, EDITABLE, PENDING, CLAIMANT_ROLES, PAYMENT_METHODS, REFERENCE_REQUIRED,

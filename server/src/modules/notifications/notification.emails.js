@@ -363,6 +363,13 @@ const EMAIL_TYPES = {
     look: { tone: "success", icon: "check", eyebrow: "Expense paid" },
     path: (p) => routeOr(p, "/my-expenses"),
   },
+  expense_partially_paid: {
+    label: "Part of an expense claim of yours is paid back",
+    roles: EXPENSE_CLAIMANT_ROLES,
+    default: true,
+    look: { tone: "warning", icon: "alert", eyebrow: "Expense partly paid" },
+    path: (p) => routeOr(p, "/my-expenses"),
+  },
   // Class rankings (modules/rankings/, 18 Nov 2026): a new badge, moving up a place, and the
   // weekly summary (ranking.weekly.js) — all to the family; on by default.
   ranking_badge: {

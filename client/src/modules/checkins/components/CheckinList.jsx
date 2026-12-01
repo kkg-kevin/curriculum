@@ -24,7 +24,7 @@ const HUB_VIEWS = [
   { key: "coming", label: "Coming up" },
   { key: "all", label: "All" },
 ];
-// Someone taking part (an educator, a parent): what's coming first, then the reports.
+// An educator taking part: what's coming first, then the reports.
 const PARTICIPANT_VIEWS = [
   { key: "coming", label: "Coming up" },
   { key: "reported", label: "Reports" },

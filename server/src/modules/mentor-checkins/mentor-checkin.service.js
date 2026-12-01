@@ -854,7 +854,8 @@ const MentorCheckinService = {
   // The sign-in pop-up (parents and educators):
   //   attend   a check-in of mine in the next R.POPUP_DAYS days or today, not written up;
   //   approve  (parents) a report waiting for my approval;
-  //   write    (educators) a check-in whose day has passed with no report.
+  //   write    (educators) a check-in on its planned day with no report. Older check-ins stay in
+  //            the records for follow-up, but stop prompting after their planned day.
   async due(req) {
     const ctx = await contextOf(req);
     if (!ctx || !["parent", "educator"].includes(ctx.kind)) return [];
@@ -868,7 +869,7 @@ const MentorCheckinService = {
       .whereBetween("date", [today, addDays(today, R.POPUP_DAYS)]).orderBy([{ column: "date", order: "asc" }, { column: "startTime", order: "asc" }]).limit(20)).map(shapeMeeting);
     const second = ctx.kind === "parent"
       ? await mine.clone().whereNotNull("reportSubmittedAt").whereNull("approvedAt").whereNot({ status: "cancelled" }).orderBy("date", "desc").limit(20)
-      : await mine.clone().where({ status: "scheduled" }).whereNull("reportSubmittedAt").where("date", "<", today).where("date", ">=", addDays(today, -60)).orderBy("date", "asc").limit(20);
+      : await mine.clone().where({ status: "scheduled", date: today }).whereNull("reportSubmittedAt").orderBy("date", "asc").limit(20);
     const secondKind = ctx.kind === "parent" ? "approve" : "write";
     const rows = [...attend, ...second.map(shapeMeeting)];
     const kinds = new Map([...attend.map((m) => [m.id, "attend"]), ...second.map((m) => [m.id, secondKind])]);

@@ -15,8 +15,8 @@ router.use((req, res, next) => {
   const { role, hubLead } = req.user;
   const dueOnly = req.method === "GET" && req.path === "/due";
   const readingSessions = req.method === "GET" && /^\/sessions(\/[^/]+)?$/.test(req.path);
-  // Educators and parents: the check-ins they take part in, and the pop-up (6 Nov 2026).
-  const taking = (role === "teacher" || role === "learner") && (dueOnly || readingSessions);
+  // Educators: the check-ins they take part in, and the pop-up (6 Nov 2026).
+  const taking = role === "teacher" && (dueOnly || readingSessions);
   // A supervisor (17 Nov 2026): the check-ins of the hubs their educators work at, read only.
   if (role === "admin" || (role === "school" && (hubLead || readingSessions)) || taking || (role === "supervisor" && readingSessions)) return next();
   next(Object.assign(new Error("You do not have permission to perform this action"), { statusCode: 403 }));
@@ -29,7 +29,7 @@ router.route("/templates").get(ctl.listTemplates).post(ctl.createTemplate);
 router.route("/templates/:id").get(ctl.getTemplate).put(ctl.updateTemplate).delete(ctl.deleteTemplate);
 router.put("/templates/:id/status", ctl.setTemplateStatus);
 router.get("/hubs", ctl.hubs);
-// Who can take part in a hub's check-ins: our team, the hub's login, its mentors, its parents.
+// Who can take part in a hub's check-ins: our team, the hub's login, and its mentors.
 router.get("/hubs/:id/people", ctl.hubPeople);
 // The sign-in pop-up: my check-ins due (today or earlier) with no report yet.
 router.get("/due", ctl.due);

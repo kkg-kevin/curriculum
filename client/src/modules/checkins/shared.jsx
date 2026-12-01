@@ -8,12 +8,10 @@ import { FiChevronLeft, FiChevronRight, FiX } from "react-icons/fi";
 
 // Where the check-ins pages live: the admin app (/checkins); the hub portal for a hub's Account
 // Manager / Training Lead and the hub's own login (/school-portal/checkins); and, for people taking
-// part (6 Nov 2026), the teacher portal (/teacher-portal/checkins) and the parent portal
-// (/parent/checkins).
+// part (6 Nov 2026), the teacher portal (/teacher-portal/checkins).
 export function checkinsBaseFor(pathname) {
   if (pathname.startsWith("/school-portal")) return "/school-portal/checkins";
   if (pathname.startsWith("/teacher-portal")) return "/teacher-portal/checkins";
-  if (pathname.startsWith("/parent")) return "/parent/checkins";
   if (pathname.startsWith("/supervisor-portal")) return "/supervisor-portal/checkins";
   return "/checkins";
 }
@@ -103,11 +101,11 @@ export const TASK_STATE = {
 // own check-ins and their reports, and writes nothing.
 // A supervisor (17 Nov 2026) reads the same way, across the hubs their educators work at.
 export const isHubViewer = (user) => (user?.role === "school" && !user?.hubLead) || user?.role === "supervisor";
-// An educator (teacher portal) or a parent: they see the check-ins they take part in, nothing else.
+// An educator (teacher portal): they see the check-ins they take part in, nothing else.
 export const isParticipantViewer = (user) => (user?.role === "teacher" && !user?.hubLead) || (user?.role === "learner" && !user?.username);
 
 // Who takes part, by group (server: checkin.service.js's KINDS).
-export const PARTICIPANT_KIND = { team: "Our team", hub: "The hub", mentor: "Mentors", parent: "Parents" };
+export const PARTICIPANT_KIND = { team: "Our team", hub: "The hub", mentor: "Mentors" };
 
 // The link to join an online check-in — any meeting link that starts with http(s).
 export const safeMeetingLink = (link) => (/^https?:\/\//i.test(String(link || "")) ? link : null);

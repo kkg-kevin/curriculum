@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { FiCalendar, FiClipboard, FiCreditCard, FiDollarSign, FiGift, FiHome, FiLifeBuoy, FiMessageCircle, FiPackage, FiSearch, FiStar, FiUser, FiVolume2 } from "react-icons/fi";
+import { FiCalendar, FiCreditCard, FiDollarSign, FiGift, FiHome, FiLifeBuoy, FiMessageCircle, FiPackage, FiSearch, FiStar, FiUser, FiVolume2 } from "react-icons/fi";
 import { homeLearningApi } from "../../home-learning/services/homeLearningApi";
 import { techClubApi } from "../../tech-clubs/services/techClubApi";
 import { BRAND_NAME, BRAND_LOGO_DARK_BG, BRAND_LOGO_DARK_BG_FILTER } from "../../../branding";
@@ -115,10 +115,6 @@ export default function ParentSidebar({ children = [], isMobile = false, isMobil
           <NavLink to="/parent/mentor-checkins" onClick={close} title={isCollapsed ? "Mentor check-ins" : undefined} style={linkStyle(isCollapsed)}>
             <FiMessageCircle size={18} style={{ flexShrink: 0 }} />
             {!isCollapsed && <span>Mentor check-ins</span>}
-          </NavLink>
-          <NavLink to="/parent/checkins" onClick={close} title={isCollapsed ? "Hub check-ins" : undefined} style={linkStyle(isCollapsed)}>
-            <FiClipboard size={18} style={{ flexShrink: 0 }} />
-            {!isCollapsed && <span>Hub check-ins</span>}
           </NavLink>
           <NavLink to="/parent/mentors" onClick={close} title={isCollapsed ? "Find a mentor" : undefined} style={linkStyle(isCollapsed)}>
             <FiSearch size={18} style={{ flexShrink: 0 }} />

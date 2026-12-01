@@ -50,6 +50,7 @@ export const STATUS = {
   pending_supervisor: { label: "With supervisor", tone: "waiting" },
   pending_admin: { label: "Waiting for approval", tone: "waiting" },
   approved: { label: "Approved — to pay", tone: "info" },
+  partially_paid: { label: "Partly paid · balance due", tone: "waiting" },
   paid: { label: "Paid", tone: "strong" },
   returned: { label: "Sent back to change", tone: "waiting" },
   rejected: { label: "Declined", tone: "danger" },
@@ -85,6 +86,7 @@ export const ACTION_WORD = {
   returned: "Sent it back",
   rejected: "Declined",
   paid: "Paid it back",
+  partially_paid: "Recorded a partial payment",
 };
 
 export const formatMoney = (n, currency = "KES") => `${currency === "KES" ? "KSh" : currency} ${Number(n || 0).toLocaleString("en-KE", { maximumFractionDigits: 2 })}`;

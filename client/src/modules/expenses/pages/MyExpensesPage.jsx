@@ -19,7 +19,7 @@ const FILTERS = [
   { key: "paid", label: "Paid" },
   { key: "all", label: "All" },
 ];
-const OPEN = new Set(["draft", "returned", "pending_supervisor", "pending_admin", "approved"]);
+const OPEN = new Set(["draft", "returned", "pending_supervisor", "pending_admin", "approved", "partially_paid"]);
 
 export default function MyExpensesPage({ embedded = false }) {
   const qc = useQueryClient();
@@ -33,15 +33,15 @@ export default function MyExpensesPage({ embedded = false }) {
   const setOpen = (id) => setParams((p) => { const next = new URLSearchParams(p); if (id) next.set("claim", id); else next.delete("claim"); return next; }, { replace: true });
   const shown = claims.filter((c) => (filter === "all" ? true : filter === "paid" ? c.status === "paid" : OPEN.has(c.status)));
   const waiting = claims.filter((c) => c.status === "pending_supervisor" || c.status === "pending_admin");
-  const toBePaid = claims.filter((c) => c.status === "approved");
+  const toBePaid = claims.filter((c) => ["approved", "partially_paid"].includes(c.status));
   const year = String(new Date().getFullYear());
-  const paidThisYear = claims.filter((c) => c.status === "paid" && String(c.paidAt || "").startsWith(year)).reduce((s, c) => s + Number(c.approvedAmount || 0), 0);
+  const paidThisYear = claims.reduce((sum, c) => sum + (c.payments || []).filter((p) => String(p.paidAt || "").startsWith(year)).reduce((s, p) => s + Number(p.amount || 0), 0), 0);
   const needYou = claims.filter((c) => c.status === "returned").length;
 
   const newButton = <button type="button" style={embedded ? primary : { ...btn, padding: "11px 18px", fontSize: 14, background: "rgba(255,255,255,0.14)", color: "#fff", borderColor: "rgba(255,255,255,0.3)" }} disabled={!options} onClick={() => setEditing("new")}><FiPlus size={15} /> New claim</button>;
   const stats = [
     ["Waiting for review", `${waiting.length} · ${formatMoney(waiting.reduce((s, c) => s + Number(c.totalAmount), 0))}`],
-    ["Approved, to be paid", formatMoney(toBePaid.reduce((s, c) => s + Number(c.approvedAmount || 0), 0))],
+    ["Still to be paid", formatMoney(toBePaid.reduce((s, c) => s + Number(c.balanceAmount ?? c.approvedAmount ?? 0), 0))],
     [`Paid back in ${year}`, formatMoney(paidThisYear)],
   ];
 

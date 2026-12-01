@@ -31,6 +31,30 @@ async function settingsFor(ownerAdminId) {
   return R.settingsOf(await ExpenseModel.settingsRow(ownerAdminId));
 }
 
+async function addPaymentTotals(claims, { includePayments = false } = {}) {
+  if (!claims.length) return [];
+  const rows = await ExpenseModel.paymentsOf(claims.map((c) => c.id));
+  const byClaim = new Map();
+  for (const payment of rows) {
+    const list = byClaim.get(payment.claimId) || [];
+    list.push(payment);
+    byClaim.set(payment.claimId, list);
+  }
+  return claims.map((claim) => {
+    const payments = byClaim.get(claim.id) || [];
+    const legacyPaid = !payments.length && claim.status === "paid" ? Number(claim.approvedAmount || claim.totalAmount || 0) : 0;
+    const paidAmount = R.round2(payments.reduce((sum, p) => sum + Number(p.amount || 0), 0) || legacyPaid);
+    const balanceAmount = claim.approvedAmount == null ? null : Math.max(0, R.round2(Number(claim.approvedAmount) - paidAmount));
+    return {
+      ...claim,
+      paidAmount,
+      balanceAmount,
+      lastPaidAt: payments[payments.length - 1]?.paidAt || claim.paidAt || null,
+      ...(includePayments ? { payments } : {}),
+    };
+  });
+}
+
 // The supervisor an educator's claim goes to — only one who can still sign in as a supervisor.
 async function activeSupervisor(teacher) {
   if (!teacher?.supervisorId) return null;
@@ -72,14 +96,17 @@ async function soleApproverFor(claim) {
 async function enrich(claims, settings) {
   if (!claims.length) return [];
   const ids = claims.map((c) => c.id);
-  const [items, files] = await Promise.all([ExpenseModel.itemsOf(ids), ExpenseModel.filesOf(ids, { includeRemoved: true })]);
+  const [items, files, paidClaims] = await Promise.all([
+    ExpenseModel.itemsOf(ids), ExpenseModel.filesOf(ids, { includeRemoved: true }), addPaymentTotals(claims, { includePayments: true }),
+  ]);
+  const paymentClaimById = new Map(paidClaims.map((c) => [c.id, c]));
   const live = files.filter((f) => !f.removedAt);
   return claims.map((claim) => {
     const own = items.filter((i) => i.claimId === claim.id);
     const ownFiles = live.filter((f) => f.claimId === claim.id);
     const fileView = (f) => ({ id: f.id, filename: f.filename, mimeType: f.mimeType, size: f.size, createdAt: f.createdAt, removedAt: f.removedAt || null });
     return {
-      ...claim,
+      ...paymentClaimById.get(claim.id),
       items: own.map((i) => ({
         ...i,
         categoryLabel: R.categoryLabel(settings, i.category),
@@ -199,7 +226,8 @@ const ExpenseService = {
   async linked(ctx, { type, id }) {
     if (!ctx.canViewAll) fail("Your role doesn't include seeing the team's expenses", 403);
     const settings = await settingsFor(ctx.ownerAdminId);
-    const { items, claims } = await ExpenseModel.linkedItems(ctx.ownerAdminId, type, id);
+    const { items, claims: rawClaims } = await ExpenseModel.linkedItems(ctx.ownerAdminId, type, id);
+    const claims = await addPaymentTotals(rawClaims);
     const byId = new Map(claims.map((c) => [c.id, c]));
     const lines = items.filter((i) => byId.has(i.claimId)).map((i) => {
       const c = byId.get(i.claimId);
@@ -217,7 +245,8 @@ const ExpenseService = {
   async byLink(ctx, { from, to }) {
     if (!ctx.canViewAll) fail("Your role doesn't include seeing the team's expenses", 403);
     const settings = await settingsFor(ctx.ownerAdminId);
-    const { items, claims } = await ExpenseModel.itemsBetween(ctx.ownerAdminId, from, to);
+    const { items, claims: rawClaims } = await ExpenseModel.itemsBetween(ctx.ownerAdminId, from, to);
+    const claims = await addPaymentTotals(rawClaims);
     const byId = new Map(claims.map((c) => [c.id, c]));
     const lines = items.filter((i) => byId.has(i.claimId)).map((item) => ({ item, claim: byId.get(item.claimId) }));
     const records = R.summariseByLink(lines).map((r) => ({
@@ -237,7 +266,7 @@ const ExpenseService = {
   },
 
   async listMine(ctx) {
-    const claims = await ExpenseModel.findClaims({ ownerAdminId: ctx.ownerAdminId, claimantUserId: ctx.userId });
+    const claims = await addPaymentTotals(await ExpenseModel.findClaims({ ownerAdminId: ctx.ownerAdminId, claimantUserId: ctx.userId }), { includePayments: true });
     const items = await ExpenseModel.itemsOf(claims.map((c) => c.id));
     return claims.map((c) => ({ ...c, itemCount: items.filter((i) => i.claimId === c.id).length }));
   },
@@ -249,6 +278,7 @@ const ExpenseService = {
     if (ctx.canViewAll) claims = await ExpenseModel.findClaims({ ownerAdminId: ctx.ownerAdminId, excludeDrafts: true });
     else if (ctx.role === "supervisor") claims = await ExpenseModel.findClaims({ ownerAdminId: ctx.ownerAdminId, supervisorId: ctx.userId, excludeDrafts: true });
     else fail("Your role doesn't include reviewing expenses", 403);
+    claims = await addPaymentTotals(claims, { includePayments: true });
     const items = await ExpenseModel.itemsOf(claims.map((c) => c.id));
     const viewer = { userId: ctx.userId, role: ctx.role, canApprove: ctx.canApprove };
     const ownSole = claims.some((c) => c.claimantUserId === ctx.userId) ? await soleApproverFor({ ownerAdminId: ctx.ownerAdminId, claimantUserId: ctx.userId }) : false;
@@ -414,30 +444,35 @@ const ExpenseService = {
     return ExpenseService.get(ctx, id);
   },
 
-  async pay(ctx, id, { method, reference, paidAt, note }) {
+  async pay(ctx, id, { amount, method, reference, paidAt, note }) {
     const claim = await loadVisible(ctx, id);
     const own = claim.claimantUserId === ctx.userId;
     const sole = own ? await soleApproverFor(claim) : false;
     if (!R.canPay(claim, { userId: ctx.userId, role: ctx.role, canApprove: ctx.canApprove }, { soleApprover: sole })) {
-      fail(claim.status !== "approved" ? "Only an approved claim can be paid" : own ? "You can't pay your own expense claim — another approver must" : "Your role can't pay expenses", 403);
+      fail(!["approved", "partially_paid"].includes(claim.status) ? "Only an approved claim can be paid" : own ? "You can't pay your own expense claim — another approver must" : "Your role can't pay expenses", 403);
     }
     if (R.REFERENCE_REQUIRED.has(method) && !reference) fail(method === "mpesa" ? "Give the M-Pesa transaction code of the payment" : "Give the bank reference of the payment");
     if (paidAt && paidAt > R.kenyaDay()) fail("The payment date can't be in the future");
     const name = await actorName(ctx);
     const when = paidAt ? new Date(`${paidAt}T09:00:00+03:00`) : new Date();
-    const updated = await ExpenseModel.transition(id, ["approved"], {
-      status: "paid",
-      paidAt: when,
-      paidBy: ctx.userId,
-      paidByName: name,
-      paymentMethod: method,
-      paymentReference: reference || null,
-      paymentNote: note || null,
+    const payments = await ExpenseModel.paymentsOf(id);
+    const alreadyPaid = R.round2(payments.reduce((sum, p) => sum + Number(p.amount || 0), 0));
+    const remaining = Math.max(0, R.round2(Number(claim.approvedAmount || 0) - alreadyPaid));
+    const paymentAmount = amount == null ? remaining : R.round2(amount);
+    if (paymentAmount <= 0) fail("There is no balance left to pay");
+    if (paymentAmount > remaining) fail(`The remaining amount is ${claim.currency} ${remaining.toLocaleString("en-KE", { maximumFractionDigits: 2 })}`);
+    const paymentNote = note || null;
+    const paymentMethod = method === "mpesa" ? "M-Pesa" : method === "bank" ? "Bank" : method === "cash" ? "Cash" : "Other";
+    const recorded = await ExpenseModel.recordPayment(id, {
+      amount: paymentAmount, paidAt: when, paidBy: ctx.userId, paidByName: name,
+      paymentMethod: method, paymentReference: reference || null, paymentNote,
       selfApproved: claim.selfApproved || own,
-      timeline: [...claim.timeline, entry(ctx, name, "paid", { amount: claim.approvedAmount, note: [method === "mpesa" ? "M-Pesa" : method === "bank" ? "Bank" : method === "cash" ? "Cash" : "Other", reference, note].filter(Boolean).join(" · ") })],
-    });
-    if (!updated) fail("This claim has just changed — reload it", 409);
-    await Notify.paid(updated);
+    }, [...claim.timeline, entry(ctx, name, paymentAmount >= remaining ? "paid" : "partially_paid", {
+      amount: paymentAmount, note: [paymentMethod, reference, paymentNote].filter(Boolean).join(" · "),
+    })]);
+    if (!recorded) fail("This claim has just changed — reload it", 409);
+    if (recorded.claim.status === "paid") await Notify.paid(recorded.claim);
+    else await Notify.partiallyPaid(recorded.claim, { amount: paymentAmount, remaining: recorded.balanceAmount });
     return ExpenseService.get(ctx, id);
   },
 

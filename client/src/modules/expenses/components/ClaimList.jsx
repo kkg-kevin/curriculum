@@ -24,7 +24,10 @@ export default function ClaimList({ claims, onOpen, showClaimant = false, empty 
             </div>
           </div>
           <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginLeft: "auto" }}>
-            <span style={{ fontSize: 14.5, fontWeight: 900, color: BRAND.ink, whiteSpace: "nowrap" }}>{formatMoney(c.approvedAmount ?? c.totalAmount, c.currency)}</span>
+            <span style={{ display: "grid", justifyItems: "end", gap: 2, whiteSpace: "nowrap" }}>
+              <strong style={{ fontSize: 14.5, fontWeight: 900, color: BRAND.ink }}>{formatMoney(["approved", "partially_paid"].includes(c.status) ? c.balanceAmount ?? c.approvedAmount : c.approvedAmount ?? c.totalAmount, c.currency)}</strong>
+              {c.status === "partially_paid" && <span style={{ fontSize: 10.5, color: BRAND.muted }}>{formatMoney(c.paidAmount, c.currency)} paid · balance</span>}
+            </span>
             <StatusPill status={c.status} />
             <FiChevronRight size={16} color={BRAND.faint} />
           </div>
