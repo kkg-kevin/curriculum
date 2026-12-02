@@ -25,6 +25,8 @@ import ClaimsReviewPage from "../../claims/pages/ClaimsReviewPage";
 import { can, canViewAny, isStaff } from "../../../hooks/usePermissions";
 import { Tabs } from "../../../components/ui/TabBar";
 import { familyBillingBase } from "../utils/familyBillingBase";
+import LinkPicker from "../../expenses/components/LinkPicker";
+import { useInvoiceLinkTypes } from "../../profit-loss/components/InvoiceLinkCard";
 
 const INVOICES_PER_PAGE = 8;
 const RECENT_RECEIPTS_COUNT = 5;
@@ -94,6 +96,7 @@ function BillingPage() {
   const { user } = useAuth();
   const isLearner = user?.role === "learner";
   const isAdmin = user?.role === "admin";
+  const { data: linkTypes = [] } = useInvoiceLinkTypes(isAdmin);
   const isSchoolLogin = user?.role === "school";
   const receiptsBasePath = isLearner ? `${familyBillingBase(user)}/receipts` : user?.role === "school" ? "/school-portal/billing/receipts" : "/billing/receipts";
   const statementBasePath = isLearner ? `${familyBillingBase(user)}/statement` : user?.role === "school" ? "/school-portal/billing/statements" : "/billing/statements";
@@ -147,6 +150,8 @@ function BillingPage() {
   const [periodLabel, setPeriodLabel] = useState("");
   const [dueAt, setDueAt] = useState("");
   const [notes, setNotes] = useState("");
+  // What the invoice is for (Profit & loss) — optional; left empty it counts under the hub billed.
+  const [invoiceLink, setInvoiceLink] = useState({ linkType: null, linkId: null, linkLabel: null });
   const { mutate: createInvoice, isPending: creating } = useCreateInvoice();
   const { mutate: issueInvoice } = useIssueInvoice();
   const { mutate: cancelInvoice } = useCancelInvoice();
@@ -258,8 +263,9 @@ function BillingPage() {
       periodLabel: periodLabel || null,
       dueAt: dueAt || null,
       notes: notes || null,
+      ...(isAdmin && invoiceLink.linkType && (invoiceLink.linkType === "general" || invoiceLink.linkId) ? { linkType: invoiceLink.linkType, linkId: invoiceLink.linkId || null } : {}),
       items: [{ description, unitAmount: Number(amount), quantity: 1, learnerId: learnerId || null, courseId: invoiceType === "course_module" ? courseId || null : null }],
-    }, { onSuccess: () => { setDescription(""); setAmount(""); setPeriodLabel(""); setDueAt(""); setNotes(""); setLearnerId(""); setCourseId(""); } });
+    }, { onSuccess: () => { setDescription(""); setAmount(""); setPeriodLabel(""); setDueAt(""); setNotes(""); setLearnerId(""); setCourseId(""); setInvoiceLink({ linkType: null, linkId: null, linkLabel: null }); } });
   };
 
   const [customerSearch, setCustomerSearch] = useState("");
@@ -420,6 +426,7 @@ function BillingPage() {
             <Field label="Due date"><input type="date" value={dueAt} onChange={(e) => setDueAt(e.target.value)} style={inputStyle} /></Field>
           </div>
           <Field label="Notes"><textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} style={{ ...inputStyle, marginTop: 12, resize: "vertical" }} /></Field>
+          {isAdmin && <div style={{ marginTop: 12 }}><LinkPicker types={linkTypes} value={invoiceLink} onChange={setInvoiceLink} idPrefix="new-invoice" context="invoice" /></div>}
           <div style={{ marginTop: 14, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}><span style={{ fontSize: 11.5, color: "#6B7280" }}><SchoolIcon sx={{ fontSize: 15, verticalAlign: "middle", marginRight: 4 }} />{isAdmin ? `${adminLearnerCount} active learner${adminLearnerCount === 1 ? "" : "s"} · ${adminScope === "hub" ? activeClasses.length : 1} active class${(adminScope === "hub" ? activeClasses.length : 1) === 1 ? "" : "es"} · Total ${formatMoney(adminLearnerCount * Number(amount || 0))}` : "Invoices are saved as drafts before sending."}</span><button type="submit" disabled={creating || !selectedHubId || !description || !amount || (isAdmin && adminLearnerCount === 0) || (isAdmin && adminScope === "class" && !adminClassId) || (invoiceType !== "hub_subscription" && !learnerId)} style={{ ...buttonStyle, opacity: creating ? .6 : 1 }}>{creating ? "Saving…" : "Save draft"}</button></div>
         </form>
       )}

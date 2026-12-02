@@ -17,6 +17,7 @@ import PaymentScheduleCard from "../components/PaymentScheduleCard";
 import { billingApi } from "../services/billingApi";
 import { familyBillingBase } from "../utils/familyBillingBase";
 import RecordStamp from "../../activity/components/RecordStamp";
+import InvoiceLinkCard from "../../profit-loss/components/InvoiceLinkCard";
 
 function Detail({ label, value }) { return <div><div style={{ color: "#9CA3AF", fontSize: 10.5, fontWeight: 800, letterSpacing: ".06em", textTransform: "uppercase" }}>{label}</div><div style={{ marginTop: 4, color: "#374151", fontSize: 13 }}>{value || "Not provided"}</div></div>; }
 
@@ -87,6 +88,9 @@ export default function InvoiceDetailPage() {
       <div className="no-print"><RecordStamp type="billing_invoices" id={id} /></div>
 
       <BillToCard billTo={invoice.billTo} label="Bill to" />
+
+      {/* What it was for (Profit & loss) — admin side only; the card hides itself elsewhere. */}
+      {user?.role !== "learner" && user?.role !== "school" && <InvoiceLinkCard key={invoice.id} invoice={invoice} />}
 
       <section style={{ ...cardStyle, padding: "20px 22px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 20 }}><Detail label="Invoice type" value={TYPE_LABELS[invoice.invoiceType]} /><Detail label="Created" value={formatDate(invoice.createdAt)} /><Detail label="Due date" value={formatDate(invoice.dueAt, "No due date")} /><Detail label="Billing period" value={invoice.periodLabel} /><Detail label="Currency" value={invoice.currency} />{invoice.pricingMode === "per_learner" && <><Detail label="Pricing basis" value={`${formatMoney(invoice.unitAmount, invoice.currency)} per learner`} /><Detail label="Learners charged" value={invoice.learnerCount} /><Detail label="Classes included" value={invoice.classCount} /></>}</section>
 

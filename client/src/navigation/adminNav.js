@@ -100,6 +100,20 @@ export const ADMIN_SECTIONS = [
     key: "finance",
     label: "Finance",
     items: [
+      // Profit & loss (ProfitLossPage's tabs, ?tab=; a programme and its records open under it).
+      {
+        name: "Profit & loss", path: "/profit-loss", icon: FiBarChart2, module: "profit-loss",
+        children: [
+          { name: "Overview", path: "/profit-loss", isDefault: true, match: (l) => l.pathname === "/profit-loss" && !tabOf(l) },
+          { name: "By programme", path: "/profit-loss?tab=programmes", match: (l) => (l.pathname === "/profit-loss" && tabOf(l) === "programmes") || l.pathname.startsWith("/profit-loss/") },
+          { name: "By hub", path: "/profit-loss?tab=hubs" },
+          { name: "Trends", path: "/profit-loss?tab=trends" },
+          { name: "Budgets", path: "/profit-loss?tab=budgets" },
+          { name: "Costs", path: "/profit-loss?tab=costs" },
+          { name: "Not linked", path: "/profit-loss?tab=unlinked" },
+          { name: "Settings", path: "/profit-loss?tab=settings" },
+        ],
+      },
       {
         name: "Billing", path: "/billing", icon: FiDollarSign, module: "billing",
         // Billing's own tabs (BillingPage's ADMIN_TABS, ?tab=); its other pages (an invoice, a

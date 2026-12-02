@@ -38,6 +38,7 @@ const PATH_MODULES = [
   ["/affiliates", "affiliates"],
   // Reviewing expenses needs the module; /my-expenses (everyone's own claims) is open to all staff.
   ["/expenses", "expenses"],
+  ["/profit-loss", "profit-loss"],
   ["/connect", "connect"],
   ["/qa", "qa"],
   ["/mentor-checkins", "mentor-checkins"],

@@ -52,6 +52,10 @@ const MODULES = [
   // claim of the workspace; Edit = approve, send back, decline and pay them (never their own), and
   // the settings. /api/expenses checks this itself (expense.context.js), not through attachOwnRecords.
   { key: "expenses", label: "Expenses (approve & pay)", group: "Finance" },
+  // Profit & loss (modules/profit-loss/): money in against every cost (View), and the costs the
+  // organisation pays directly, regular costs and P&L settings (Create / Edit / Delete). Linking an
+  // invoice to what it was for is Billing → Edit.
+  { key: "profit-loss", label: "Profit & loss (and costs paid directly)", group: "Finance" },
   // Digifunzi Connect (modules/connect/): View = the moderation pages and figures; Create / Edit =
   // moderate (reports, waiting posts, suspensions), communities, challenges and Settings.
   { key: "connect", label: "Digifunzi Connect (moderation)", group: "People" },
@@ -112,6 +116,7 @@ const PATH_PREFIX_TO_MODULE = {
   "/api/audit": "activity",
   "/api/claims": "claims",
   "/api/expenses": "expenses",
+  "/api/profit-loss": "profit-loss",
   "/api/connect": "connect",
   // Class rankings: Settings → Rankings is Settings; a learner's analytics is part of seeing the
   // learner; a class's ranking is part of seeing the class. (Most specific first — the first

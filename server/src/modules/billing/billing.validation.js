@@ -32,12 +32,21 @@ const createInvoiceSchema = z.object({
   discount: z.coerce.number().nonnegative().default(0),
   notes: z.string().max(2000).optional().nullable(),
   items: z.array(invoiceItemSchema).min(1).max(100),
+  // What the invoice was for (Profit & loss — profit-loss/pnl.links.js); left out, it is worked out.
+  linkType: z.string().max(30).optional().nullable(),
+  linkId: z.string().max(36).optional().nullable(),
 });
 
 const updateInvoiceSchema = z.object({
   dueAt: z.string().optional().nullable(),
   notes: z.string().max(2000).optional().nullable(),
   discount: z.coerce.number().nonnegative().optional(),
+});
+
+// What an invoice was for, set or changed by hand (PUT /api/billing/:id/link); linkType null clears it.
+const invoiceLinkSchema = z.object({
+  linkType: z.string().max(30).nullable(),
+  linkId: z.string().max(36).optional().nullable(),
 });
 
 const recordPaymentSchema = z.object({
@@ -84,4 +93,4 @@ const bulkInvoiceCreateSchema = bulkInvoicePreviewSchema.extend({
   notes: z.string().max(2000).optional().nullable(),
 });
 
-module.exports = { invoiceTypes, invoiceStatus, createInvoiceSchema, updateInvoiceSchema, recordPaymentSchema, setInstalmentsSchema, bulkInvoicePreviewSchema, bulkInvoiceCreateSchema, statementQuerySchema };
+module.exports = { invoiceTypes, invoiceStatus, invoiceLinkSchema, createInvoiceSchema, updateInvoiceSchema, recordPaymentSchema, setInstalmentsSchema, bulkInvoicePreviewSchema, bulkInvoiceCreateSchema, statementQuerySchema };

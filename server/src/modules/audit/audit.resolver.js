@@ -46,6 +46,7 @@ const ROOTS = {
   leads: { table: "leads", noun: "enquiry", module: "enquiries" },
   claims: { table: "teacher_claims", noun: "claim", module: "claims" },
   expenses: { table: "expense_claims", noun: "expense claim", module: "expenses" },
+  "profit-loss": { table: null, noun: "profit & loss settings", module: "profit-loss" },
   checkins: { table: null, noun: "hub check-in", module: "checkins" },
   qa: { table: null, noun: "QA visit", module: "qa" },
   "mentor-checkins": { table: null, noun: "parent check-in", module: "mentor-checkins" },
@@ -137,6 +138,8 @@ const COLLECTIONS = {
     visits: { table: "qa_visits", noun: "QA visit" },
   },
   "tech-clubs": { children: { table: "learners", noun: "child" } },
+  // Profit & loss: costs paid directly and costs that repeat (modules/profit-loss/pnl.costs.js).
+  "profit-loss": { costs: { table: "org_costs", noun: "cost paid directly" }, schedules: { table: "org_cost_schedules", noun: "regular cost" }, templates: { table: "pnl_cost_templates", noun: "cost template" }, budgets: { table: "pnl_budgets", noun: "budget" } },
   competitions: { hubs: { table: "competition_hubs", noun: "hub run" } },
   removals: {
     teacher: { table: "teachers", noun: "educator" },
@@ -164,6 +167,7 @@ const SKIP = [
   /^\/api\/public\/email-preferences\//, // your own email choices, from an email's footer link — the address carries that person's token
   /^\/api\/uploads(\/|$)/, // the upload itself; the save that uses the file is what's logged
   /^\/api\/expenses\/files(\/|$)/, // an expense receipt being uploaded; the claim's save is logged
+  /^\/api\/profit-loss\/costs\/files(\/|$)/, // proof for a cost being uploaded; the cost's save is logged
   // Digifunzi Connect: what learners write, send and react to stays out of the staff activity log
   // (messages are read by moderators only through a report). Moderation, communities, challenges,
   // Settings and parents' consent are still logged — and in Connect's own moderation history.

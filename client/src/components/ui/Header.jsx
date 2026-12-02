@@ -143,6 +143,7 @@ function Header({ isMobile = false, onMenuClick = () => {}, photo }) {
     "/profile": "My Profile",
     "/expenses": "Expenses",
     "/my-expenses": "My expenses",
+    "/profit-loss": "Profit & loss",
     "/activity": "Activity",
     "/courses": "Courses",
     "/events": "Events",
@@ -233,6 +234,8 @@ function Header({ isMobile = false, onMenuClick = () => {}, photo }) {
       return "My Class";
     if (pathname === "/billing/claim-invoices")
       return "Claim invoices";
+    if (pathname.startsWith("/profit-loss/"))
+      return "Profit & loss";
     if (pathname.startsWith("/billing/claims/"))
       return "Educator Claim";
     if (pathname.startsWith("/supervisor-portal/claims/"))

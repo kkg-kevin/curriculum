@@ -4,6 +4,9 @@ const {
 } = require("./billing.controller");
 const { authorize } = require("../../shared/middleware/auth.middleware");
 const MpesaController = require("../payments/mpesa/mpesa.controller");
+const asyncHandler = require("express-async-handler");
+const PnlService = require("../profit-loss/pnl.service");
+const { invoiceLinkSchema } = require("./billing.validation");
 // Home Learning packages (what families are billed monthly, and what the website's Home Schooling
 // page shows) are managed from Billing → Packages, so they live here and are gated by Billing
 // permissions. Same controller and rules as before — only the address and the owning module moved.
@@ -31,6 +34,8 @@ router.post("/batches", authorize("admin", "school"), createBulkInvoices);
 // Registered before "/:id" — a single-segment GET route further down would otherwise swallow
 // these (Express matches "/receipts" against "/:id" too; same reason "/batches" is up here).
 router.get("/receipts", authorize("admin", "school", "learner"), listReceipts);
+// What an invoice can be linked to, for the "What is this invoice for?" picker (Profit & loss).
+router.get("/link-types", authorize("admin"), (req, res) => res.json({ success: true, data: PnlService.invoiceLinkTypes() }));
 router.get("/customers", authorize("admin"), listCustomers);
 router.get("/customers/:hubId", authorize("admin"), getCustomer);
 router.get("/statements/:payerType/:payerId", authorize("admin", "school", "learner"), getStatement);
@@ -42,6 +47,10 @@ router.post("/:id/cancel", authorize("admin", "school"), cancelInvoice);
 router.post("/:id/payments", authorize("admin", "school"), recordPayment);
 // Part payments: the invoice's payment schedule (a plan, parts typed by hand, or none).
 router.put("/:id/instalments", authorize("admin", "school"), setInstalments);
+// What the invoice was for (Profit & loss — modules/profit-loss/). Admins and staff with Billing → Edit.
+router.put("/:id/link", authorize("admin"), asyncHandler(async (req, res) => {
+  res.json({ success: true, data: await PnlService.setInvoiceLink(req, req.params.id, invoiceLinkSchema.parse(req.body)) });
+}));
 // Pay with M-Pesa (a parent, on their own invoice) and Request payment (staff) — both send the
 // "enter your PIN" prompt to a phone. See modules/payments/mpesa/.
 router.post("/:id/mpesa", authorize("admin", "school", "learner"), MpesaController.initiateForInvoice);

@@ -4,6 +4,7 @@ import { useAuth } from "../../../context/AuthContext";
 import { can } from "../../../hooks/usePermissions";
 import HouseholdDetail from "../components/HouseholdDetail";
 import LinkedExpenses from "../../expenses/components/LinkedExpenses";
+import ProfitCard from "../../profit-loss/components/ProfitCard";
 import { panelStyle } from "../components/ui";
 import { useHouseholdActions, useHouseholds, usePackages, usePickLists } from "../hooks/useHomeLearning";
 
@@ -58,6 +59,7 @@ export default function HouseholdPage() {
           onDeclined={() => navigate(backTo)}
         />}
     {/* What the team claimed for this family (transport to their home, materials). */}
+    {household && <ProfitCard type="household" id={household.id} />}
     {household && <LinkedExpenses type="household" id={household.id} title="Expenses for this family" />}
   </div>;
 }
