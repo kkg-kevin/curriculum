@@ -41,6 +41,8 @@ const RECORDS = {
   billing_invoices: ["/api/billing/"],
   teacher_claims: ["/api/claims/"],
   expense_claims: ["/api/expenses/"],
+  org_costs: ["/api/profit-loss/costs/"],
+  org_cost_schedules: ["/api/profit-loss/schedules/"],
   mentor_bookings: ["/api/mentor-bookings/"],
   home_learning_households: ["/api/home-learning/"],
   club_memberships: ["/api/tech-clubs/"],

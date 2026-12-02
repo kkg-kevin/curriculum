@@ -60,6 +60,7 @@ const sharingRoutes = require("./modules/sharing/sharing.routes");
 const auditRoutes = require("./modules/audit/audit.routes");
 const claimRoutes = require("./modules/claims/claim.routes");
 const expenseRoutes = require("./modules/expenses/expense.routes");
+const profitLossRoutes = require("./modules/profit-loss/pnl.routes");
 const rankingRoutes = require("./modules/rankings/ranking.routes");
 const { expenseContext } = require("./modules/expenses/expense.context");
 const { router: connectRoutes, mediaRouter: connectMediaRoutes } = require("./modules/connect/connect.routes");
@@ -402,6 +403,9 @@ app.use("/api/claims", protect, attachOwnRecords, claimRoutes);
 // organisation's work, with proof. Not behind attachOwnRecords: every one of them may claim their
 // own whatever their staff role; expense.context.js works out who may review and pay.
 app.use("/api/expenses", protect, expenseContext, expenseRoutes);
+// Profit & loss (Finance) — money in against every cost, per programme and per record, worked out
+// from the records (modules/profit-loss/). Admins and staff whose role grants "Profit & loss".
+app.use("/api/profit-loss", protect, attachOwnRecords, profitLossRoutes);
 // Class rankings — a learner's Learning Score and place in their class this term (learner and
 // parent portals), and the whole class for its educators and staff. See modules/rankings/.
 app.use("/api/rankings", protect, attachOwnRecords, rankingRoutes);

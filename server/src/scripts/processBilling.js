@@ -30,6 +30,10 @@ const { releaseUnpaidTotSignups } = require("../modules/bootcamp-enrollment/educ
   console.log("Mentor bookings released:", await require("../modules/mentor-bookings/mentor-booking.service").releaseExpiredHolds());
   // Affiliate targets: last month's standing saved once it's over (affiliate.targets.js).
   console.log("Affiliate target months:", JSON.stringify(await require("../modules/affiliates/affiliate.targets").closeDueMonths()));
+  // Profit & loss: costs that repeat (rent, salaries…) — every one now due is made (pnl.costs.js).
+  console.log("Regular costs made:", JSON.stringify(await require("../modules/profit-loss/pnl.costs").processAll()));
+  // Profit & loss budgets: a record whose costs passed its budget by Settings' percentage — admins told once.
+  console.log("Budgets over:", JSON.stringify(await require("../modules/profit-loss/pnl.budgets").processAll()));
 })()
   .catch((err) => {
     console.error("Part payments processing failed:", err);

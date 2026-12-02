@@ -23,7 +23,9 @@ export function linkTypeLabel(types, key) {
   return types?.find((t) => t.key === key)?.label || null;
 }
 
-export default function LinkPicker({ types = [], value, onChange, required = false, idPrefix = "lk" }) {
+// `context` words the picker for where it is used: "expense" (default), "invoice" (Billing), "cost"
+// (Profit & loss → Costs) or "budget" (Profit & loss → Budgets: no "general" choice).
+export default function LinkPicker({ types = [], value, onChange, required = false, idPrefix = "lk", context = "expense" }) {
   const linkType = value?.linkType || "";
   const chosen = linkType && (linkType === GENERAL_LINK || value?.linkId);
   const [query, setQuery] = useState("");
@@ -47,7 +49,7 @@ export default function LinkPicker({ types = [], value, onChange, required = fal
     for (const t of types) (out.get(t.group) || out.set(t.group, []).get(t.group)).push(t);
     return [...out.entries()];
   }, [types]);
-  const typeName = linkTypeLabel(types, linkType);
+  const typeName = context === "invoice" && linkType === GENERAL_LINK ? "Other income" : linkTypeLabel(types, linkType);
 
   const setType = (next) => {
     setQuery("");
@@ -58,7 +60,7 @@ export default function LinkPicker({ types = [], value, onChange, required = fal
   return (
     <div style={{ display: "grid", gap: 8, gridTemplateColumns: "100%" }}>
       <span style={{ ...label, display: "flex", alignItems: "center", gap: 6 }}>
-        <FiLink2 size={13} /> Linked to {required ? <span style={{ color: BRAND.danger }}>*</span> : <span style={{ fontWeight: 500, color: BRAND.muted }}>(so everyone can see what it was for)</span>}
+        <FiLink2 size={13} /> {context === "budget" ? "Set a budget for" : "Linked to"} {context === "budget" ? null : required ? <span style={{ color: BRAND.danger }}>*</span> : <span style={{ fontWeight: 500, color: BRAND.muted }}>{context === "invoice" ? "(so the profit lands on the right record)" : context === "cost" ? "(so the cost lands on the right record)" : "(so everyone can see what it was for)"}</span>}
       </span>
       {chosen ? (
         <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 11px", borderRadius: 10, border: `1.5px solid ${BRAND.skyBorder}`, background: BRAND.skyTint, minWidth: 0 }}>
@@ -73,11 +75,11 @@ export default function LinkPicker({ types = [], value, onChange, required = fal
       ) : (
         <div style={{ display: "grid", gap: 8, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))" }}>
           <select id={`${idPrefix}-type`} aria-label="What kind of record it was for" style={input} value={linkType} onChange={(e) => setType(e.target.value)}>
-            <option value="">Choose what it was for…</option>
+            <option value="">{context === "budget" ? "Choose a kind of record…" : "Choose what it was for…"}</option>
             {groups.map(([group, list]) => (
               <optgroup key={group} label={group}>{list.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}</optgroup>
             ))}
-            <optgroup label="Other"><option value={GENERAL_LINK}>General work (not one record)</option></optgroup>
+            {context !== "budget" && <optgroup label="Other"><option value={GENERAL_LINK}>{context === "invoice" ? "Other income (not one record)" : "General work (not one record)"}</option></optgroup>}
           </select>
           {searching && (
             <div ref={boxRef} style={{ position: "relative", minWidth: 0 }}>
@@ -88,7 +90,7 @@ export default function LinkPicker({ types = [], value, onChange, required = fal
               {open && (
                 <ul id={`${idPrefix}-list`} role="listbox" style={{ position: "absolute", zIndex: 30, top: "calc(100% + 4px)", left: 0, width: "100%", maxHeight: 260, overflowY: "auto", margin: 0, padding: 4, listStyle: "none", background: "#fff", border: `1px solid ${BRAND.border}`, borderRadius: 10, boxShadow: "0 12px 28px rgba(15,23,42,0.14)", fontFamily: FONT, boxSizing: "border-box" }}>
                   {isFetching && !results.length && <li style={{ ...hint, padding: 10 }}>Searching…</li>}
-                  {!isFetching && !results.length && <li style={{ ...hint, padding: 10 }}>{q ? "Nothing matches." : `No ${String(typeName || "").toLowerCase()} you can claim for.`}</li>}
+                  {!isFetching && !results.length && <li style={{ ...hint, padding: 10 }}>{q ? "Nothing matches." : `No ${String(typeName || "").toLowerCase()} ${context === "invoice" ? "to choose" : "you can claim for"}.`}</li>}
                   {results.map((r) => (
                     <li key={r.id} role="option" aria-selected={false}>
                       <button type="button" onClick={() => { onChange({ linkType, linkId: r.id, linkLabel: r.label }); setOpen(false); }}

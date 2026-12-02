@@ -16,6 +16,7 @@ import { RunsSection, ScheduleRunDialog } from "../components/BootcampRuns";
 import BootcampParticipants from "../components/BootcampParticipants";
 import RecordStamp from "../../activity/components/RecordStamp";
 import LinkedExpenses from "../../expenses/components/LinkedExpenses";
+import ProfitCard from "../../profit-loss/components/ProfitCard";
 
 const FORMAT_LABEL = { holiday: "Holiday", weekend: "Weekend", after_school: "After school", online: "Online" };
 
@@ -330,6 +331,7 @@ export default function BootcampViewPage() {
       </div>
       {/* Who created it, who changed it last (admin side only — modules/activity). */}
       <RecordStamp type="bootcamps" id={bootcamp.id} style={{ marginBottom: 16 }} />
+      <ProfitCard type="bootcamp" id={bootcamp.id} style={{ marginBottom: 16 }} />
       <LinkedExpenses type="bootcamp" id={bootcamp.id} style={{ marginBottom: 16 }} />
 
       <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 16, marginBottom: 16, alignItems: "start" }}>

@@ -577,7 +577,10 @@ const BillingService = {
     const discount = money(calculatedData.discount);
     if (discount > subtotal) throw badRequest("Discount cannot exceed the invoice subtotal");
     const total = money(subtotal - discount);
+    // What it was for (Profit & loss), when the admin said; otherwise the P&L works it out.
+    const link = req.user.role === "admin" ? await require("../profit-loss/pnl.service").resolveForNewInvoice(req, data) : { linkType: null, linkId: null, linkLabel: null };
     const invoice = await BillingModel.createInvoice({
+      ...link,
       invoiceNumber: draftInvoiceNumber(),
       issuerType, issuerHubId, payerUserId, payerHubId, learnerId: data.learnerId || null, hubId: hub.id,
       invoiceType: calculatedData.invoiceType, status: "draft", currency: "KES", subtotal, discount, total, amountPaid: 0,

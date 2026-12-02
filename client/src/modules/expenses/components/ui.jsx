@@ -54,7 +54,8 @@ export function StatusPill({ status }) {
 
 // One proof file. The files are private, so each is fetched with the session as a blob — a photo
 // shows as a thumbnail, and opens full size; a PDF opens in the viewer; anything else downloads.
-export function ProofFile({ file, onRemove, removed = false }) {
+// `loadBlob` fetches the file (expenses by default; Profit & loss passes its own for costs).
+export function ProofFile({ file, onRemove, removed = false, loadBlob = expensesApi.fileBlob }) {
   const [url, setUrl] = useState(null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
@@ -64,10 +65,11 @@ export function ProofFile({ file, onRemove, removed = false }) {
   useEffect(() => {
     let alive = true;
     let objectUrl = null;
-    expensesApi.fileBlob(file.id)
+    loadBlob(file.id)
       .then((blob) => { if (!alive) return; objectUrl = URL.createObjectURL(blob); setUrl(objectUrl); })
       .catch(() => alive && setFailed(true));
     return () => { alive = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [file.id]);
 
   const download = () => {

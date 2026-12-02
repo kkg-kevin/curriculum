@@ -202,6 +202,9 @@ const AffiliatesPage = lazyPage(() => import("../modules/affiliates/pages/Affili
 const ProspectPage = lazyPage(() => import("../modules/affiliates/pages/ProspectPage"));
 const ExpensesPage = lazyPage(() => import("../modules/expenses/pages/ExpensesPage"));
 const MyExpensesPage = lazyPage(() => import("../modules/expenses/pages/MyExpensesPage"));
+const ProfitLossPage = lazyPage(() => import("../modules/profit-loss/pages/ProfitLossPage"));
+const ProgrammePnlPage = lazyPage(() => import("../modules/profit-loss/pages/ProgrammePnlPage"));
+const PnlLinesPage = lazyPage(() => import("../modules/profit-loss/pages/PnlLinesPage"));
 const ReferEarnPage = lazyPage(() => import("../modules/affiliates/pages/ReferEarnPage"));
 const AffiliateAccountPage = lazyPage(() => import("../modules/affiliates/pages/AffiliateAccountPage"));
 
@@ -395,6 +398,11 @@ export default function AppRoutes() {
         {/* Expenses (modules/expenses): reviewing and paying them (Finance), and everyone's own claims. */}
         <Route path="expenses" element={<ExpensesPage />} />
         <Route path="my-expenses" element={<MyExpensesPage />} />
+        {/* Profit & loss (modules/profit-loss): the organisation, each programme, each record's lines. */}
+        <Route path="profit-loss" element={<ProfitLossPage />} />
+        <Route path="profit-loss/lines" element={<PnlLinesPage />} />
+        <Route path="profit-loss/p/:programme" element={<ProgrammePnlPage />} />
+        <Route path="profit-loss/p/:programme/r/:recordType/:recordId" element={<PnlLinesPage />} />
         {/* Digifunzi Connect: moderation, communities, challenges, figures (modules/connect). */}
         <Route path="connect" element={<ConnectAdminPage />} />
         <Route path="announcements" element={<AnnouncementsPage />} />
