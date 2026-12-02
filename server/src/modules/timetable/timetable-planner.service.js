@@ -232,9 +232,21 @@ const TimetablePlanner = {
     // Where its sessions land.
     const periods = await Timetable().getPeriodsForClass(cls.id);
     const startDate = body.startDate || anchorDate;
-    if (startDate && body.startDate && periods.length) {
-      const inside = periods.some((p) => p.startDate && p.endDate && startDate >= p.startDate && startDate <= p.endDate);
-      if (!inside) blocks.push({ type: "date", message: `That start date is outside this class's run.${await require("../classes/class-former-members").outsideRunHint(cls.id)}` });
+    // Only a date chosen in this step is held to the class's run (2 Dec 2026): a new start date being
+    // set, or — a course already running — the day this lesson starts from. The course's start date
+    // already on file (shown locked in the form, and sent back with it) is never re-checked: it may
+    // predate the run (set before the run's dates moved) and can't be changed here, so it used to
+    // block every new lesson even when the lesson itself starts inside the run.
+    if (periods.length) {
+      const insideRun = (d) => periods.some((p) => p.startDate && p.endDate && d >= p.startDate && d <= p.endDate);
+      const settingNew = !!body.startDate && body.startDate !== anchorDate;
+      const chosen = settingNew ? body.startDate : applyFrom;
+      const hint = async () => require("../classes/class-former-members").outsideRunHint(cls.id);
+      if (chosen && !insideRun(chosen)) {
+        blocks.push({ type: "date", message: `${settingNew ? "That start date" : "The day this starts from"} is outside this class's run.${await hint()}` });
+      } else if (!settingNew && !applyFrom && anchorDate && !insideRun(anchorDate)) {
+        warnings.push({ type: "anchor", message: `This course's start date in this class (${anchorDate}) is outside the class's run, so its sessions only begin once the run does. Change the course's dates to fix it.${await hint()}` });
+      }
     }
     const sessionCount = Number((await db("course_sessions").where({ courseId }).count({ n: "*" }).first())?.n || 0);
     const otherDays = sameCourse.filter((s) => s.id !== slotId).map((s) => s.dayOfWeek);
