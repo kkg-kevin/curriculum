@@ -61,7 +61,7 @@ test("timetable planner: dates stay safe, hubs copy, conflicts are named", { ski
     await db("timetable_course_schedules").whereIn("classId", classIds).del();
     await db("timetable_slots").whereIn("classId", classIds).del();
     await db("class_course_teacher_links").whereIn("classId", classIds).del();
-    for (const table of ["teacher_availability_slots", "attendance", "learner_hub_links", "learners", "course_sessions", "classes", "courses", "curriculum_versions", "curricula", "teacher_hub_links", "teachers", "rooms", "learning_hubs"]) {
+    for (const table of ["bootcamp_hubs", "bootcamps", "teacher_availability_slots", "attendance", "learner_hub_links", "learners", "course_sessions", "classes", "courses", "curriculum_versions", "curricula", "teacher_hub_links", "teachers", "rooms", "learning_hubs"]) {
       if (made[table]?.length) await db(table).whereIn("id", made[table]).del();
     }
     await db("notifications").whereIn("recipientId", made.users || []).del();
@@ -234,6 +234,29 @@ test("timetable planner: dates stay safe, hubs copy, conflicts are named", { ski
     assert.deepEqual(after, before);
     const slot = await db("timetable_slots").where({ classId: classA.id, courseId: course.id, dayOfWeek: "wednesday" }).first();
     assert.equal(String(slot.validFrom).slice(0, 10), addDays(today, 1));
+  });
+
+  await t.test("a course start date from before the run never blocks a lesson starting inside it", async () => {
+    // 2 Dec 2026: the form sends the course's locked start date back; one set before a bootcamp
+    // run's dates moved used to block every new lesson on the class.
+    const runStart = addDays(today, -7);
+    const runEnd = addDays(today, 21);
+    const bootcamp = await insert("bootcamps", { name: `Run ${tag}`, ownerAdminId: owner.id, curriculumId: curriculum.id, startDate: runStart, endDate: runEnd });
+    const runClass = await newClass(hubA, "Run");
+    await insert("bootcamp_hubs", { bootcampId: bootcamp.id, hubId: hubA.id, ownerAdminId: owner.id, classIds: JSON.stringify([runClass.id]) });
+    assert.equal((await TimetableService.getPeriodsForClass(runClass.id))[0]?.startDate, runStart, "the class's run is the bootcamp's dates");
+    const old = addDays(runStart, -10);
+    await db("timetable_course_schedules").insert({ id: id(), classId: runClass.id, courseId: course.id, startDate: old, createdAt: now });
+    const base = { classId: runClass.id, courseId: course.id, teacherId: null, roomId: null, days: ["monday"], startTime: "16:00", endTime: "17:00", startDate: old };
+    const inside = await Planner.check(req, { ...base, applyFrom: addDays(today, 1) });
+    assert.ok(!inside.blocks.some((b) => b.type === "date"), "starting tomorrow, inside the run: no block");
+    const after = await Planner.check(req, { ...base, applyFrom: addDays(runEnd, 3) });
+    assert.ok(after.blocks.some((b) => b.type === "date" && /The day this starts from/.test(b.message)), "starting after the run ends: refused");
+    await db("timetable_course_schedules").where({ classId: runClass.id }).del();
+    const fresh = await Planner.check(req, { ...base, startDate: addDays(runEnd, 2) });
+    assert.ok(fresh.blocks.some((b) => b.type === "date" && /That start date/.test(b.message)), "a new start date outside the run: refused");
+    const good = await Planner.check(req, { ...base, startDate: addDays(today, 2) });
+    assert.ok(!good.blocks.some((b) => b.type === "date"), "a new start date inside the run: fine");
   });
 
   await t.test("a room clash is named, and a hub login sees only its own hub", async () => {
