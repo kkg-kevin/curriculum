@@ -132,6 +132,10 @@ const resetPassword = asyncHandler(async (req, res) => {
 // learner login.
 const createAdmin = asyncHandler(async (req, res) => {
   const data = createUserSchema.parse({ ...req.body, role: "admin" });
+  // An email that already signs in is made an admin from "Someone already here" (they keep their
+  // one login) — never a second login (admin-tools/admins.service.js).
+  const taken = await require("../admin-tools/admins.service").existingLoginMessage(data.email);
+  if (taken) return res.status(409).json({ success: false, message: taken });
   // The new admin joins the organisation of the admin adding them and works on the same content,
   // with the same rights — not an empty workspace of their own (see shared/utils/organisation.js).
   const organisationId = organisationIdOf(await UserModel.findById(req.user.id));
