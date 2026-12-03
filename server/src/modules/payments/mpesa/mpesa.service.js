@@ -126,10 +126,10 @@ function promptAmount(invoice, requested, maxAmount) {
   const max = wholeShillings(due);
   if (max < 1) fail("This invoice has nothing left to pay");
   const amount = requested === undefined || requested === null || requested === "" ? max : Number(requested);
-  if (!Number.isInteger(amount)) fail("M-Pesa takes whole shillings — enter an amount without cents");
+  if (!Number.isInteger(amount)) fail("M-Pesa takes whole shillings. Enter an amount without cents");
   if (amount < 1) fail("Enter an amount of at least KES 1");
   if (amount > max) fail(`That's more than the KES ${max.toLocaleString("en-KE")} due on this invoice`);
-  if (amount > maxAmount) fail(`M-Pesa takes at most KES ${maxAmount.toLocaleString("en-KE")} in one payment — pay part now and the rest separately`);
+  if (amount > maxAmount) fail(`M-Pesa takes at most KES ${maxAmount.toLocaleString("en-KE")} in one payment. Pay part now and the rest separately`);
   return amount;
 }
 
@@ -226,7 +226,7 @@ async function settlePrompt(request, { receipt = null, amount, msisdn = null, tr
   await MpesaModel.updateRequest(request.id, { transactionId: tx.id });
 
   if (money(amount ?? request.amount) !== money(request.amount)) {
-    await MpesaModel.updateTransaction(tx.id, { note: `Paid KES ${money(amount)} against a prompt for KES ${request.amount} — check before matching` });
+    await MpesaModel.updateTransaction(tx.id, { note: `Paid KES ${money(amount)} against a prompt for KES ${request.amount}. Check before matching` });
     await notifyUnmatched(tx);
     return;
   }
@@ -250,7 +250,7 @@ async function allocate(tx, invoiceId, { actorUserId = null, quiet = false } = {
   if (!invoice || !PAYABLE.includes(invoice.status) || otherPaybill) {
     const note = !invoice ? "Invoice not found"
       : otherPaybill ? `Invoice ${invoice.invoiceNumber} is paid into a different Paybill`
-        : `Invoice ${invoice.invoiceNumber} is ${invoice.status.replace(/_/g, " ")} — nothing to pay`;
+        : `Invoice ${invoice.invoiceNumber} is ${invoice.status.replace(/_/g, " ")}. Nothing to pay`;
     const updated = await MpesaModel.updateTransaction(tx.id, { note, ownerAdminId: tx.ownerAdminId || (otherPaybill ? null : await invoiceOwnerId(invoice)) || (await defaultOwner(await MpesaAccounts.byId(tx.accountId))) });
     if (!quiet) await notifyUnmatched(updated);
     return updated;
@@ -621,7 +621,7 @@ const MpesaService = {
     const invoice = invoiceNumber ? await db("billing_invoices").where({ invoiceNumber }).first() : null;
     if (!invoice) fail(`No invoice ${ref ? `"${ref}" ` : ""}was found`, 404);
     await BillingService.getInvoice(invoice.id, req); // must be one of this workspace's invoices
-    if (!PAYABLE.includes(invoice.status)) fail(`Invoice ${invoice.invoiceNumber} is ${invoice.status.replace(/_/g, " ")} — nothing to pay`);
+    if (!PAYABLE.includes(invoice.status)) fail(`Invoice ${invoice.invoiceNumber} is ${invoice.status.replace(/_/g, " ")}. Nothing to pay`);
     const updated = await allocate(tx, invoice.id, { actorUserId: req.user.id, quiet: true });
     if (updated.note && money(updated.unallocatedAmount) === money(tx.unallocatedAmount)) fail(updated.note);
     return transactionView(updated);
@@ -644,7 +644,7 @@ const MpesaService = {
     if (!account.shortcode) fail("M-Pesa isn't set up for this workspace yet", 409);
     const parsed = parseStatement(csvText);
     if (parsed.error) fail(parsed.error);
-    if (parsed.rows.length > STATEMENT_MAX_ROWS) fail(`That statement has ${parsed.rows.length} payments — import at most ${STATEMENT_MAX_ROWS} at a time (a shorter date range)`);
+    if (parsed.rows.length > STATEMENT_MAX_ROWS) fail(`That statement has ${parsed.rows.length} payments. Import at most ${STATEMENT_MAX_ROWS} at a time (a shorter date range)`);
 
     const known = new Set(parsed.rows.length ? await db("mpesa_transactions").whereIn("transId", parsed.rows.map((r) => r.transId)).pluck("transId") : []);
     const counts = { total: parsed.rows.length, alreadyRecorded: 0, added: 0, matched: 0, toMatch: 0, skipped: parsed.skipped.length };

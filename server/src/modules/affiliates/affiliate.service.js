@@ -91,10 +91,10 @@ async function kindOfLogin(user) {
 async function ensureLogin(affiliate) {
   let user = affiliate.userId ? await UserModel.findById(affiliate.userId) : null;
   if (!user && affiliate.email) user = await UserModel.findByEmail(affiliate.email);
-  if (user && OWN_ONLY_ROLES.includes(user.role)) fail("That email is an admin's login — an admin can't also be an affiliate. Use another email.", 409);
+  if (user && OWN_ONLY_ROLES.includes(user.role)) fail("That email is an admin's login. An admin can't also be an affiliate. Use another email.", 409);
   let created = false;
   if (!user) {
-    if (!affiliate.email) fail("Add their email first — it's what they sign in with.");
+    if (!affiliate.email) fail("Add their email first. It's what they sign in with.");
     const passwordHash = await passwords.hash(crypto.randomBytes(24).toString("hex"), 10);
     user = await UserModel.create({ name: affiliate.name, email: affiliate.email, phone: affiliate.phone || null, passwordHash, role: AFFILIATE_ROLE });
     created = true;
@@ -140,7 +140,7 @@ async function welcome(affiliate) {
   await NotificationService.notifyPerson(user.id, {
     type: "affiliate_approved",
     title: "You're in the referral programme",
-    message: `Share your link or code ${a.code} — you earn when the families you refer pay.`,
+    message: `Share your link or code ${a.code}. You earn when the families you refer pay.`,
     payload: { route: portalRoute(a) },
     dedupeKey: `affiliate_approved:${a.id}`,
   }).catch(() => {});
@@ -184,7 +184,7 @@ function offerLine(settings) {
   const rate = rates.length === 1 ? `${rates[0]}%` : `${Math.min(...rates)}–${Math.max(...rates)}%`;
   const recurring = on.some((p) => RECURRING.has(p));
   return recurring && settings.periods > 1
-    ? `${rate} of what each family you refer pays — on each of their first ${settings.periods} payments`
+    ? `${rate} of what each family you refer pays. On each of their first ${settings.periods} payments`
     : `${rate} of what each family you refer pays`;
 }
 
@@ -244,7 +244,7 @@ async function uniqueCode(wanted, name) {
 
 async function assertCodeFree(code, exceptId = null) {
   const taken = await db(A).where({ code }).first();
-  if (taken && taken.id !== exceptId) fail(`The code ${code} is already taken — choose another.`, 409);
+  if (taken && taken.id !== exceptId) fail(`The code ${code} is already taken. Choose another.`, 409);
 }
 
 function cleanAffiliateInput(input, { partial = false } = {}) {
@@ -314,7 +314,7 @@ async function tellTeam(affiliate, manager) {
     await NotificationService.notifyPerson(affiliate.userId, {
       type: "affiliate_team_joined",
       title: `You're in ${firstNameOf(manager.name)}'s team`,
-      message: `${manager.name} manages your team. Nothing changes for you — you earn exactly as before.`,
+      message: `${manager.name} manages your team. Nothing changes for you. You earn exactly as before.`,
       payload: { route: portalRoute(affiliate) },
       dedupeKey: `affiliate_team_member:${affiliate.id}:${manager.id}`,
     }).catch(() => {});
@@ -483,7 +483,7 @@ const AffiliateService = {
         await NotificationService.notifyPerson(affiliate.userId, {
           type: "affiliate_referral",
           title: pick.via === "prospect" ? "A family you registered signed up" : "A family signed up through you",
-          message: `${firstNameOf(referral.customerName)} signed up for ${PROGRAMME_LABEL[programme]}${pick.via === "prospect" ? " — they were on your list" : ""}. You earn once they pay.`,
+          message: `${firstNameOf(referral.customerName)} signed up for ${PROGRAMME_LABEL[programme]}${pick.via === "prospect" ? ". They were on your list" : ""}. You earn once they pay.`,
           payload: { route: portalRoute(affiliate) },
           dedupeKey: `affiliate_referral:${referral.id}`,
         }).catch(() => {});
@@ -639,15 +639,15 @@ const AffiliateService = {
     // Someone already on Digifunzi, picked from the search: their own name, email and phone.
     if (input.userId) {
       const picked = await UserModel.findById(input.userId);
-      if (!picked || !(await workspaceTiesOf(req.ownerAdminId, [picked])).has(picked.id)) fail("That person isn't one of this workspace's people — search again.", 404);
+      if (!picked || !(await workspaceTiesOf(req.ownerAdminId, [picked])).has(picked.id)) fail("That person isn't one of this workspace's people. Search again.", 404);
       input = { ...input, name: picked.name || picked.email, email: picked.email, phone: input.phone || picked.phone || null };
     }
     const data = cleanAffiliateInput(input);
-    if (!data.email) fail("Enter their email — it's what they sign in with.");
+    if (!data.email) fail("Enter their email. It's what they sign in with.");
     const code = await uniqueCode(input.code, data.name);
     await assertCodeFree(code);
     const existing = await UserModel.findByEmail(data.email);
-    if (existing && OWN_ONLY_ROLES.includes(existing.role)) fail("That email is an admin's login — an admin can't also be an affiliate. Use another email.", 409);
+    if (existing && OWN_ONLY_ROLES.includes(existing.role)) fail("That email is an admin's login. An admin can't also be an affiliate. Use another email.", 409);
     const duplicate = await db(A).where({ ownerAdminId: req.ownerAdminId })
       .andWhere((q) => { q.whereRaw("LOWER(email) = ?", [data.email.toLowerCase()]); if (existing) q.orWhere({ userId: existing.id }); })
       .first("id");
@@ -684,23 +684,23 @@ const AffiliateService = {
   // affiliate still without a login — links / makes the login and welcomes them (once per login).
   async updateAffiliate(req, id, input) {
     const affiliate = await affiliateInWorkspace(req, id);
-    if (affiliate.status === "removed") fail("This affiliate has been removed — their record is kept for history only", 409);
+    if (affiliate.status === "removed") fail("This affiliate has been removed. Their record is kept for history only", 409);
     const data = { ...cleanAffiliateInput(input, { partial: true }), ...(await teamAndRateFields(req, affiliate, input)) };
     if (input.code !== undefined) {
       data.code = normaliseCode(input.code);
       if (!data.code) fail("A code is 4–20 letters and numbers, e.g. AMINA24");
       await assertCodeFree(data.code, id);
     }
-    if (data.email !== undefined && !data.email) fail("Enter their email — it's what they sign in with.");
+    if (data.email !== undefined && !data.email) fail("Enter their email. It's what they sign in with.");
     const emailChanged = data.email !== undefined && emailKey(data.email) !== emailKey(affiliate.email);
     const login = affiliate.userId ? await UserModel.findById(affiliate.userId) : null;
     const ownLogin = Boolean(login && login.role === AFFILIATE_ROLE && rolesOf(login).length === 1);
     let releaseOld = null;
     if (emailChanged) {
       const taken = await UserModel.findByEmail(data.email);
-      if (taken && OWN_ONLY_ROLES.includes(taken.role)) fail("That email is an admin's login — an admin can't also be an affiliate. Use another email.", 409);
+      if (taken && OWN_ONLY_ROLES.includes(taken.role)) fail("That email is an admin's login. An admin can't also be an affiliate. Use another email.", 409);
       if (ownLogin) {
-        if (taken && taken.id !== login.id) fail("That email already has a Digifunzi login of its own — use another, or delete this affiliate and add them again with it.", 409);
+        if (taken && taken.id !== login.id) fail("That email already has a Digifunzi login of its own. Use another, or delete this affiliate and add them again with it.", 409);
         await UserModel.update(login.id, { email: data.email });
       } else if (login) {
         data.userId = (await loginFor(data.email))?.id || null;
@@ -729,10 +729,10 @@ const AffiliateService = {
   async deleteAffiliate(req, id) {
     const affiliate = await affiliateInWorkspace(req, id);
     if (await db(R).where({ affiliateId: id }).first()) {
-      fail("This affiliate has referrals, so their history is kept — suspend them instead.", 409);
+      fail("This affiliate has referrals, so their history is kept. Suspend them instead.", 409);
     }
-    if (await db(A).where({ managerId: id }).first()) fail("They manage a team — move the affiliates under them first.", 409);
-    if (await db(C).where({ affiliateId: id }).first()) fail("They have earnings, so their history is kept — suspend them instead.", 409);
+    if (await db(A).where({ managerId: id }).first()) fail("They manage a team. Move the affiliates under them first.", 409);
+    if (await db(C).where({ affiliateId: id }).first()) fail("They have earnings, so their history is kept. Suspend them instead.", 409);
     await db(A).where({ id }).del();
     await releaseLogin(affiliate.userId);
   },
@@ -743,10 +743,10 @@ const AffiliateService = {
   // with their own login; for them it explains rather than emails.
   async sendSignInDetails(req, id) {
     const found = await affiliateInWorkspace(req, id);
-    if (found.status === "pending") fail("Approve them first — their account is made when they're approved.");
+    if (found.status === "pending") fail("Approve them first. Their account is made when they're approved.");
     const { affiliate, user } = await ensureLogin(found);
     if (!signsInAsAffiliate(affiliate)) {
-      fail(`They sign in with their own ${affiliate.kind} login (${user.email}) — Refer & earn is in their portal. If they've forgotten the password, "Forgot password?" on the sign-in page emails them a link.`);
+      fail(`They sign in with their own ${affiliate.kind} login (${user.email}). Refer & earn is in their portal. If they've forgotten the password, "Forgot password?" on the sign-in page emails them a link.`);
     }
     await Emails.signInDetails({ ...affiliate, email: user.email }, { account: await signInFor(user, { created: true }) });
     return { sent: true, email: user.email };
@@ -775,7 +775,7 @@ const AffiliateService = {
     const referral = await db(R).where({ id }).first();
     if (!referral || referral.ownerAdminId !== req.ownerAdminId) fail("Referral not found", 404);
     const inPayout = await db(C).where({ referralId: id, status: "pending" }).whereNotNull("payoutId").first();
-    if (inPayout) fail("One of its commissions is in a payout request — reject that payout first.");
+    if (inPayout) fail("One of its commissions is in a payout request. Reject that payout first.");
     await db(R).where({ id }).update({ status: "cancelled", updatedAt: now() });
     await db(C).where({ referralId: id, status: "pending" }).update({ status: "cancelled", note: note ? String(note).slice(0, 500) : "Referral cancelled", updatedAt: now() });
   },
@@ -800,7 +800,7 @@ const AffiliateService = {
     const commission = await db(C).where({ id }).first();
     if (!commission || commission.ownerAdminId !== req.ownerAdminId) fail("Commission not found", 404);
     if (commission.status !== "pending") fail(commission.status === "paid" ? "It's already been paid out." : "It's already cancelled.");
-    if (commission.payoutId) fail("It's in a payout request — reject that payout first.");
+    if (commission.payoutId) fail("It's in a payout request. Reject that payout first.");
     await db(C).where({ id }).update({ status: "cancelled", note: note ? String(note).slice(0, 500) : null, updatedAt: now() });
     // The manager's share of it goes too (unless it's already in a payout or paid).
     await db(C).where({ sourceCommissionId: id, status: "pending" }).whereNull("payoutId")
@@ -818,7 +818,7 @@ const AffiliateService = {
       .filter((c) => c.state === "available");
     const amount = money(available.reduce((s, c) => s + c.amount, 0));
     if (amount <= 0) fail("There's nothing available to pay out yet.");
-    if (enforceMinimum && amount < settings.minimumPayout) fail(`Payouts start from ${ksh(settings.minimumPayout)} — you have ${ksh(amount)} available.`);
+    if (enforceMinimum && amount < settings.minimumPayout) fail(`Payouts start from ${ksh(settings.minimumPayout)}. You have ${ksh(amount)} available.`);
     if (await db(P).where({ affiliateId: affiliate.id, status: "requested" }).first()) fail("A payout is already waiting to be paid.");
     const payout = {
       id: generateId(), ownerAdminId: affiliate.ownerAdminId, affiliateId: affiliate.id, amount,
@@ -832,7 +832,7 @@ const AffiliateService = {
     await NotificationService._notify(affiliate.ownerAdminId, {
       type: "affiliate_payout_requested",
       title: "Affiliate payout requested",
-      message: `${affiliate.name} (${affiliate.code}) — ${ksh(amount)} by ${affiliate.payoutMethod === "credit" ? "invoice credit" : affiliate.payoutMethod === "bank" ? "bank" : "M-Pesa"}.`,
+      message: `${affiliate.name} (${affiliate.code}): ${ksh(amount)} by ${affiliate.payoutMethod === "credit" ? "invoice credit" : affiliate.payoutMethod === "bank" ? "bank" : "M-Pesa"}.`,
       payload: { route: "/affiliates?tab=payouts" },
       dedupeKey: `affiliate_payout_requested:${payout.id}`,
       ownerAdminId: affiliate.ownerAdminId,
@@ -886,7 +886,7 @@ const AffiliateService = {
       const invoice = input.creditInvoiceId ? await db("billing_invoices").where({ id: input.creditInvoiceId }).first() : null;
       if (!invoice || !affiliate.userId || invoice.payerUserId !== affiliate.userId) fail("Choose one of the affiliate's own unpaid invoices for the credit.");
       const due = money(Number(invoice.total) - Number(invoice.amountPaid || 0));
-      if (Number(payout.amount) > due) fail(`The credit (${ksh(payout.amount)}) is more than ${invoice.invoiceNumber} still owes (${ksh(due)}) — choose another invoice, or pay it by M-Pesa.`);
+      if (Number(payout.amount) > due) fail(`The credit (${ksh(payout.amount)}) is more than ${invoice.invoiceNumber} still owes (${ksh(due)}). Choose another invoice, or pay it by M-Pesa.`);
       await require("../billing/billing.service").applyPayment(invoice.id, {
         amount: Number(payout.amount), provider: "affiliate", paymentMethod: CREDIT_METHOD, providerReference: payout.id,
         recordedBy: req.user.id, idempotencyKey: `affiliate_payout:${payout.id}`, notes: `Referral credit for ${affiliate.name} (${affiliate.code})`,
@@ -928,7 +928,7 @@ const AffiliateService = {
       await NotificationService.notifyPerson(affiliate.userId, {
         type: "affiliate_payout_rejected",
         title: "About your payout request",
-        message: `${ksh(payout.amount)} couldn't be paid yet${note ? ` — ${String(note).slice(0, 200)}` : ""}. It's available again.`,
+        message: `${ksh(payout.amount)} couldn't be paid yet${note ? `: ${String(note).slice(0, 200)}` : ""}. It's available again.`,
         payload: { route: portalRoute(affiliate) },
         dedupeKey: `affiliate_payout_rejected:${id}`,
       }).catch(() => {});
@@ -1057,7 +1057,7 @@ const AffiliateService = {
       await NotificationService._notify(ownerAdminId, {
         type: "affiliate_joined",
         title: "New affiliate application",
-        message: `${row.name} applied on the website to become an affiliate${row.managerId ? " — through a manager's recruit link, so they'll join that manager's team" : ""}.`,
+        message: `${row.name} applied on the website to become an affiliate${row.managerId ? ". Through a manager's recruit link, so they'll join that manager's team" : ""}.`,
         payload: { route: "/affiliates?tab=affiliates" },
         dedupeKey: `affiliate_joined:${row.id}`,
         ownerAdminId,

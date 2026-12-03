@@ -18,7 +18,7 @@ export default function RoleTag({ person, style = null }) {
   const t = TONES[tag.tone] || TONES.family;
   return (
     <span
-      title={tag.tone === "staff" ? `Staff — ${tag.label}` : tag.label}
+      title={tag.tone === "staff" ? `Staff: ${tag.label}` : tag.label}
       style={{ display: "inline-flex", alignItems: "center", padding: "1px 8px", borderRadius: 999, border: `1px solid ${t.border}`, background: t.background, color: t.color, fontSize: 10.5, fontWeight: 800, letterSpacing: "0.02em", lineHeight: 1.5, whiteSpace: "nowrap", verticalAlign: "middle", ...(style || {}) }}
     >
       {tag.label}

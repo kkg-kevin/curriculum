@@ -44,7 +44,7 @@ function describe({ person }) {
     removed: Boolean(person.removedAt),
     removedAt: person.removedAt || null,
     deactivateNote: others.length
-      ? `Their login is also ${others.map((r) => ROLE_WORD[r] || r).join(" and ")}, so it stays on — new claims go to the admin from now, and only the Supervisor role comes off at the end.`
+      ? `Their login is also ${others.map((r) => ROLE_WORD[r] || r).join(" and ")}, so it stays on. New claims go to the admin from now, and only the Supervisor role comes off at the end.`
       : "Deactivating switches their login off: they can't sign in, and new claims go to the admin.",
   };
 }
@@ -58,7 +58,7 @@ async function holdings(ctx) {
   for (const c of await db("teacher_claims").where({ supervisorId: id, status: "pending_supervisor" }).orderBy("createdAt").select("id", "claimNumber", "teacherName", "amount", "currency")) {
     items.push({
       key: R.itemKey("claim", c.id), type: "claim", group: "Claims waiting for them", id: c.id, allowNone: true,
-      label: `${c.claimNumber || "Claim"} — ${c.teacherName || "an educator"}`, detail: `${c.currency || "KES"} ${Number(c.amount || 0).toLocaleString("en-KE")} · or none (admins approve)`,
+      label: `${c.claimNumber || "Claim"} · ${c.teacherName || "an educator"}`, detail: `${c.currency || "KES"} ${Number(c.amount || 0).toLocaleString("en-KE")} · or none (admins approve)`,
     });
   }
   const visits = await db("qa_visits").where({ reviewerId: id, status: "open" }).orderBy("scheduledDate").select("id", "teacherId", "scheduledDate");

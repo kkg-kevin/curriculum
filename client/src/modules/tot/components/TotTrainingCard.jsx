@@ -40,7 +40,7 @@ export default function TotTrainingCard({ teacherId, teacher = null }) {
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
       <select value={classId} onChange={(e) => setClassId(e.target.value)} aria-label="TOT class" style={select}>
         <option value="">{offer.length ? "Choose a TOT class…" : "No TOT classes yet"}</option>
-        {offer.map((c) => <option key={c.id} value={c.id}>{c.curriculumName} · {c.gradeName}{c.streamName ? ` (${c.streamName})` : ""} — {c.hubName}</option>)}
+        {offer.map((c) => <option key={c.id} value={c.id}>{c.curriculumName} · {c.gradeName}{c.streamName ? ` (${c.streamName})` : ""} · {c.hubName}</option>)}
       </select>
       <button
         type="button"
@@ -70,7 +70,7 @@ export default function TotTrainingCard({ teacherId, teacher = null }) {
       <div style={{ padding: 20, display: "flex", flexDirection: "column", gap: 14 }}>
         {!training ? (
           <>
-            <p style={{ margin: 0, fontSize: 13, color: "#6B7280", lineHeight: 1.6 }}>Not in training. Enrol them in a TOT class — they learn as a TOT learner (their own sign-in: they choose Educator or TOT learner when signing in), and their supervisor marks their work.</p>
+            <p style={{ margin: 0, fontSize: 13, color: "#6B7280", lineHeight: 1.6 }}>Not in training. Enrol them in a TOT class. They learn as a TOT learner (their own sign-in: they choose Educator or TOT learner when signing in), and their supervisor marks their work.</p>
             {enrolForm}
           </>
         ) : (
@@ -79,12 +79,12 @@ export default function TotTrainingCard({ teacherId, teacher = null }) {
               <div style={{ padding: "10px 12px", borderRadius: 10, background: "#FFFBEB", border: "1px solid #FDE68A", color: "#92400E", fontSize: 12.5, lineHeight: 1.6 }}>
                 {!teacher.supervisorId && (
                   <div>
-                    No supervisor yet — their work comes to the admins to mark.{" "}
+                    No supervisor yet. Their work comes to the admins to mark.{" "}
                     {canEnrol && <Link to={`/teachers/${teacherId}/edit`} style={{ color: "#92400E", fontWeight: 700 }}>Choose a supervisor →</Link>}
                   </div>
                 )}
                 {teacher.status === "in_training" && (
-                  <div>In training — they can&apos;t be given classes yet. Use <strong>Make Active</strong> at the top of this page once they&apos;re ready to teach.</div>
+                  <div>In training. They can&apos;t be given classes yet. Use <strong>Make Active</strong> at the top of this page once they&apos;re ready to teach.</div>
                 )}
               </div>
             )}
@@ -93,7 +93,7 @@ export default function TotTrainingCard({ teacherId, teacher = null }) {
                 const active = c.status === "active";
                 return (
                   <span key={c.classId} style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "4px 10px", borderRadius: 999, background: active ? "#e8f5fb" : "#F3F4F6", border: `1px solid ${active ? "#a8d5ee" : "#E5E7EB"}`, color: active ? "#25476a" : "#6B7280", fontSize: 12, fontWeight: 700 }}>
-                    {c.curriculumName} · {c.className} — {c.hubName}{active ? "" : " · withdrawn"}
+                    {c.curriculumName} · {c.className} · {c.hubName}{active ? "" : " · withdrawn"}
                     {canEnrol && active && (
                       <button
                         type="button"
@@ -132,7 +132,7 @@ export default function TotTrainingCard({ teacherId, teacher = null }) {
                       <div style={{ height: 7, borderRadius: 999, background: "#EEF1F4", overflow: "hidden" }}><div style={{ width: `${Math.max(3, pct)}%`, height: "100%", background: course.ready ? "#16A34A" : "#2e7db5", borderRadius: 999 }} /></div>
                       {course.ready && (
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 6, flexWrap: "wrap" }}>
-                          <span style={{ fontSize: 12, color: "#15803D", fontWeight: 600 }}>All work marked — ready for its report and certificate</span>
+                          <span style={{ fontSize: 12, color: "#15803D", fontWeight: 600 }}>All work marked. Ready for its report and certificate</span>
                           {canPublish && (
                             <button
                               type="button"
@@ -154,7 +154,7 @@ export default function TotTrainingCard({ teacherId, teacher = null }) {
             <div>
               <p style={{ margin: "0 0 6px", fontSize: 11, fontWeight: 700, color: "#9CA3AF", textTransform: "uppercase", letterSpacing: "0.05em" }}>Certificates</p>
               {training.certificates.filter((c) => c.kind === "course").length === 0 ? (
-                <p style={{ margin: 0, fontSize: 13, color: "#9CA3AF" }}>None yet — one for each course they finish.</p>
+                <p style={{ margin: 0, fontSize: 13, color: "#9CA3AF" }}>None yet. One for each course they finish.</p>
               ) : (
                 <div style={{ display: "grid", gap: 6 }}>
                   {training.certificates.filter((c) => c.kind === "course").map((c) => (

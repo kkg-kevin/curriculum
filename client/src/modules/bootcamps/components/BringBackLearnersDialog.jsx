@@ -54,7 +54,7 @@ export default function BringBackLearnersDialog({ bootcamp, onClose }) {
         setResult(res);
         setPicked(new Set());
         if (res.moved) toast.success(`${res.moved} learner${res.moved === 1 ? "" : "s"} brought back`);
-        if (res.failed) toast.error(`${res.failed} couldn't be moved — see why below`);
+        if (res.failed) toast.error(`${res.failed} couldn't be moved. See why below`);
       },
     });
   };

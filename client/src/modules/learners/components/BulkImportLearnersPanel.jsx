@@ -107,7 +107,7 @@ export default function BulkImportLearnersPanel({ schoolId, hubId, classes, onCl
         parsed.forEach((r, i) => {
           if (r.errors.length) return;
           const first = parsed.slice(0, i).find((o) => o.errors.length === 0 && sameLearner(o.data, r.data));
-          if (first) r.errors.push(`Same learner as row ${first.sheetRow} — only that row is imported`);
+          if (first) r.errors.push(`Same learner as row ${first.sheetRow}, only that row is imported`);
         });
         if (parsed.length === 0) setParseError("No rows found in this file.");
         setRows(parsed);
@@ -138,7 +138,7 @@ export default function BulkImportLearnersPanel({ schoolId, hubId, classes, onCl
         <button type="button" onClick={onClose} style={{ background: "none", border: "none", color: "#9CA3AF", fontSize: 12, fontWeight: 700, fontFamily: "Inter, sans-serif", cursor: "pointer" }}>Close</button>
       </div>
       <p style={{ margin: 0, fontSize: 12, color: "#6B7280", lineHeight: 1.6 }}>
-        Upload a CSV file to enroll many learners into one class at once — export your Excel sheet as CSV first. Each row needs at least a first name, last name, gender (male / female, or M / F), guardian name, and guardian phone. Write dates of birth as YYYY-MM-DD (e.g. 2015-03-12) — day-first dates like 12/03/2015 are read too — and delete the template's example row.{" "}
+        Upload a CSV file to enroll many learners into one class at once. Export your Excel sheet as CSV first. Each row needs at least a first name, last name, gender (male / female, or M / F), guardian name, and guardian phone. Write dates of birth as YYYY-MM-DD (e.g. 2015-03-12); day-first dates like 12/03/2015 are read too. Delete the template's example row.{" "}
         <button type="button" onClick={downloadTemplate} style={{ background: "none", border: "none", padding: 0, color: "#25476a", fontWeight: 700, fontSize: 12, fontFamily: "Inter, sans-serif", cursor: "pointer", textDecoration: "underline" }}>
           Download CSV template
         </button>
@@ -146,7 +146,7 @@ export default function BulkImportLearnersPanel({ schoolId, hubId, classes, onCl
 
       {noClasses ? (
         <p style={{ margin: 0, fontSize: 12.5, color: "#B91C1C" }}>
-          This hub has no classes yet — create one before bulk importing learners.
+          This hub has no classes yet. Create one before bulk importing learners.
         </p>
       ) : (
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
@@ -196,7 +196,7 @@ export default function BulkImportLearnersPanel({ schoolId, hubId, classes, onCl
                 <div style={{ border: "1px solid #FDE68A", borderRadius: 10, padding: "8px 12px", backgroundColor: "#FFFBEB", maxHeight: 140, overflowY: "auto" }}>
                   {noDobCount > 0 && (
                     <p style={{ margin: "4px 0", fontSize: 11.5, color: "#92400E" }}>
-                      {noDobCount} learner{noDobCount !== 1 ? "s have" : " has"} no date of birth — they won't be placed in a developmental stage or given a diagnostic until it's added.
+                      {noDobCount} learner{noDobCount !== 1 ? "s have" : " has"} no date of birth. They won't be placed in a developmental stage or given a diagnostic until it's added.
                     </p>
                   )}
                   {notedRows.map((r) => (
@@ -225,7 +225,7 @@ export default function BulkImportLearnersPanel({ schoolId, hubId, classes, onCl
               {passwordError && <p style={{ margin: 0, fontSize: 11.5, color: "#B91C1C" }}>{passwordError}</p>}
               {defaultPassword && !passwordError && (
                 <p style={{ margin: 0, fontSize: 11.5, color: "#9CA3AF" }}>
-                  This password is set on every NEW guardian/learner login in this batch — share it with families and have them change it after first login. A parent who already has a login keeps their own password.
+                  This password is set on every NEW guardian/learner login in this batch. Share it with families and have them change it after first login. A parent who already has a login keeps their own password.
                 </p>
               )}
             </>
@@ -241,7 +241,7 @@ export default function BulkImportLearnersPanel({ schoolId, hubId, classes, onCl
           </div>
           {keptLogins > 0 && (
             <p style={{ margin: 0, fontSize: 12, color: "#6B7280" }}>
-              {keptLogins} parent{keptLogins !== 1 ? "s" : ""} already had a login — they keep their own password and now see {keptLogins !== 1 ? "these children" : "this child"} too.
+              {keptLogins} parent{keptLogins !== 1 ? "s" : ""} already had a login. They keep their own password and now see {keptLogins !== 1 ? "these children" : "this child"} too.
             </p>
           )}
           {results.failed > 0 && (

@@ -38,7 +38,7 @@ function summaryLines(p, first) {
   if (p.qa) lines.push(`Quality reviews: ${p.qa.band}, from ${plural(p.qa.reviews, "supervisor visit")}.`);
   else lines.push("No quality review yet.");
   if (!p.rating?.isNew) lines.push(`Parents rate ${first} ${p.rating.average.toFixed(1)}★ from ${plural(p.rating.count, "review")}.`);
-  else lines.push(p.rating?.count ? `${plural(p.rating.count, "parent review")} so far — the rating shows from 5.` : "No parent reviews yet.");
+  else lines.push(p.rating?.count ? `${plural(p.rating.count, "parent review")} so far. The rating shows from 5.` : "No parent reviews yet.");
   if (p.learnersFinished) lines.push(`${plural(p.learnersFinished, "learner")} finished a course with ${first}, earning ${plural(p.certificatesEarned, "certificate")}.`);
   return lines;
 }
@@ -87,7 +87,7 @@ function OverviewTab({ p, first }) {
           <div style={{ display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 200px), 1fr))" }}>
             {badges.map((b) => <BadgeTile key={b.key} badge={{ ...b, earned: true }} />)}
           </div>
-        ) : <EmptyState icon={FiAward} title="No badges yet" line="Badges are earned from the records — ratings, quality reviews, sessions held and more." />}
+        ) : <EmptyState icon={FiAward} title="No badges yet" line="Badges are earned from the records. Ratings, quality reviews, sessions held and more." />}
       </section>
     </div>
   );
@@ -103,7 +103,7 @@ function QualityTab({ p, first }) {
           <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
             <span style={{ fontSize: 26, fontWeight: 900, color: QA_BAND_COLOR[p.qa.band] || C.navy, lineHeight: 1 }}>{p.qa.band}</span>
             <p style={{ margin: 0, flex: "1 1 260px", fontSize: 13.5, color: C.muted, lineHeight: 1.55 }}>
-              {first} is observed teaching by a supervisor, against a set standard — {plural(p.qa.reviews, "review")} so far.
+              {first} is observed teaching by a supervisor, against a set standard: {plural(p.qa.reviews, "review")} so far.
             </p>
           </div>
         ) : <EmptyState icon={FiShield} title="No quality review yet" line={`${first}'s band shows here after their first supervisor visit.`} />}

@@ -35,7 +35,7 @@ const R = "affiliate_referrals";
 const now = () => new Date();
 const fail = (message, statusCode = 400) => { throw Object.assign(new Error(message), { statusCode }); };
 const firstName = (name) => String(name || "").trim().split(/\s+/)[0] || "";
-const CANT_ADD = "This family can't be added — they're already with us or already on a list.";
+const CANT_ADD = "This family can't be added. They're already with us or already on a list.";
 
 async function settingsFor(ownerAdminId) {
   const row = ownerAdminId ? await db("affiliate_settings").where({ ownerAdminId }).first() : null;
@@ -118,12 +118,12 @@ async function add(affiliate, data, { source = "portal", createdBy = null, skipD
   await expireDue(ownerAdminId);
   const pKey = phoneKey(data.phone);
   const eKey = emailKey(data.email);
-  if (!pKey && !eKey) fail("Give the parent's phone number or email — that's how we recognise them when they sign up");
+  if (!pKey && !eKey) fail("Give the parent's phone number or email. That's how we recognise them when they sign up");
   if (!team && isSelf(affiliate, { pKey, eKey })) fail("You can't add yourself");
   if (!team && !skipDailyLimit) {
     const since = new Date(Date.now() - 24 * 3600e3);
     const today = Number((await db(T).where({ affiliateId: affiliate.id }).where("createdAt", ">", since).count({ n: "*" }).first()).n) || 0;
-    if (today >= settings.prospectDailyLimit) fail(`You can add up to ${settings.prospectDailyLimit} families a day — try again tomorrow`, 429);
+    if (today >= settings.prospectDailyLimit) fail(`You can add up to ${settings.prospectDailyLimit} families a day. Try again tomorrow`, 429);
   }
   const held = await openClaimOn(ownerAdminId, { pKey, eKey });
   if (held && (team ? isTeam(held) : held.affiliateId === affiliate.id)) fail(team ? "This family is already on our list" : "This family is already on your list", 409);
@@ -375,7 +375,7 @@ async function detail(ownerAdminId, id) {
 // that signed up).
 async function addNote(ownerAdminId, id, author, body) {
   const p = await owned(id, { ownerAdminId });
-  if (!["open", "signed_up"].includes(p.status)) fail("This claim has closed — its details and notes were removed.", 409);
+  if (!["open", "signed_up"].includes(p.status)) fail("This claim has closed. Its details and notes were removed.", 409);
   const text = String(body || "").trim().slice(0, 2000);
   if (!text) fail("Write the note first");
   await db(N).insert({ id: generateId(), prospectId: p.id, ownerAdminId, authorUserId: author.id || null, authorName: author.name || null, body: text, createdAt: now() });
@@ -413,7 +413,7 @@ async function updateDetails(id, scope, data) {
   if (p.status !== "open") fail(p.status === "signed_up" ? "They've signed up, so their details are on their account now" : "This claim has closed", 409);
   const pKey = phoneKey(data.phone);
   const eKey = emailKey(data.email);
-  if (!pKey && !eKey) fail("Give the parent's phone number or email — that's how we recognise them when they sign up");
+  if (!pKey && !eKey) fail("Give the parent's phone number or email. That's how we recognise them when they sign up");
   if (p.affiliateId) {
     const affiliate = await db(A).where({ id: p.affiliateId }).first();
     if (affiliate && isSelf(affiliate, { pKey, eKey })) fail("That's the affiliate's own phone or email");
@@ -469,9 +469,9 @@ async function decideMatch(ownerAdminId, id, approve, recordReferralFn) {
     await db(T).where({ id }).update({ status: "signed_up", stage: "signed_up", convertedAt: now(), possibleMatch: null, updatedAt: now() });
     return { ok: true, approved: true, team: true };
   }
-  if (await db(R).where({ programme: match.programme, recordId: match.recordId }).first("id")) fail("That sign-up is already credited to an affiliate — change it on the Referrals tab", 409);
+  if (await db(R).where({ programme: match.programme, recordId: match.recordId }).first("id")) fail("That sign-up is already credited to an affiliate. Change it on the Referrals tab", 409);
   const referral = await recordReferralFn({ ownerAdminId, programme: match.programme, recordId: match.recordId, invoiceId: match.invoiceId, parent: match.parent, detail: match.detail, forceProspectId: p.id });
-  if (!referral) fail("The referral couldn't be recorded — is the programme switched on and the affiliate active?", 409);
+  if (!referral) fail("The referral couldn't be recorded. Is the programme switched on and the affiliate active?", 409);
   await db(T).where({ id }).update({ possibleMatch: null, updatedAt: now() });
   return { ok: true, approved: true };
 }
@@ -484,7 +484,7 @@ function inviteText(affiliate, p) {
     `Hi ${firstName(p.parentName) || "there"}, it was great talking to you${prog ? ` about Digifunzi ${prog}` : " about Digifunzi"}.`,
     link ? `You can sign up here: ${link}` : null,
     `If you'd rather not hear from us, tap: ${optOutUrl(p.inviteToken)}`,
-    `— ${affiliate.name}`,
+    `${affiliate.name}`,
   ].filter(Boolean).join("\n\n");
 }
 
@@ -493,7 +493,7 @@ function inviteText(affiliate, p) {
 async function invite(affiliate, id, channel) {
   const p = await owned(id, { affiliateId: affiliate.id });
   if (p.status !== "open" || new Date(p.expiresAt) < now()) fail("This claim has closed", 409);
-  if (!linkFor(affiliate.code)) fail("Invites aren't available yet — the website address isn't set up", 409);
+  if (!linkFor(affiliate.code)) fail("Invites aren't available yet. The website address isn't set up", 409);
   const text = inviteText(affiliate, p);
   let waUrl = null;
   if (channel === "whatsapp") {
@@ -509,14 +509,14 @@ async function invite(affiliate, id, channel) {
       heading: `${firstName(affiliate.name)} thought you'd like Digifunzi`,
       greeting: `Hi ${firstName(p.parentName) || "there"},`,
       paragraphs: [
-        `${affiliate.name} told us you're interested in Digifunzi${prog ? ` ${prog}` : ""} — thank you for talking to them.`,
+        `${affiliate.name} told us you're interested in Digifunzi${prog ? ` ${prog}` : ""}. Thank you for talking to them.`,
         "When you're ready, you can sign up on our website. It only takes a few minutes.",
       ],
       button: { label: "Sign up", url: linkFor(affiliate.code) },
       afterParagraphs: [`Rather not hear from us? Use this link and we won't contact you again: ${optOutUrl(p.inviteToken)}`],
       footerNote: `You're getting this because ${affiliate.name} shared your email with Digifunzi with your agreement.`,
     });
-    await queueMail({ to: p.email, subject: `${firstName(affiliate.name)} from Digifunzi — your sign-up link`, html, text: plain, template: "affiliate_prospect_invite", dedupeKey: `affiliate_prospect_invite:${p.id}:${(p.inviteCount || 0) + 1}` });
+    await queueMail({ to: p.email, subject: `${firstName(affiliate.name)} from Digifunzi. Your sign-up link`, html, text: plain, template: "affiliate_prospect_invite", dedupeKey: `affiliate_prospect_invite:${p.id}:${(p.inviteCount || 0) + 1}` });
   }
   await db(T).where({ id }).update({ invitedAt: now(), inviteCount: (p.inviteCount || 0) + 1, updatedAt: now() });
   return { channel, waUrl, message: text };

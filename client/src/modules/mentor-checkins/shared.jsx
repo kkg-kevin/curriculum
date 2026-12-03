@@ -39,7 +39,7 @@ export const WEEKDAYS = [
 
 // The report's two written parts.
 export const REPORT_PARTS = [
-  { key: "summary", label: "How the child is doing", help: "Their progress, strengths and what they find hard — what you talked through." },
+  { key: "summary", label: "How the child is doing", help: "Their progress, strengths and what they find hard. What you talked through." },
   { key: "actions", label: "What was agreed", help: "What you, the parent and the child will each do next, and by when." },
 ];
 

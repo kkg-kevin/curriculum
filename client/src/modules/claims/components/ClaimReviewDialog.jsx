@@ -38,7 +38,7 @@ function Record({ label, then, now, empty }) {
 }
 
 const PAYOUT_STATUS = {
-  pending: "Sent to M-Pesa — waiting for its answer…",
+  pending: "Sent to M-Pesa. Waiting for its answer…",
   successful: "Paid by M-Pesa",
   failed: "M-Pesa didn't pay it",
   error: "M-Pesa didn't take the request",
@@ -65,7 +65,7 @@ function MpesaPayout({ claim }) {
   const send = async () => {
     try {
       await pay.mutateAsync({ id: claim.id, phone: phone.trim() || null, amount, confirmUnknown: unknown });
-      toast.success("Sent to M-Pesa — the claim is marked paid once M-Pesa confirms");
+      toast.success("Sent to M-Pesa. The claim is marked paid once M-Pesa confirms");
       setOpen(false);
       setConfirmed(false);
     } catch (err) {
@@ -79,7 +79,7 @@ function MpesaPayout({ claim }) {
         <p style={{ margin: "0 0 8px", fontSize: 12.5, color: latest.status === "successful" ? "#047857" : latest.status === "pending" ? T.inkMuted : "#B45309" }}>
           <strong>{PAYOUT_STATUS[latest.status] || latest.status}</strong>
           {latest.receiptNumber ? ` · M-Pesa ${latest.receiptNumber}` : ""}{latest.receiverName ? ` · to ${latest.receiverName}` : ""}
-          {latest.resultDesc && latest.status !== "successful" ? ` — ${latest.resultDesc}` : ""}
+          {latest.resultDesc && latest.status !== "successful" ? ` · ${latest.resultDesc}` : ""}
         </p>
       )}
       {data.canPayOut && !waiting && latest?.status !== "successful" && !open && (
@@ -87,7 +87,7 @@ function MpesaPayout({ claim }) {
           {unknown ? "Pay by M-Pesa again…" : "Pay by M-Pesa…"}
         </button>
       )}
-      {!whole && data.canPayOut && <p style={{ margin: "6px 0 0", fontSize: 12, color: T.inkMuted }}>M-Pesa pays whole shillings, and this claim has cents — pay it another way and mark it as paid.</p>}
+      {!whole && data.canPayOut && <p style={{ margin: "6px 0 0", fontSize: 12, color: T.inkMuted }}>M-Pesa pays whole shillings, and this claim has cents. Pay it another way and mark it as paid.</p>}
       {open && (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end" }}>
@@ -168,8 +168,8 @@ export function ClaimReview({ claimId, canSupervise, canApprove, onDone, frame, 
       toast.error(err.errors?.[0]?.message || err.message || "That didn't go through");
     }
   };
-  const approve = () => run(() => decide.mutateAsync({ id: claim.id, decision: "approve" }), stage === "supervisor" ? "Approved — it's now with the admin to be paid" : "Approved for payment");
-  const decline = () => run(() => decide.mutateAsync({ id: claim.id, decision: "reject", reason: reason.trim() }), "Claim declined — the educator has been told why");
+  const approve = () => run(() => decide.mutateAsync({ id: claim.id, decision: "approve" }), stage === "supervisor" ? "Approved. It's now with the admin to be paid" : "Approved for payment");
+  const decline = () => run(() => decide.mutateAsync({ id: claim.id, decision: "reject", reason: reason.trim() }), "Claim declined. The educator has been told why");
   const markPaid = () => run(() => paid.mutateAsync({ id: claim.id, paymentReference: reference.trim() || null, paidAt }), "Marked as paid");
 
   const details = (
@@ -252,7 +252,7 @@ export function ClaimReview({ claimId, canSupervise, canApprove, onDone, frame, 
           <div style={{ display: "grid", gap: 6, gridTemplateColumns: "100%" }}>
             {(claim.bookings || []).map((b) => (
               <div key={b.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", padding: "9px 12px", borderRadius: 10, background: "#fff", border: `1px solid ${T.border}`, fontSize: 13 }}>
-                <span>{b.date} {b.startTime} · {b.minutes} min · {b.learnerName || "Learner"}{b.sessionTitle || b.courseName ? ` — ${b.sessionTitle || b.courseName}` : ""}{b.status === "no_show" ? " (didn't join)" : ""}</span>
+                <span>{b.date} {b.startTime} · {b.minutes} min · {b.learnerName || "Learner"}{b.sessionTitle || b.courseName ? ` · ${b.sessionTitle || b.courseName}` : ""}{b.status === "no_show" ? " (didn't join)" : ""}</span>
                 <strong>{money(b.educatorPay)}</strong>
               </div>
             ))}
@@ -262,7 +262,7 @@ export function ClaimReview({ claimId, canSupervise, canApprove, onDone, frame, 
           <div style={{ display: "grid", gap: 6, gridTemplateColumns: "100%" }}>
             {(claim.covers || []).map((c) => (
               <div key={c.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", padding: "9px 12px", borderRadius: 10, background: "#fff", border: `1px solid ${T.border}`, fontSize: 13 }}>
-                <span>{c.date}{c.startTime ? ` ${c.startTime}` : ""} · {c.courseName}, {c.className}{c.originalTeacherName ? ` — for ${c.originalTeacherName}` : ""}</span>
+                <span>{c.date}{c.startTime ? ` ${c.startTime}` : ""} · {c.courseName}, {c.className}{c.originalTeacherName ? `, covering for ${c.originalTeacherName}` : ""}</span>
                 <strong>{money(c.amount)}</strong>
               </div>
             ))}
@@ -286,7 +286,7 @@ export function ClaimReview({ claimId, canSupervise, canApprove, onDone, frame, 
         {myTurn && declining && (
           <div>
             <label htmlFor="decline-reason" style={{ display: "block", marginBottom: 6, fontSize: 13, fontWeight: 700, color: T.ink }}>Why is this claim declined?</label>
-            <textarea id="decline-reason" autoFocus value={reason} onChange={(e) => setReason(e.target.value)} maxLength={1000} rows={3} placeholder="This message is sent to the educator — say what needs fixing before they claim again." style={{ ...inputStyle, resize: "vertical" }} />
+            <textarea id="decline-reason" autoFocus value={reason} onChange={(e) => setReason(e.target.value)} maxLength={1000} rows={3} placeholder="This message is sent to the educator. Say what needs fixing before they claim again." style={{ ...inputStyle, resize: "vertical" }} />
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 10 }}>
               <button type="button" disabled={busy} onClick={() => setDeclining(false)} style={ghostButton}>Back</button>
               <button type="button" disabled={busy || reason.trim().length < 3} onClick={decline} style={{ ...primaryButton(busy || reason.trim().length < 3), background: busy || reason.trim().length < 3 ? "#E5A4A4" : "#DC2626" }}>Decline and notify educator</button>

@@ -37,7 +37,7 @@ export function useRequestCover() {
   const refresh = useRefresh();
   return useMutation({
     mutationFn: coverApi.request,
-    onSuccess: (cover) => { refresh(); toast.success(`${cover.coverTeacherName} has been asked — you'll hear when they answer`); },
+    onSuccess: (cover) => { refresh(); toast.success(`${cover.coverTeacherName} has been asked. You'll hear when they answer`); },
     onError: (err) => toast.error(errorText(err, "Couldn't ask for cover")),
   });
 }
@@ -46,7 +46,7 @@ export function useRespondCover() {
   const refresh = useRefresh();
   return useMutation({
     mutationFn: ({ id, decision, reason }) => coverApi.respond(id, { decision, reason }),
-    onSuccess: (cover) => { refresh(); toast.success(cover.status === "accepted" ? "Accepted — it's on your timetable" : "Declined"); },
+    onSuccess: (cover) => { refresh(); toast.success(cover.status === "accepted" ? "Accepted. It's on your timetable" : "Declined"); },
     onError: (err) => toast.error(errorText(err, "Couldn't answer")),
   });
 }
@@ -55,7 +55,7 @@ export function useCancelCover() {
   const refresh = useRefresh();
   return useMutation({
     mutationFn: ({ id, reason }) => coverApi.cancel(id, reason),
-    onSuccess: (cover) => { refresh(); toast.success(cover.status === "withdrawn" ? "You've pulled out — they've been told" : "Cover cancelled"); },
+    onSuccess: (cover) => { refresh(); toast.success(cover.status === "withdrawn" ? "You've pulled out. They've been told" : "Cover cancelled"); },
     onError: (err) => toast.error(errorText(err, "Couldn't cancel the cover")),
   });
 }

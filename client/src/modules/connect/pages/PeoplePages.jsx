@@ -244,7 +244,7 @@ export function MyProfilePage() {
           <h1 style={{ margin: 0, fontSize: 24 }}>{me.profile.displayName}</h1>
           {me.profile.bio ? <PlainText style={{ color: C.inkSoft }}>{me.profile.bio}</PlainText> : <span style={{ color: C.muted }}>Add a few words about you.</span>}
           {me.status === "active" && <button type="button" style={btn("primary")} onClick={() => setEditing(true)}><FiEdit2 /> Edit my profile</button>}
-          <p style={{ fontSize: 12.5, color: C.muted, margin: 0 }}><FiShield style={{ verticalAlign: -2 }} /> Others see this name and picture — never your surname, school, class or age.</p>
+          <p style={{ fontSize: 12.5, color: C.muted, margin: 0 }}><FiShield style={{ verticalAlign: -2 }} /> Others see this name and picture, never your surname, school, class or age.</p>
         </section>
         <ProfileFacts d={d} me={me} />
       </div>
@@ -277,14 +277,14 @@ function ProfileEditor({ me, onDone }) {
       <h2 style={{ marginTop: 0, fontSize: 18 }}>Edit my profile</h2>
       <label style={label} htmlFor="pe-name">Name others see</label>
       <input id="pe-name" maxLength={30} value={displayName} onChange={(e) => setDisplayName(e.target.value)} style={input} />
-      <p style={{ fontSize: 12.5, color: C.muted, margin: "4px 0 0" }}>Use your first name or a nickname — never your full name.</p>
+      <p style={{ fontSize: 12.5, color: C.muted, margin: "4px 0 0" }}>Use your first name or a nickname, never your full name.</p>
       <span style={label}>Picture</span>
       {pr.hasPhoto ? (
         <p style={{ display: "flex", gap: 10, alignItems: "center", margin: 0, color: C.muted, fontSize: 13.5 }}>
           <MemberAvatar card={pr} size={44} /> Your profile photo is your Connect picture. Change it on your Profile page.
         </p>
       ) : (<>
-      <p style={{ margin: "0 0 6px", color: C.muted, fontSize: 13 }}>Add a photo on your Profile page to use it here — until then, pick an avatar.</p>
+      <p style={{ margin: "0 0 6px", color: C.muted, fontSize: 13 }}>Add a photo on your Profile page to use it here. Until then, pick an avatar.</p>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         {me.catalogue.avatarIcons.map((icon) => (
           <button key={icon} type="button" aria-label={icon} aria-pressed={avatar.icon === icon} onClick={() => setAvatar((a) => ({ icon, color: a.color || me.catalogue.avatarColors[0] }))} style={{ border: `2px solid ${avatar.icon === icon ? C.gold : "transparent"}`, borderRadius: "50%", padding: 2, background: "none", cursor: "pointer" }}>

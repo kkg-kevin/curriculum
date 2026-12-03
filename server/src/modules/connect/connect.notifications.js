@@ -111,7 +111,7 @@ const ConnectNotices = {
     return toMember(requester, {
       type: "connect_connection",
       title: "You're connected",
-      message: `${who} said yes — you're now connected.`,
+      message: `${who} said yes. You're now connected.`,
       payload: { route: `${BASE}/people?tab=connections` },
     });
   },

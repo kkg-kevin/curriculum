@@ -79,7 +79,7 @@ function useConfirmDelete() {
 // Shown wherever a query fails, in place of the panel's usual empty state — without this, a
 // failed request (network drop, expired session, 500) renders identically to "nothing
 // configured yet," and an admin has no way to tell the difference.
-function ErrorNotice({ message = "Couldn't load this — try refreshing the page." }) {
+function ErrorNotice({ message = "Couldn't load this. Try refreshing the page." }) {
   return (
     <div style={{ padding: "16px 18px", borderRadius: 10, backgroundColor: "#FEF2F2", border: "1px solid #FECACA", color: "#B91C1C", fontSize: 13 }}>
       {message}
@@ -161,7 +161,7 @@ const CSS = `
   }
   .cp-course-meta { font-size:10.5px; font-weight:600; color:#9CA3AF; flex-shrink:0; white-space:nowrap; }
 
-  /* Diagnostic Assessment section (Pathways) — violet accent, matches LearnerPage */
+  /* Diagnostic Assessment section (Pathways). Violet accent, matches LearnerPage */
   .cp-diag-section {
     margin-top:10px; padding:11px 12px; border-radius:10px;
     background:#FAF8FF; border:1px solid #E9DFFC;
@@ -668,7 +668,7 @@ function PathwaysPanel({ curriculumId }) {
   }
 
   if (isLoading) return <div className="cp-spinner" style={{ marginTop: "32px" }} />;
-  if (isError) return <ErrorNotice message="Couldn't load Pathways — try refreshing the page." />;
+  if (isError) return <ErrorNotice message="Couldn't load Pathways. Try refreshing the page." />;
 
   // Records of the selected pathway that sit in no (current) stage — older pathways made before
   // stages, or courses adopted automatically from a course's own pathway tag.
@@ -686,7 +686,7 @@ function PathwaysPanel({ curriculumId }) {
         <div>
           <h2 style={{ margin: 0, fontSize: "17px", fontWeight: "800", color: "#0F2645" }}>Pathways</h2>
           <p style={{ margin: "3px 0 0", fontSize: "12px", color: "#9CA3AF" }}>
-            {groups.length} pathway{groups.length !== 1 ? "s" : ""} — pick one to see its courses, advancement rules and diagnostic for each developmental stage
+            {groups.length} pathway{groups.length !== 1 ? "s" : ""}. Pick one to see its courses, advancement rules and diagnostic for each developmental stage
           </p>
         </div>
         {!showForm && (
@@ -717,7 +717,7 @@ function PathwaysPanel({ curriculumId }) {
               {source === "template" && (
                 catalogAreas.length === 0 ? (
                   <p style={{ margin: "8px 0 0", fontSize: "12.5px", color: "#9CA3AF" }}>
-                    No pathways in Settings yet — add one under Settings → Pathways, or create from scratch.
+                    No pathways in Settings yet. Add one under Settings → Pathways, or create from scratch.
                   </p>
                 ) : (
                   <select
@@ -768,7 +768,7 @@ function PathwaysPanel({ curriculumId }) {
           {!editKey && templateCourses.length > 0 && (
             <div style={{ marginTop: "12px" }}>
               <label className="cp-field-label">
-                This pathway comes with {templateCourses.length} course{templateCourses.length !== 1 ? "s" : ""} — put them under
+                This pathway comes with {templateCourses.length} course{templateCourses.length !== 1 ? "s" : ""}. Put them under
               </label>
               <select
                 className="cp-input" style={{ width: "100%", boxSizing: "border-box" }}
@@ -832,7 +832,7 @@ function PathwaysPanel({ curriculumId }) {
 
           {stages.length === 0 && (
             <p style={{ margin: "10px 0", fontSize: "12.5px", color: "#9CA3AF" }}>
-              No Developmental Stages defined yet — add them on the Developmental Stages tab, then set this pathway's courses for each one here.
+              No Developmental Stages defined yet. Add them on the Developmental Stages tab, then set this pathway's courses for each one here.
             </p>
           )}
 
@@ -951,7 +951,7 @@ function PathwayStageSection({ curriculumId, group, stage, row, freeStages = [],
           <p style={{ margin: "2px 0 0", fontSize: "11px", fontWeight: "600", color: "#9CA3AF" }}>
             {stage
               ? stageAgeLabel(stage)
-              : "Set up before pathways were split by developmental stage — move it to the stage it belongs to."}
+              : "Set up before pathways were split by developmental stage. Move it to the stage it belongs to."}
           </p>
         </div>
         {!stage && freeStages.length > 0 && (
@@ -1003,7 +1003,7 @@ function PathwayStageSection({ curriculumId, group, stage, row, freeStages = [],
             <p style={{ margin: "8px 0 0", fontSize: "11.5px", color: "#6B7280" }}>
               {versionCourseIds
                 ? "Courses come from this curriculum's version (published or draft)."
-                : "Pathway courses come from the curriculum's version — add courses to one first."}{" "}
+                : "Pathway courses come from the curriculum's version. Add courses to one first."}{" "}
               <Link to={`/curriculum/${curriculumId}/versions`} style={{ color: "#2e7db5", fontWeight: 600 }}>Version control →</Link>
             </p>
             <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
@@ -1062,11 +1062,11 @@ function PathwayStageSection({ curriculumId, group, stage, row, freeStages = [],
                 assessments={websiteChoices}
                 value={diagPublicValue}
                 onChange={setDiagPublicValue}
-                note={(a) => (a.autoGraded ? null : "marked by a teacher — can't be used")}
+                note={(a) => (a.autoGraded ? null : "marked by a teacher. Can't be used")}
                 ariaLabel="Website diagnostic"
               />
               {websiteChoices.length === 0 && (
-                <span style={{ fontSize: "11px", color: "#B45309" }}>No assessment is marked automatically yet — use only auto-marked questions (multiple choice, true/false, matching, ordering, fill in the blank, can-do checks).</span>
+                <span style={{ fontSize: "11px", color: "#B45309" }}>No assessment is marked automatically yet. Use only auto-marked questions (multiple choice, true/false, matching, ordering, fill in the blank, can-do checks).</span>
               )}
             </div>
             <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
@@ -1171,7 +1171,7 @@ function PathwayCourseLadderSection({ curriculumId, pathway, color, orderedCours
     const clampedMin = Math.min(clampedMax || 100, Math.min(100, Math.max(0, Number(thresholdMin) || 0)));
     const course = courseById.get(courseId);
     const data = {
-      name: `${pathway.name} — ${course?.name || "Course"}`,
+      name: `${pathway.name} · ${course?.name || "Course"}`,
       competencyIds,
       advancementMin: clampedMin,
       advancementThreshold: clampedMax,
@@ -1335,8 +1335,8 @@ function PathwayCourseLadderSection({ curriculumId, pathway, color, orderedCours
                   {pickableCompetencies.length === 0 ? (
                     <div style={{ padding: "12px 14px", background: "#F8FAFC", border: "1px dashed #E5E7EB", borderRadius: "10px", fontSize: "12px", color: "#9CA3AF", lineHeight: 1.6, marginBottom: "12px" }}>
                       {showAllCompetencies
-                        ? "No competencies exist in the global catalog yet — add some in Settings → Competencies."
-                        : "None of this curriculum's competencies are in use yet — tag one on a question, rubric criterion, or observation item in an attached assessment, or browse all competencies above."}
+                        ? "No competencies exist in the global catalog yet. Add some in Settings → Competencies."
+                        : "None of this curriculum's competencies are in use yet. Tag one on a question, rubric criterion, or observation item in an attached assessment, or browse all competencies above."}
                     </div>
                   ) : (
                     <div style={{ marginBottom: "12px" }}>
@@ -1371,7 +1371,7 @@ function PathwayCourseLadderSection({ curriculumId, pathway, color, orderedCours
                     const total = (band.indicatorContributions || []).reduce((s, c) => s + (Number(c.percentage) || 0), 0);
                     const ok = total === 100;
                     const badgeColor = ok ? "#059669" : "#DC2626";
-                    const label = total === 0 ? "Not weighted — always 0%" : total > 100 ? `Indicators: ${total}% (exceeds 100%)` : `Indicators: ${total}% — can't reach 100%`;
+                    const label = total === 0 ? "Not weighted. Always 0%" : total > 100 ? `Indicators: ${total}% (exceeds 100%)` : `Indicators: ${total}%. Can't reach 100%`;
                     return (
                       <span style={{ display: "inline-flex", alignItems: "center", gap: "5px", padding: "3px 11px", borderRadius: "20px", fontSize: "11px", fontWeight: "700", color: badgeColor, background: `${badgeColor}12`, border: `1.5px solid ${badgeColor}40`, marginBottom: "10px" }}>
                         {ok ? `Indicators: ${total}%` : label}
@@ -1384,7 +1384,7 @@ function PathwayCourseLadderSection({ curriculumId, pathway, color, orderedCours
                     if (!comp) {
                       return (
                         <div key={cId} style={{ marginTop: "10px", padding: "9px 12px", borderRadius: "8px", background: "#FFF7ED", border: "1px solid #FED7AA", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px" }}>
-                          <span style={{ fontSize: "11.5px", color: "#C2410C" }}>A competency attached here was deleted from Settings — it can no longer be configured.</span>
+                          <span style={{ fontSize: "11.5px", color: "#C2410C" }}>A competency attached here was deleted from Settings. It can no longer be configured.</span>
                           <button type="button" className="cp-icon-btn danger" style={{ width: "22px", height: "22px", flexShrink: 0 }} onClick={() => removeDeadCompetency(band, cId)} title="Remove">
                             <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/><line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>
                           </button>
@@ -1658,7 +1658,7 @@ function CompetencyPickerPanel({ curriculumId }) {
   const isLoading = loadingAll || loadingLinked;
 
   if (isLoading) return <div className="cp-spinner" style={{ marginTop: "48px" }} />;
-  if (errorAll || errorLinked) return <ErrorNotice message="Couldn't load Competencies — try refreshing the page." />;
+  if (errorAll || errorLinked) return <ErrorNotice message="Couldn't load Competencies. Try refreshing the page." />;
 
   return (
     <div className="cp-card">
@@ -1782,7 +1782,7 @@ function LinkedCompetencyCard({ comp, color, onRemove, usageCheck }) {
 
 function CrudPanel({ title, subtitle, emptyIcon, emptyTitle, emptyText, addLabel, items, isLoading, isError, onAdd, renderCard, mode, formContent }) {
   if (isLoading) return <div className="cp-spinner" style={{ marginTop: "48px" }} />;
-  if (isError) return <ErrorNotice message={`Couldn't load ${title} — try refreshing the page.`} />;
+  if (isError) return <ErrorNotice message={`Couldn't load ${title}. Try refreshing the page.`} />;
   return (
     <div>
       {/* ── Modal overlay for add / edit form ── */}
@@ -1836,9 +1836,9 @@ function CrudPanel({ title, subtitle, emptyIcon, emptyTitle, emptyText, addLabel
 /* ── AssessmentTypesSubPanel ─────────────────────────────────────────────── */
 
 const BEHAVIOR_OPTIONS = [
-  { value: "diagnostic", label: "Diagnostic", desc: "Evaluates prior knowledge and placement — no pass/fail" },
-  { value: "formative",  label: "Formative",  desc: "Tracks continuous progress — flexible evaluation" },
-  { value: "summative",  label: "Summative",  desc: "Determines final competency — strict requirements" },
+  { value: "diagnostic", label: "Diagnostic", desc: "Evaluates prior knowledge and placement. No pass/fail" },
+  { value: "formative",  label: "Formative",  desc: "Tracks continuous progress. Flexible evaluation" },
+  { value: "summative",  label: "Summative",  desc: "Determines final competency. Strict requirements" },
 ];
 
 const BEHAVIOR_COLORS = { diagnostic: "#feb139", formative: "#38aae1", summative: "#25476a" };
@@ -1995,7 +1995,7 @@ function AssessmentTypesSubPanel({ curriculumId }) {
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "8px", paddingTop: "7px", borderTop: "1px dashed #EBEBEB" }}>
                       <span style={{ fontSize: "10px", color: "#9CA3AF", fontWeight: "600" }}>Evidence total</span>
                       <span style={{ fontSize: "11px", fontWeight: "800", color: evOk ? "#059669" : "#D97706" }}>
-                        {evTotal}%{evOk ? "" : " — incomplete"}
+                        {evTotal}%{evOk ? "" : " (incomplete)"}
                       </span>
                     </div>
                     {t.typeWeight > 0 && (
@@ -2009,7 +2009,7 @@ function AssessmentTypesSubPanel({ curriculumId }) {
               })() : (
                 <div style={{ borderTop: "1px solid #F3F4F6", paddingTop: "10px" }}>
                   <p style={{ margin: 0, fontSize: "11px", color: "#C4C9D4", fontStyle: "italic" }}>
-                    No evidence assigned — configure in <strong style={{ fontWeight: "600" }}>Score Evidence</strong>.
+                    No evidence assigned. Configure in <strong style={{ fontWeight: "600" }}>Score Evidence</strong>.
                   </p>
                 </div>
               )}
@@ -2028,7 +2028,7 @@ const EVIDENCE_PALETTE = ["#25476a","#feb139","#38aae1"];
 // Mirrors the fixed type list on the real Assessment Builder (quiz/exam/project/assignment/observation)
 // so a course-attached assessment can be auto-matched to the evidence type that scores it.
 const EVIDENCE_CATEGORY_OPTIONS = [
-  { value: "",             label: "— No builder match (custom evidence) —" },
+  { value: "",             label: "No builder match (custom evidence)" },
   { value: "quiz",         label: "Quiz" },
   { value: "exam",         label: "Exam" },
   { value: "project",      label: "Project" },
@@ -2181,7 +2181,7 @@ function EvidenceTypesSubPanel({ curriculumId }) {
                 if (usedIn.length === 0) return (
                   <div style={{ borderTop: "1px solid #F3F4F6", paddingTop: "10px" }}>
                     <p style={{ margin: 0, fontSize: "11px", color: "#C4C9D4", fontStyle: "italic" }}>
-                      Not assigned to any assessment type yet — configure in <strong style={{ fontWeight: "600" }}>Score Evidence</strong>.
+                      Not assigned to any assessment type yet. Configure in <strong style={{ fontWeight: "600" }}>Score Evidence</strong>.
                     </p>
                   </div>
                 );
@@ -2321,7 +2321,7 @@ function ScoreEvidenceSubPanel({ curriculumId }) {
 
 
   if (typesLoading || evLoading) return <div className="cp-spinner" style={{ marginTop: "48px" }} />;
-  if (typesError || evError) return <ErrorNotice message="Couldn't load Score Evidence — try refreshing the page." />;
+  if (typesError || evError) return <ErrorNotice message="Couldn't load Score Evidence. Try refreshing the page." />;
   if (types.length === 0) return (
     <div className="cp-empty">
       <p style={{ margin: "0 0 6px", fontSize: "15px", fontWeight: "700", color: "#374151" }}>No Assessment Types Yet</p>
@@ -2537,7 +2537,7 @@ function ScoreEvidenceSubPanel({ curriculumId }) {
         {isDirty && !allTypesOk && anyAssigned && (
           <span style={{ fontSize: "12px", color: "#D97706", fontWeight: "600" }}>
             {!twOk
-              ? `Type weights total ${typeWeightRounded}% — must be 100%`
+              ? `Type weights total ${typeWeightRounded}%. Must be 100%`
               : `${types.filter((at) => !evOk(at.id)).map((at) => at.name).join(", ")} evidence doesn't total 100%`}
           </span>
         )}
@@ -2790,7 +2790,7 @@ function AgeCategoriesPanel({ curriculumId }) {
   const colorByStageId = new Map(cats.map((c, idx) => [c.id, STAGE_PALETTE[idx % STAGE_PALETTE.length]]));
 
   if (isLoading) return <div className="cp-spinner" style={{ marginTop: "48px" }} />;
-  if (isError) return <ErrorNotice message="Couldn't load Developmental Stages — try refreshing the page." />;
+  if (isError) return <ErrorNotice message="Couldn't load Developmental Stages. Try refreshing the page." />;
 
   return (
     <div>
@@ -2864,7 +2864,7 @@ function AgeCategoriesPanel({ curriculumId }) {
               )}
               {!ageRangeInvalid && draftOverlapsWith.length > 0 && (
                 <p style={{ margin: "6px 0 0", fontSize: "11px", color: "#D97706" }}>
-                  Overlaps {draftOverlapsWith.map((c) => c.name).join(", ")} — a learner whose age falls in
+                  Overlaps {draftOverlapsWith.map((c) => c.name).join(", ")}. A learner whose age falls in
                   both ranges will be placed wherever the two stages' creation order puts them first, not
                   necessarily this one.
                 </p>
@@ -2945,14 +2945,14 @@ function AgeCategoriesPanel({ curriculumId }) {
                     disabled={deleting}
                     itemLabel={cat.name}
                     itemType="developmental stage"
-                    message={`Are you sure you want to delete "${cat.name}"? Its part of each pathway (the pathway's courses for this stage) and its performance bands are deleted with it. Only this curriculum changes — a curriculum it was copied from, or copied to, keeps its own.`}
+                    message={`Are you sure you want to delete "${cat.name}"? Its part of each pathway (the pathway's courses for this stage) and its performance bands are deleted with it. Only this curriculum changes. A curriculum it was copied from, or copied to, keeps its own.`}
                   />
                 </div>
 
                 {overlapWarnings.has(cat.id) && (
                   <p style={{ margin: "0 0 8px", fontSize: "10.5px", fontWeight: "700", color: "#D97706", display: "flex", alignItems: "flex-start", gap: 4 }}>
                     <WarningAmberIcon style={{ fontSize: "13px", flexShrink: 0, marginTop: "1px" }} />
-                    Overlaps {overlapWarnings.get(cat.id)} — that stage wins for learners in the overlap
+                    Overlaps {overlapWarnings.get(cat.id)}. That stage wins for learners in the overlap
                   </p>
                 )}
 
@@ -3173,7 +3173,7 @@ function BandCompetencyBlock({ comp, color, indicators, percentageByIndicator, o
               background: totalRounded > 0 ? `${color}14` : "#F3F4F6",
               color: totalRounded > 0 ? color : "#9CA3AF",
             }}
-            title={`${comp.name} contributes ${totalRounded}% toward this band — the sum of its indicator weights below. Every competency on the band shares one 100% budget.`}
+            title={`${comp.name} contributes ${totalRounded}% toward this band. The sum of its indicator weights below. Every competency on the band shares one 100% budget.`}
           >
             {totalRounded}%
           </span>
@@ -3186,7 +3186,7 @@ function BandCompetencyBlock({ comp, color, indicators, percentageByIndicator, o
         <div className="cp-indicators-body">
           {indicators.length === 0 ? (
             <p style={{ margin: 0, fontSize: "11.5px", color: "#D1D5DB", fontStyle: "italic" }}>
-              This competency has no indicators defined at all yet — add some in Settings → Competencies first.
+              This competency has no indicators defined at all yet. Add some in Settings → Competencies first.
             </p>
           ) : (
             indicators.map((ind) => (
@@ -3521,7 +3521,7 @@ function PerformanceBandsPanel({ curriculumId }) {
   }
 
   if (stagesLoading || isLoading) return <div className="cp-spinner" style={{ marginTop: "48px" }} />;
-  if (stagesError || isError) return <ErrorNotice message="Couldn't load Performance Bands — try refreshing the page." />;
+  if (stagesError || isError) return <ErrorNotice message="Couldn't load Performance Bands. Try refreshing the page." />;
 
   return (
     <div>
@@ -3558,7 +3558,7 @@ function PerformanceBandsPanel({ curriculumId }) {
         </label>
         {stages.length === 0 ? (
           <p style={{ margin: "6px 0 0", fontSize: "12.5px", color: "#9CA3AF" }}>
-            No Developmental Stages defined yet — add one on the Developmental Stages tab first.
+            No Developmental Stages defined yet. Add one on the Developmental Stages tab first.
           </p>
         ) : (
           <div style={{ position: "relative", maxWidth: "320px", marginTop: "6px" }}>
@@ -3658,7 +3658,7 @@ function PerformanceBandsPanel({ curriculumId }) {
               </div>
               {Number(thresholdMin) > 0 && Number(threshold) > 0 && Number(thresholdMin) > Number(threshold) && (
                 <p style={{ margin: "6px 0 0", fontSize: "11px", color: "#DC2626", fontWeight: 600 }}>
-                  Minimum can't be higher than maximum — it'll be clamped down on save.
+                  Minimum can't be higher than maximum. It'll be clamped down on save.
                 </p>
               )}
             </div>
@@ -3683,7 +3683,7 @@ function PerformanceBandsPanel({ curriculumId }) {
               </div>
               <p style={{ margin: "2px 0 8px", fontSize: "11px", color: "#9CA3AF" }}>
                 {showAllCompetencies
-                  ? "Every competency in the global catalog, including ones this curriculum hasn't adopted or that have no tagged assessment content yet — useful for pre-configuring a band's threshold ahead of real usage. It scores 0% for every learner until real content exists."
+                  ? "Every competency in the global catalog, including ones this curriculum hasn't adopted or that have no tagged assessment content yet. Useful for pre-configuring a band's threshold ahead of real usage. It scores 0% for every learner until real content exists."
                   : "Import from the competencies this curriculum already uses. Once added, you can set each indicator's % contribution toward that competency's 100% from the band card."}
               </p>
 
@@ -3705,10 +3705,10 @@ function PerformanceBandsPanel({ curriculumId }) {
               {pickableCompetencies.length === 0 ? (
                 <div style={{ padding: "12px 14px", background: "#F8FAFC", border: "1px dashed #E5E7EB", borderRadius: "10px", fontSize: "12px", color: "#9CA3AF", lineHeight: 1.6 }}>
                   {showAllCompetencies
-                    ? "No competencies exist in the global catalog yet — add some in Settings → Competencies."
+                    ? "No competencies exist in the global catalog yet. Add some in Settings → Competencies."
                     : adoptedCompetencies.length === 0
-                    ? "This curriculum hasn't adopted any competencies yet — add some in the Competencies tab, or browse all competencies above."
-                    : "None of this curriculum's competencies are in use yet — tag one on a question, rubric criterion, or observation item in an attached assessment, or browse all competencies above."}
+                    ? "This curriculum hasn't adopted any competencies yet. Add some in the Competencies tab, or browse all competencies above."
+                    : "None of this curriculum's competencies are in use yet. Tag one on a question, rubric criterion, or observation item in an attached assessment, or browse all competencies above."}
                 </div>
               ) : (
                 <CompetencyLinkDropdown
@@ -3735,7 +3735,7 @@ function PerformanceBandsPanel({ curriculumId }) {
         <div className="cp-empty">
           <p style={{ margin: "0 0 6px", fontSize: "15px", fontWeight: "700", color: "#374151" }}>No Developmental Stages yet</p>
           <p style={{ margin: 0, fontSize: "13px", color: "#9CA3AF", maxWidth: "360px", marginInline: "auto" }}>
-            Performance Bands now belong to a Developmental Stage — add a stage on the Developmental Stages tab first, then come back here to build its ladder.
+            Performance Bands now belong to a Developmental Stage. Add a stage on the Developmental Stages tab first, then come back here to build its ladder.
           </p>
         </div>
       )}
@@ -3801,7 +3801,7 @@ function PerformanceBandsPanel({ curriculumId }) {
                               fontSize: "11px", fontWeight: "700",
                               color: "#B45309", background: "#FFFBEB", border: "1.5px solid #FDE68A",
                             }}
-                            title="The top of this stage's own ladder — what a learner in this Developmental Stage sees as the highest level they can reach"
+                            title="The top of this stage's own ladder. What a learner in this Developmental Stage sees as the highest level they can reach"
                           >
                             <EmojiEventsIcon fontSize="inherit" /> Highest Level
                           </span>
@@ -3846,8 +3846,8 @@ function PerformanceBandsPanel({ curriculumId }) {
                                 color: c, background: `${c}12`, border: `1.5px solid ${c}40`,
                               }}
                               title={
-                                met ? "Reached the advancement maximum — ready to advance to the next band"
-                                : onTrack ? `On track — past the ${progress.advancementMin}% minimum, working toward the ${progress.advancementThreshold}% maximum`
+                                met ? "Reached the advancement maximum. Ready to advance to the next band"
+                                : onTrack ? `On track. Past the ${progress.advancementMin}% minimum, working toward the ${progress.advancementThreshold}% maximum`
                                 : "Below this band's 'on track' minimum"
                               }
                             >
@@ -3869,10 +3869,10 @@ function PerformanceBandsPanel({ curriculumId }) {
                           const ok = total === 100;
                           const over = total > 100;
                           const color = ok ? "#059669" : "#DC2626";
-                          const label = total === 0 ? "Not weighted — always 0%" : over ? `Indicators: ${total}% (exceeds 100%)` : `Indicators: ${total}% — can't reach 100%`;
+                          const label = total === 0 ? "Not weighted. Always 0%" : over ? `Indicators: ${total}% (exceeds 100%)` : `Indicators: ${total}%. Can't reach 100%`;
                           const title = ok
-                            ? "Sum of every indicator's % contribution across this band's competencies — totals 100%"
-                            : "This band's indicator weights don't total 100% — no learner can ever fully complete it until they do. Add or adjust weights below.";
+                            ? "Sum of every indicator's % contribution across this band's competencies. Totals 100%"
+                            : "This band's indicator weights don't total 100%. No learner can ever fully complete it until they do. Add or adjust weights below.";
                           return (
                             <span
                               style={{
@@ -3909,7 +3909,7 @@ function PerformanceBandsPanel({ curriculumId }) {
                             message={(() => {
                               const otherStageNames = stages.filter((s) => s.id !== selectedStageId).map((s) => s.name);
                               return otherStageNames.length > 0
-                                ? `Every Developmental Stage shares the same band names — deleting "${band.name}" here also removes it from ${otherStageNames.join(", ")}, including each stage's own configured indicators and threshold for it. This cannot be undone.`
+                                ? `Every Developmental Stage shares the same band names. Deleting "${band.name}" here also removes it from ${otherStageNames.join(", ")}, including each stage's own configured indicators and threshold for it. This cannot be undone.`
                                 : undefined;
                             })()}
                             onDuplicate={canDuplicate ? () => duplicateToNext(band.id) : undefined}
@@ -3929,7 +3929,7 @@ function PerformanceBandsPanel({ curriculumId }) {
 
                     {(band.competencyIds || []).length === 0 ? (
                       <p style={{ margin: "10px 0 0", fontSize: "11.5px", color: "#D1D5DB", fontStyle: "italic" }}>
-                        No competencies imported yet — edit this band to add some.
+                        No competencies imported yet. Edit this band to add some.
                       </p>
                     ) : (
                       band.competencyIds.map((cId) => {
@@ -3945,7 +3945,7 @@ function PerformanceBandsPanel({ curriculumId }) {
                               }}
                             >
                               <span style={{ fontSize: "11.5px", color: "#C2410C" }}>
-                                A competency attached here was deleted from Settings — it can no longer be configured.
+                                A competency attached here was deleted from Settings. It can no longer be configured.
                               </span>
                               <button
                                 type="button" className="cp-icon-btn danger" style={{ width: "22px", height: "22px", flexShrink: 0 }}
@@ -4002,7 +4002,7 @@ function ProgressArcPanel({ curriculumId, arcSub = "age-categories", onArcSubCha
         <div>
           <h2 style={{ margin: 0, fontSize: "17px", fontWeight: "800", color: "#0F2645" }}>Progress Arc</h2>
           <p style={{ margin: "3px 0 0", fontSize: "12px", color: "#9CA3AF" }}>
-            Define developmental stages and bands (score-based) — together they form each learner's identity.
+            Define developmental stages and bands (score-based). Together they form each learner's identity.
           </p>
         </div>
         <div className="cp-arc-section-nav">

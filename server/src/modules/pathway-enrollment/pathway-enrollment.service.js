@@ -55,7 +55,7 @@ async function startingPoint(pathway, child) {
     stage = stages.find((s) => s.stage && s.stage.minAge != null && s.stage.maxAge != null && age >= s.stage.minAge && age <= s.stage.maxAge) || null;
   }
   if (!stage && stages.length === 1 && !stages[0].stage) stage = stages[0]; // a pathway with no stages
-  if (!stage) throw badRequest(`${pathway.name} isn't offered for ${child.learnerName}'s age (${age ?? "unknown"}) — enquire instead and our team will help.`);
+  if (!stage) throw badRequest(`${pathway.name} isn't offered for ${child.learnerName}'s age (${age ?? "unknown"}). Enquire instead and our team will help.`);
   let course = stage.courses[0];
   if (scorePercent != null) {
     const placed = await CompetencyService.resolvePlacementFromScore(stage.row.curriculumId, stage.row.id, scorePercent).catch(() => null);
@@ -72,18 +72,18 @@ const PathwayEnrollmentService = {
     const { hubIds } = pathway.website;
     // A pathway is sold by its subscription plans (Billing → Packages → Pathway plans) — the
     // one-off Settings price was removed on 4 Nov 2026. No plan chosen: it isn't sold online.
-    if (!data.packageId) throw badRequest("Choose a plan to enrol — or enquire and our team will help.");
+    if (!data.packageId) throw badRequest("Choose a plan to enrol, or enquire and our team will help.");
     const plan = await resolvePlan(pathway, data.packageId);
     // The period chosen on the plan card (6 Nov 2026); left out, the plan's default.
     const wantedPeriod = ["weekly", "monthly", "quarterly", "annually"].includes(data.billingPeriod) ? data.billingPeriod : null;
-    if (wantedPeriod && !PathwaySubscriptionService.priceFor(plan, plan.childrenIncluded, wantedPeriod)) throw badRequest(`${plan.name} isn't offered for that period — please choose another option.`);
+    if (wantedPeriod && !PathwaySubscriptionService.priceFor(plan, plan.childrenIncluded, wantedPeriod)) throw badRequest(`${plan.name} isn't offered for that period. Please choose another option.`);
     const planPrice = PathwaySubscriptionService.priceFor(plan, data.children.length, wantedPeriod);
     if (!planPrice) {
-      throw badRequest(plan.allowExtraChildren ? `${plan.name} takes up to ${plan.maxChildren} children` : `${plan.name} covers ${plan.childrenIncluded === 1 ? "1 child" : `${plan.childrenIncluded} children`} — choose a larger plan for more`);
+      throw badRequest(plan.allowExtraChildren ? `${plan.name} takes up to ${plan.maxChildren} children` : `${plan.name} covers ${plan.childrenIncluded === 1 ? "1 child" : `${plan.childrenIncluded} children`}. Choose a larger plan for more`);
     }
     if (!hubIds.includes(data.hubId)) throw badRequest("Choose one of the hubs this pathway runs at.");
     const hub = await LearningHubModel.findById(data.hubId);
-    if (!hub || hub.status !== "active") throw badRequest("That hub isn't taking enrolments — choose another.");
+    if (!hub || hub.status !== "active") throw badRequest("That hub isn't taking enrolments. Choose another.");
 
     // Everything is checked before anything is written: each child's starting point and price,
     // their usernames, the parent's login.
@@ -108,7 +108,7 @@ const PathwayEnrollmentService = {
           source: "enroll", name: data.parentName, email: data.parentEmail, phone: data.parentPhone,
           learnerName: child.learnerName, learnerAge: age, learnerDateOfBirth: child.learnerDateOfBirth || null,
           interestedIn: "general", referenceId: pathway.slug, hubId: hub.id,
-          message: [`Pathway enrolment: ${pathway.name}${stage.stage ? ` — ${stage.stage.name}` : ""}, starting at ${course.name}.`, child.attemptId ? `Diagnostic attempt: ${child.attemptId}` : null].filter(Boolean).join("\n"),
+          message: [`Pathway enrolment: ${pathway.name}${stage.stage ? ` · ${stage.stage.name}` : ""}, starting at ${course.name}.`, child.attemptId ? `Diagnostic attempt: ${child.attemptId}` : null].filter(Boolean).join("\n"),
           visitSource,
         });
         const entry = { ...plan, lead, learner: null };
@@ -210,7 +210,7 @@ const PathwayEnrollmentService = {
       await NotificationService._notify(hub.ownerAdminId, {
         type: "bootcamp_enrollment_paid",
         title: "Pathway enrolment paid",
-        message: `${leads.map((l) => l.learnerName || "A learner").join(", ")} (${leads[0].name}) paid invoice ${invoice.invoiceNumber} for ${leads[0].referenceId || "a pathway"} at ${hub.name} — they need a class.`,
+        message: `${leads.map((l) => l.learnerName || "A learner").join(", ")} (${leads[0].name}) paid invoice ${invoice.invoiceNumber} for ${leads[0].referenceId || "a pathway"} at ${hub.name}. They need a class.`,
         payload: { route: `/enquiries?lead=${leads[0].id}` },
         dedupeKey: `pathway_enrollment_paid:${invoice.id}`,
         ownerAdminId: hub.ownerAdminId,
@@ -225,7 +225,7 @@ async function resolvePlan(pathway, packageId) {
   const { PathwayPackageModel } = require("../pathway-subscriptions/pathway-subscription.model");
   const plan = await PathwayPackageModel.findById(packageId);
   const ok = plan && plan.status === "active" && plan.isPublished && plan.pathwayTemplateId && plan.pathwayTemplateId === pathway.website.templateId;
-  if (!ok) throw badRequest("That plan is no longer available — please choose another.");
+  if (!ok) throw badRequest("That plan is no longer available. Please choose another.");
   return plan;
 }
 

@@ -263,7 +263,7 @@ const CompetencyService = {
       throw err;
     }
     if (requiresManualGrading(assessment)) {
-      const err = new Error("The website diagnostic must be marked automatically — this assessment has questions a teacher marks");
+      const err = new Error("The website diagnostic must be marked automatically. This assessment has questions a teacher marks");
       err.statusCode = 400;
       throw err;
     }
@@ -688,9 +688,9 @@ const CompetencyService = {
     if (behaviorType === "diagnostic") {
       outcome = { type: "placement",        label: band ? `Placement: ${band.name} level` : "No band matched" };
     } else if (!allCompetenciesMet && failedCompetencies.length > 0 && behaviorType === "summative") {
-      outcome = { type: "cannot_progress",  label: `Cannot progress — ${failedCompetencies.length} competenc${failedCompetencies.length !== 1 ? "ies" : "y"} below threshold` };
+      outcome = { type: "cannot_progress",  label: `Cannot progress: ${failedCompetencies.length} competenc${failedCompetencies.length !== 1 ? "ies" : "y"} below threshold` };
     } else if (allCompetenciesMet) {
-      outcome = { type: "passed",           label: "All competencies met — learner can progress" };
+      outcome = { type: "passed",           label: "All competencies met. Learner can progress" };
     } else {
       outcome = { type: "passed",           label: "All requirements met" };
     }
@@ -839,7 +839,7 @@ const CompetencyService = {
       && new Set(orderedCourseIds).size === current.length
       && orderedCourseIds.every((id) => current.includes(id));
     if (!sameCourses) {
-      const err = new Error("This pathway's courses have changed since the page loaded — refresh and try again");
+      const err = new Error("This pathway's courses have changed since the page loaded. Refresh and try again");
       err.statusCode = 409;
       throw err;
     }
@@ -871,7 +871,7 @@ const CompetencyService = {
     const idx = ladder.findIndex((b) => b.id === bandId);
     const target = ladder[idx + 1];
     if (!target) {
-      const err = new Error("This is the highest band in the stage — there is no next level to copy to");
+      const err = new Error("This is the highest band in the stage. There is no next level to copy to");
       err.statusCode = 400;
       throw err;
     }
@@ -907,7 +907,7 @@ const CompetencyService = {
     const idx = ladder.findIndex((b) => b.id === bandId);
     const target = ladder[idx + 1];
     if (!target) {
-      const err = new Error("This is the last course in the pathway — there is no next course to copy to");
+      const err = new Error("This is the last course in the pathway. There is no next course to copy to");
       err.statusCode = 400;
       throw err;
     }
@@ -1452,7 +1452,7 @@ const CompetencyService = {
     const current = await CompetencyService.getPathway(curriculumId, learnerId);
     if (current.some((row) => row.pathwayId === pathwayId)) fail(409, "This learner is already on this pathway.");
     const [firstCourseId] = await CompetencyService.orderedPathwayCourseIds(curriculumId, pathway);
-    if (!firstCourseId) fail(400, "This pathway has no courses yet — add some before assigning it.");
+    if (!firstCourseId) fail(400, "This pathway has no courses yet. Add some before assigning it.");
     return LearnerPathwayModel.place(learnerId, curriculumId, pathwayId, firstCourseId, "manual", null, "manual");
   },
 
@@ -1461,7 +1461,7 @@ const CompetencyService = {
   async removePathway(curriculumId, learnerId, pathwayId) {
     const record = await LearnerPathwayModel.findOne(learnerId, pathwayId);
     if (!record || record.curriculumId !== curriculumId) fail(404, "This learner isn't on this pathway.");
-    if (record.source !== "manual") fail(400, "Only a pathway added by hand can be removed — the automatic one follows the learner's stage.");
+    if (record.source !== "manual") fail(400, "Only a pathway added by hand can be removed. The automatic one follows the learner's stage.");
     await LearnerPathwayModel.deleteOne(learnerId, pathwayId);
   },
 
@@ -1566,7 +1566,7 @@ const CompetencyService = {
     await NotificationService.notifyLearner(learnerId, {
       type: "pathway_course_unlocked",
       title: "New course unlocked!",
-      message: `You've unlocked "${course?.name || "the next course"}"${pathway ? ` in ${pathway.name}` : ""} — keep going!`,
+      message: `You've unlocked "${course?.name || "the next course"}"${pathway ? ` in ${pathway.name}` : ""}. Keep going!`,
       payload: { pathwayId, courseId: nextCourseId, curriculumId, learnerId },
       dedupeKey: `pathway_course_unlocked:${learnerId}:${pathwayId}:${nextCourseId}`,
     });

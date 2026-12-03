@@ -158,7 +158,7 @@ function RunsAtHubsSection({ bootcamp }) {
           </div>
           {offCurriculum && (
             <p style={{ margin: "8px 0 0", fontSize: 12, color: "#92400E", lineHeight: 1.5 }}>
-              {selectedHub.name} runs a different curriculum. Its new {bootcamp.audience === "educators" ? "TOT " : ""}classes will still run {bootcamp.curriculumName || "this bootcamp's curriculum"} — check this is the right hub{bootcamp.audience === "educators" ? " for educators" : ""}.
+              {selectedHub.name} runs a different curriculum. Its new {bootcamp.audience === "educators" ? "TOT " : ""}classes will still run {bootcamp.curriculumName || "this bootcamp's curriculum"}. Check this is the right hub{bootcamp.audience === "educators" ? " for educators" : ""}.
             </p>
           )}
         </div>

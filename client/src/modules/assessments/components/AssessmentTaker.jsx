@@ -101,7 +101,7 @@ function FileUploadField({ value, onChange, accept, hint }) {
       const uploaded = await upload(file);
       onChange({ url: uploaded.url, filename: uploaded.filename, mimeType: uploaded.mimeType, size: uploaded.size });
     } catch (err) {
-      if (!err.cancelled) setError(err.message || "Upload failed — try again.");
+      if (!err.cancelled) setError(err.message || "Upload failed. Try again.");
     }
   };
 
@@ -357,7 +357,7 @@ export default function AssessmentTaker({ assessment, initialAnswers = [], onCha
   const checksNote = teacherChecks > 0 && (
     <div style={{ padding: "12px 16px", backgroundColor: T.tintBg, border: `1.5px solid ${T.tintBorder}`, borderRadius: 12 }}>
       <p style={{ margin: 0, fontSize: 13, color: T.accent }}>
-        Your teacher will also check {teacherChecks === 1 ? "one thing you can do" : `${teacherChecks} things you can do`} as part of marking this — nothing to fill in for those.
+        Your teacher will also check {teacherChecks === 1 ? "one thing you can do" : `${teacherChecks} things you can do`} as part of marking this. Nothing to fill in for those.
       </p>
     </div>
   );
@@ -367,7 +367,7 @@ export default function AssessmentTaker({ assessment, initialAnswers = [], onCha
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <div style={{ padding: "18px 20px", backgroundColor: T.tintBg, border: `1.5px solid ${T.tintBorder}`, borderRadius: 12 }}>
           <p style={{ margin: 0, fontSize: 13.5, color: T.accent }}>
-            This assessment doesn't have questions to answer here — your teacher marks it{teacherChecks ? ", checking what you can do" : " from what they see in class"}. Submit when you're ready for your teacher to mark it.
+            This assessment doesn't have questions to answer here. Your teacher marks it{teacherChecks ? ", checking what you can do" : " from what they see in class"}. Submit when you're ready for your teacher to mark it.
           </p>
         </div>
       </div>

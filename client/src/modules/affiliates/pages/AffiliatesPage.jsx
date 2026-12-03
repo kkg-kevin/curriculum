@@ -83,8 +83,8 @@ const copy = (text, what = "Copied") => {
 
 // ---- Affiliates -----------------------------------------------------------------------------
 const KIND_SIGN_IN = {
-  parent: "Signs in with their own parent login — Refer & earn is in their parent portal.",
-  educator: "Signs in with their own educator login — Refer & earn is in their teacher portal.",
+  parent: "Signs in with their own parent login. Refer & earn is in their parent portal.",
+  educator: "Signs in with their own educator login. Refer & earn is in their teacher portal.",
   other: "Signs in with their own email and password, choosing Affiliate at sign-in.",
 };
 
@@ -189,7 +189,7 @@ function LevelAndRates({ affiliate, value, onChange }) {
       )}
       <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13.5, fontWeight: 700, color: BRAND.inkSoft, cursor: "pointer" }}>
         <input type="checkbox" checked={Boolean(value.custom)} onChange={(e) => onChange({ ...value, custom: e.target.checked })} />
-        Rates of their own (a deal agreed with them) — otherwise Settings&rsquo; rates
+        Rates of their own (a deal agreed with them), otherwise Settings&rsquo; rates
       </label>
       {value.custom && settings && (
         <>
@@ -214,7 +214,7 @@ function LevelAndRates({ affiliate, value, onChange }) {
               </label>
             )}
           </div>
-          <p style={{ margin: 0, fontSize: 12, color: BRAND.muted }}>An empty box follows Settings — and changes when Settings do. New rates count from the next payment; what&rsquo;s already earned stays.</p>
+          <p style={{ margin: 0, fontSize: 12, color: BRAND.muted }}>An empty box follows Settings, and changes when Settings do. New rates count from the next payment; what&rsquo;s already earned stays.</p>
         </>
       )}
     </section>
@@ -241,7 +241,7 @@ function OwnTargets({ value, onChange, isManager }) {
         {isManager && box("teamMoney", "Their team: money (KSh)", "Everyone's added up", true)}
         {isManager && box("teamFamilies", "Their team: families", "Everyone's added up", false)}
       </div>
-      <p style={{ margin: 0, fontSize: 12, color: BRAND.muted, lineHeight: 1.5 }}>An empty box follows Settings; 0 means no target for them. Each month starts afresh on the 1st. Tracking only — reaching a target earns nothing extra.</p>
+      <p style={{ margin: 0, fontSize: 12, color: BRAND.muted, lineHeight: 1.5 }}>An empty box follows Settings; 0 means no target for them. Each month starts afresh on the 1st. Tracking only. Reaching a target earns nothing extra.</p>
     </section>
   );
 }
@@ -298,7 +298,7 @@ function AffiliateDialog({ affiliate, onClose }) {
         {usingExisting ? (
           <>
             <PersonSearch picked={picked} onPick={pick} />
-            {picked && <p style={{ margin: 0, fontSize: 12.5, color: BRAND.muted, lineHeight: 1.5 }}>{KIND_SIGN_IN[picked.kind] || KIND_SIGN_IN.other} Nothing to set up — no new password.</p>}
+            {picked && <p style={{ margin: 0, fontSize: 12.5, color: BRAND.muted, lineHeight: 1.5 }}>{KIND_SIGN_IN[picked.kind] || KIND_SIGN_IN.other} Nothing to set up. No new password.</p>}
           </>
         ) : (
           <>
@@ -347,9 +347,9 @@ function AffiliateDialog({ affiliate, onClose }) {
 // How they sign in, under their name.
 function AccountLine({ a }) {
   if (!a.account) {
-    return <div style={{ fontSize: 12, color: BRAND.faint }}>{a.status === "pending" ? "Their login is set up once they're approved" : "No login yet — Email sign-in details sets it up"}</div>;
+    return <div style={{ fontSize: 12, color: BRAND.faint }}>{a.status === "pending" ? "Their login is set up once they're approved" : "No login yet. Email sign-in details sets it up"}</div>;
   }
-  const where = a.account.asAffiliate ? "Signs in as Affiliate" : `Signs in as ${KIND[a.kind]} — Refer & earn in their portal`;
+  const where = a.account.asAffiliate ? "Signs in as Affiliate" : `Signs in as ${KIND[a.kind]}. Refer & earn in their portal`;
   const when = a.account.lastSignInAt ? `last signed in ${formatDay(a.account.lastSignInAt)}` : "hasn't signed in yet";
   return <div style={{ fontSize: 12, color: BRAND.faint }}>{where} · {when}</div>;
 }
@@ -369,7 +369,7 @@ function AffiliatesTab({ onEdit }) {
           : affiliatesApi.update(a.id, { status: kind })),
     onSuccess: (res, { kind }) => {
       qc.invalidateQueries({ queryKey: ["affiliates"] });
-      toast.success(kind === "payout" ? "Payout created — see Payouts" : kind === "delete" ? "Deleted" : kind === "sign-in" ? `Sign-in details emailed to ${res.email}` : "Saved");
+      toast.success(kind === "payout" ? "Payout created. See Payouts" : kind === "delete" ? "Deleted" : kind === "sign-in" ? `Sign-in details emailed to ${res.email}` : "Saved");
     },
     onError: (err) => toast.error(errorOf(err)),
   });
@@ -381,7 +381,7 @@ function AffiliatesTab({ onEdit }) {
         <input type="checkbox" checked={showRemoved} onChange={(e) => setShowRemoved(e.target.checked)} /> Show removed ({removedCount})
       </label>
     )}
-    <Table head={["Affiliate", "Code & link", "Status", "Referrals", "This month", "Earned", "Available", ""]} empty={affiliates.length ? null : "No affiliates yet — add one, or let parents and educators join from their portal (Settings)."}>
+    <Table head={["Affiliate", "Code & link", "Status", "Referrals", "This month", "Earned", "Available", ""]} empty={affiliates.length ? null : "No affiliates yet. Add one, or let parents and educators join from their portal (Settings)."}>
       {affiliates.map((a) => (
         <tr key={a.id}>
           <td style={td}>
@@ -424,7 +424,7 @@ function AffiliatesTab({ onEdit }) {
               {["active", "suspended"].includes(a.status) && a.totals.available > 0 && <button type="button" style={btn} onClick={() => act.mutate({ kind: "payout", a })}>Pay out {formatKsh(a.totals.available)}</button>}
               {!["pending", "removed"].includes(a.status) && (!a.account || a.account.asAffiliate) && (
                 <button type="button" style={btn} disabled={act.isPending}
-                  title="Emails them how to sign in, with a link to set (or reset) their password — the link goes only to their email"
+                  title="Emails them how to sign in, with a link to set (or reset) their password. The link goes only to their email"
                   onClick={async () => (await askConfirm({ title: `Email ${a.name} their sign-in details?`, message: "They get an email with how to sign in and a link to set their password.", confirmLabel: "Send email" })) && act.mutate({ kind: "sign-in", a })}>
                   <FiMail size={12} /> Email sign-in details
                 </button>
@@ -531,13 +531,13 @@ function PayDialog({ payout, onClose }) {
             <option value="mpesa">M-Pesa</option><option value="bank">Bank transfer</option><option value="cash">Cash</option>
           </select>
         </label>
-        {method === "mpesa" && <p style={{ margin: 0, fontSize: 12.5, color: BRAND.muted }}>Send to {a.payoutPhone || "their number (not given — ask them)"}, then type the M-Pesa code.</p>}
+        {method === "mpesa" && <p style={{ margin: 0, fontSize: 12.5, color: BRAND.muted }}>Send to {a.payoutPhone || "their number (not given: ask them)"}, then type the M-Pesa code.</p>}
         {method === "bank" && a.payoutDetails && <p style={{ margin: 0, fontSize: 12.5, color: BRAND.muted }}>{a.payoutDetails}</p>}
         {method === "credit" ? (
           <label style={label}>Invoice
             <select style={input} value={creditInvoiceId} onChange={(e) => setCreditInvoiceId(e.target.value)} required>
               <option value="">{invoices.length ? "Choose an unpaid invoice…" : "They have no unpaid invoice"}</option>
-              {invoices.map((i) => <option key={i.id} value={i.id} disabled={i.amountDue < payout.amount}>{i.invoiceNumber} — {formatKsh(i.amountDue)} due{i.periodLabel ? ` · ${i.periodLabel}` : ""}{i.amountDue < payout.amount ? " (too small)" : ""}</option>)}
+              {invoices.map((i) => <option key={i.id} value={i.id} disabled={i.amountDue < payout.amount}>{i.invoiceNumber} · {formatKsh(i.amountDue)} due{i.periodLabel ? ` · ${i.periodLabel}` : ""}{i.amountDue < payout.amount ? " (too small)" : ""}</option>)}
             </select>
           </label>
         ) : method !== "cash" && (
@@ -559,7 +559,7 @@ function PayoutsTab() {
   const { data: rows = [], isLoading } = useQuery({ queryKey: ["affiliates", "payouts"], queryFn: () => affiliatesApi.payouts() });
   const reject = useMutation({
     mutationFn: ({ p, why }) => affiliatesApi.reject(p.id, why || null),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["affiliates"] }); toast.success("Rejected — its commissions are available again"); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["affiliates"] }); toast.success("Rejected. Its commissions are available again"); },
     onError: (err) => toast.error(errorOf(err)),
   });
   const shown = status ? rows.filter((p) => p.status === status) : rows;
@@ -618,13 +618,13 @@ function SettingsTab() {
         <h3 style={cardHeading}>The programme</h3>
         {check("enabled", "Referrals earn commission")}
         {check("selfJoin", "Parents and educators can join from their portal (Refer & earn)")}
-        {check("publicApplications", "Anyone can apply on the website (Become an affiliate) — they get their own login once active")}
+        {check("publicApplications", "Anyone can apply on the website (Become an affiliate). They get their own login once active")}
         {(form.selfJoin || form.publicApplications) && check("requireApproval", "An admin approves each one first")}
         {check("emailOutsiders", "Email affiliates who sign in as Affiliate when a family signs up, they earn or a payout is decided (they also get the bell; parents and educators get the bell only)")}
       </section>
       <section style={{ ...card, padding: 18, display: "grid", gap: 10 }}>
         <h3 style={cardHeading}>What earns, and how much</h3>
-        <p style={{ margin: 0, fontSize: 12.5, color: BRAND.muted }}>A share of what the referred family pays — only once an invoice is paid in full.</p>
+        <p style={{ margin: 0, fontSize: 12.5, color: BRAND.muted }}>A share of what the referred family pays, only once an invoice is paid in full.</p>
         {/* One box per programme, the boxes sharing the full width. */}
         <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 210px), 1fr))" }}>
           {PROGRAMMES.map(([key, name]) => (
@@ -643,7 +643,7 @@ function SettingsTab() {
       </section>
       <section style={{ ...card, padding: 18, display: "grid", gap: 10 }}>
         <h3 style={cardHeading}><FiUsers size={13} /> Teams (managers)</h3>
-        <p style={{ margin: 0, fontSize: 12.5, color: BRAND.muted }}>A manager earns this on top of what each affiliate in their team earns — never taken out of the affiliate&rsquo;s share. Any manager can have their own (Edit → Level and rates).</p>
+        <p style={{ margin: 0, fontSize: 12.5, color: BRAND.muted }}>A manager earns this on top of what each affiliate in their team earns, never taken out of the affiliate&rsquo;s share. Any manager can have their own (Edit → Level and rates).</p>
         <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))" }}>
           <label style={label}>Manager&rsquo;s share (%)<input min={0} max={100} step="0.5" {...num("teamRate")} /></label>
           <label style={label}>Of
@@ -654,15 +654,15 @@ function SettingsTab() {
           </label>
         </div>
         <p style={{ margin: 0, fontSize: 12, color: BRAND.muted }}>
-          E.g. a family pays KSh 10,000 and the affiliate earns {form.rates.bootcamp || 10}% (KSh {((10000 * (Number(form.rates.bootcamp) || 10)) / 100).toLocaleString()}): the manager gets {form.teamRate || 0}% of {form.teamBasis === "commission" ? `that commission — KSh ${Math.round((10000 * (Number(form.rates.bootcamp) || 10) / 100) * (Number(form.teamRate) || 0) / 100).toLocaleString()}` : `KSh 10,000 — KSh ${Math.round(10000 * (Number(form.teamRate) || 0) / 100).toLocaleString()}`}.
+          E.g. a family pays KSh 10,000 and the affiliate earns {form.rates.bootcamp || 10}% (KSh {((10000 * (Number(form.rates.bootcamp) || 10)) / 100).toLocaleString()}): the manager gets {form.teamRate || 0}% of {form.teamBasis === "commission" ? `that commission · KSh ${Math.round((10000 * (Number(form.rates.bootcamp) || 10) / 100) * (Number(form.teamRate) || 0) / 100).toLocaleString()}` : `KSh 10,000 · KSh ${Math.round(10000 * (Number(form.teamRate) || 0) / 100).toLocaleString()}`}.
         </p>
       </section>
       <section style={{ ...card, padding: 18, display: "grid", gap: 10 }}>
         <h3 style={cardHeading}><FiTarget size={13} /> Monthly targets</h3>
-        <p style={{ margin: 0, fontSize: 12.5, color: BRAND.muted, lineHeight: 1.5 }}>For every affiliate, each calendar month — anyone can have their own (Edit → Monthly targets). 0 = no target. A manager&rsquo;s team target is everyone&rsquo;s added up unless you set one. Tracking only: progress on Refer &amp; earn and in the Targets tab, nothing extra is paid.</p>
+        <p style={{ margin: 0, fontSize: 12.5, color: BRAND.muted, lineHeight: 1.5 }}>For every affiliate, each calendar month. Anyone can have their own (Edit → Monthly targets). 0 = no target. A manager&rsquo;s team target is everyone&rsquo;s added up unless you set one. Tracking only: progress on Refer &amp; earn and in the Targets tab, nothing extra is paid.</p>
         <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))" }}>
-          <label style={label}>Money brought in (KSh) — what their families pay in the month<input min={0} step={500} {...num("targetMoney")} /></label>
-          <label style={label}>Families paying — first invoice paid in the month<input min={0} {...num("targetFamilies")} /></label>
+          <label style={label}>Money brought in (KSh). What their families pay in the month<input min={0} step={500} {...num("targetMoney")} /></label>
+          <label style={label}>Families paying. First invoice paid in the month<input min={0} {...num("targetFamilies")} /></label>
         </div>
         {check("targetNotices", "Tell affiliates (the bell) when they're halfway and when they reach a target; tell a manager when their team reaches its target")}
       </section>
@@ -676,7 +676,7 @@ function SettingsTab() {
         <h3 style={cardHeading}><FiUsers size={13} /> Prospects (families affiliates register)</h3>
         <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13.5, fontWeight: 700, color: BRAND.ink, cursor: "pointer" }}>
           <input type="checkbox" checked={form.prospectsEnabled !== false} onChange={(e) => set("prospectsEnabled", e.target.checked)} />
-          Affiliates can register families they&rsquo;ve talked to — a sign-up matching the phone or email is theirs, code or no code
+          Affiliates can register families they&rsquo;ve talked to. A sign-up matching the phone or email is theirs, code or no code
         </label>
         <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))" }}>
           <label style={label}>Days a family stays theirs<input min={1} max={365} {...num("claimDays")} /></label>

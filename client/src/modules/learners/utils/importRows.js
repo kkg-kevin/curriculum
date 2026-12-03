@@ -21,7 +21,7 @@ export function normalizePhone(value) {
   const raw = String(value ?? "").trim();
   if (!raw) return { value: "" };
   if (/^\d+(\.\d+)?e\+?\d+$/i.test(raw)) {
-    return { error: `Guardian phone "${raw}" was turned into a number by Excel — format the column as Text and type the number again` };
+    return { error: `Guardian phone "${raw}" was turned into a number by Excel. Format the column as Text and type the number again` };
   }
   if (/[^\d\s+()\-./]/.test(raw)) return { error: `Guardian phone "${raw}" isn't a phone number` };
   const plus = raw.startsWith("+");
@@ -63,7 +63,7 @@ export function parseDateOfBirth(value, today = new Date()) {
   } else if (/^\d{4,5}$/.test(raw) && +raw > 3000) {
     out = new Date(Date.UTC(1899, 11, 30) + Number(raw) * 86400000).toISOString().slice(0, 10);
   }
-  if (!out) return { error: `Date of birth "${raw}" isn't a date we can read — use YYYY-MM-DD, e.g. 2015-03-12` };
+  if (!out) return { error: `Date of birth "${raw}" isn't a date we can read. Use YYYY-MM-DD, e.g. 2015-03-12` };
   if (out > today.toISOString().slice(0, 10)) return { error: `Date of birth ${out} is in the future` };
   if (out < "1900-01-01") return { error: `Date of birth ${out} is too long ago` };
   return { value: out, ambiguous };
@@ -112,7 +112,7 @@ export function cleanRow(input) {
   if (data.nationality) {
     const lower = data.nationality.toLowerCase();
     const match = NATIONALITY_BY_LOWER.get(lower) || COUNTRY_TO_NATIONALITY[lower];
-    if (match) data.nationality = match; else notes.push(`nationality "${data.nationality}" isn't on the list — kept as typed`);
+    if (match) data.nationality = match; else notes.push(`nationality "${data.nationality}" isn't on the list. Kept as typed`);
   }
   if (data.languages) {
     data.languages = data.languages.split(/[,;/]/).map((l) => l.trim()).filter(Boolean)
@@ -125,7 +125,7 @@ export function cleanRow(input) {
   if (!data.guardianName) errors.push("Guardian name is required");
   if (!data.guardianPhone && !errors.some((e) => e.startsWith("Guardian phone"))) errors.push("Guardian phone is required");
   if (data.guardianEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.guardianEmail)) errors.push("Guardian email isn't valid");
-  if (isTemplateExample(data)) errors.push("This is the template's example row — delete it before importing");
+  if (isTemplateExample(data)) errors.push("This is the template's example row. Delete it before importing");
   return { data, errors, notes };
 }
 

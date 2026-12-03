@@ -33,9 +33,9 @@ function assignmentFor(item, { to = null, overrides = {} } = {}) {
 // of the same role who can take work; `selfId` is the person being removed.
 function targetProblem(item, target, { candidateIds = [], selfId = null } = {}) {
   if (!target) return "Choose who it goes to";
-  if (target === CANCEL) return item.canCancel ? null : "This can't be cancelled — choose who it goes to";
+  if (target === CANCEL) return item.canCancel ? null : "This can't be cancelled. Choose who it goes to";
   if (target === NOBODY) return item.allowNone ? null : "Choose who it goes to";
-  if (target === selfId) return "Choose someone else — they're the one being removed";
+  if (target === selfId) return "Choose someone else. They're the one being removed";
   if (!candidateIds.includes(target)) return "Choose someone from the list";
   return null;
 }

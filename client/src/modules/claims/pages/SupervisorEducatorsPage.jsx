@@ -113,7 +113,7 @@ export default function SupervisorEducatorsPage() {
             <div style={{ minWidth: 0, maxWidth: 640 }}>
               <h1 style={{ margin: 0, fontSize: 26, fontWeight: 900, color: "#fff", letterSpacing: "-0.5px", display: "flex", alignItems: "center", gap: 10 }}><FiUsers size={24} /> My Educators</h1>
               <p style={{ margin: "6px 0 0", fontSize: 13.5, color: "rgba(255,255,255,0.82)", lineHeight: 1.55 }}>
-                {total === 1 ? "The educator" : `The ${total} educators`} you look after — you review their claims, do their QA visits and mark their training work. The admin decides who is on this list.
+                {total === 1 ? "The educator" : `The ${total} educators`} you look after. You review their claims, do their QA visits and mark their training work. The admin decides who is on this list.
               </p>
             </div>
             {total > 0 && (
@@ -159,7 +159,7 @@ export default function SupervisorEducatorsPage() {
         </div>
       ) : shown.length === 0 ? (
         <div style={{ ...cardStyle, padding: "40px 24px", textAlign: "center" }}>
-          <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: T.ink }}>{onlyAttention && !search.trim() ? "Nothing is waiting on you here — all caught up." : search.trim() ? `No educator matches "${search}"` : "No educators at this school"}</p>
+          <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: T.ink }}>{onlyAttention && !search.trim() ? "Nothing is waiting on you here. All caught up." : search.trim() ? `No educator matches "${search}"` : "No educators at this school"}</p>
         </div>
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 340px), 1fr))", gap: 14 }}>

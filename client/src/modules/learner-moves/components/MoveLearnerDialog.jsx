@@ -193,10 +193,10 @@ export default function MoveLearnerDialog({ open, learnerId, onClose, onMoved })
     setSaving(true);
     try {
       const result = await learnerMovesApi.move(learnerId, { destination: destination(), endKeys, stopKeys: stopKeys.filter((k) => endKeys.includes(k)), notifyParent });
-      const extra = result.invoice ? ` — invoice ${result.invoice.invoiceNumber} raised` : "";
+      const extra = result.invoice ? `. Invoice ${result.invoice.invoiceNumber} raised` : "";
       const where = `${PROGRAMME_LABELS[result.programme]}: ${result.label}`;
       const told = result.parentTold ? " The parent has been told." : "";
-      toast.success(result.active ? `Moved — ${where}${extra}.${told}` : `Moved — ${where}. Their place starts once it's active.${told}`);
+      toast.success(result.active ? `Moved: ${where}${extra}.${told}` : `Moved: ${where}. Their place starts once it's active.${told}`);
       for (const n of result.notEnded || []) toast.error(`Couldn't leave ${n.label}: ${n.reason}`, { duration: 8000 });
       queryClient.invalidateQueries();
       onMoved?.(result);
@@ -239,13 +239,13 @@ export default function MoveLearnerDialog({ open, learnerId, onClose, onMoved })
                     {options.learning.map((l, i) => (
                       <span key={`${l.pathway}-${i}`} title={l.curriculum || undefined}
                         style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 10px", borderRadius: 999, background: BRAND.navyTint, border: `1px solid ${BRAND.navyBorder}`, fontSize: 12.5, color: BRAND.navy }}>
-                        <FiCompass size={13} /> <strong>{l.pathway}</strong>{l.stage ? ` · ${l.stage}` : ""}{l.course ? ` — now on ${l.course}` : ""}
+                        <FiCompass size={13} /> <strong>{l.pathway}</strong>{l.stage ? ` · ${l.stage}` : ""}{l.course ? `, now on ${l.course}` : ""}
                       </span>
                     ))}
                   </div>
                 )}
                 {options.places.length === 0 ? (
-                  <p style={muted}>Not in any programme or class here yet — the new place will be their only one.</p>
+                  <p style={muted}>Not in any programme or class here yet. The new place will be their only one.</p>
                 ) : options.places.map((p) => (
                   <PlaceCard key={p.key} place={p} choosing={!!programme}
                     leaving={endKeys.includes(p.key)} onLeave={(on) => toggle(endKeys, setEndKeys, p.key, on)}
@@ -319,7 +319,7 @@ export default function MoveLearnerDialog({ open, learnerId, onClose, onMoved })
                   {bootcamp && (
                     <label style={checkRow}>
                       <input type="checkbox" checked={!!bootForm.invoice} disabled={!bootcamp.price} onChange={(e) => setBootForm((f) => ({ ...f, invoice: e.target.checked }))} />
-                      <span>{bootcamp.price ? <>Raise the bootcamp&apos;s invoice now ({money(bootcamp.price.amount, bootcamp.price.currency)}), emailed to the family</> : "This bootcamp has no price set — no invoice will be raised"}</span>
+                      <span>{bootcamp.price ? <>Raise the bootcamp&apos;s invoice now ({money(bootcamp.price.amount, bootcamp.price.currency)}), emailed to the family</> : "This bootcamp has no price set. No invoice will be raised"}</span>
                     </label>
                   )}
                 </Section>
@@ -331,7 +331,7 @@ export default function MoveLearnerDialog({ open, learnerId, onClose, onMoved })
                     <select value={householdChoice} onChange={(e) => setHouseholdChoice(e.target.value)} style={{ ...field, width: "100%" }} aria-label="Household">
                       {D.homeLearning.households.map((h) => {
                         const full = h.activeChildren >= h.childCount;
-                        return <option key={h.id} value={h.id} disabled={full}>{h.guardianName}&apos;s household · {h.activeChildren}/{h.childCount} children · {h.status}{full ? " — full" : ""}</option>;
+                        return <option key={h.id} value={h.id} disabled={full}>{h.guardianName}&apos;s household · {h.activeChildren}/{h.childCount} children · {h.status}{full ? " (full)" : ""}</option>;
                       })}
                       <option value={NEW}>A new household</option>
                     </select>
@@ -368,7 +368,7 @@ export default function MoveLearnerDialog({ open, learnerId, onClose, onMoved })
                       <select style={field} value={clubForm.membershipId} onChange={(e) => setClubForm((f) => ({ ...f, membershipId: e.target.value }))} disabled={!club}>
                         {clubMemberships.map((m) => {
                           const full = m.activeChildren >= m.childCount;
-                          return <option key={m.id} value={m.id} disabled={full}>{m.guardianName}&apos;s{m.packageName ? ` · ${m.packageName}` : ""} · {m.activeChildren}/{m.childCount} children{full ? " — full" : ""}</option>;
+                          return <option key={m.id} value={m.id} disabled={full}>{m.guardianName}&apos;s{m.packageName ? ` · ${m.packageName}` : ""} · {m.activeChildren}/{m.childCount} children{full ? " (full)" : ""}</option>;
                         })}
                         <option value={NEW}>A new membership</option>
                       </select>
@@ -439,7 +439,7 @@ export default function MoveLearnerDialog({ open, learnerId, onClose, onMoved })
                     {pathCurriculum && pathCurriculum.stages.length > 1 && (
                       <Field label="Stage" hint="Kept as it is if they're already on this pathway">
                         <select style={field} value={pathForm.pathwayRowId} onChange={(e) => setPathForm((f) => ({ ...f, pathwayRowId: e.target.value }))}>
-                          {pathCurriculum.stages.map((s) => <option key={s.rowId} value={s.rowId}>{s.name}{s.minAge != null ? ` (ages ${s.minAge}–${s.maxAge})` : ""}{s.rowId === pathCurriculum.suggestedRowId ? " — their age" : ""}</option>)}
+                          {pathCurriculum.stages.map((s) => <option key={s.rowId} value={s.rowId}>{s.name}{s.minAge != null ? ` (ages ${s.minAge}–${s.maxAge})` : ""}{s.rowId === pathCurriculum.suggestedRowId ? " (their age)" : ""}</option>)}
                         </select>
                       </Field>
                     )}
@@ -454,7 +454,7 @@ export default function MoveLearnerDialog({ open, learnerId, onClose, onMoved })
                         <select style={field} value={pathForm.subscriptionId} onChange={(e) => setPathForm((f) => ({ ...f, subscriptionId: e.target.value }))}>
                           {familySubs.map((s) => {
                             const full = s.activeChildren >= s.childCount;
-                            return <option key={s.id} value={s.id} disabled={full}>{s.guardianName}&apos;s{s.planName ? ` · ${s.planName}` : ""} · {s.activeChildren}/{s.childCount} children{full ? " — full" : ""}</option>;
+                            return <option key={s.id} value={s.id} disabled={full}>{s.guardianName}&apos;s{s.planName ? ` · ${s.planName}` : ""} · {s.activeChildren}/{s.childCount} children{full ? " (full)" : ""}</option>;
                           })}
                           <option value={NEW}>A new subscription</option>
                         </select>
@@ -486,8 +486,8 @@ export default function MoveLearnerDialog({ open, learnerId, onClose, onMoved })
                       <Keep icon={FiCalendar} n={options.keeps.attendanceDays} one="day of attendance" many="days of attendance" />
                       <Keep icon={FiCompass} n={options.keeps.pathways} one="pathway placement" many="pathway placements" />
                     </div>
-                    {continuity === "same" && <p style={{ ...muted, display: "flex", gap: 6, marginTop: 8 }}><FiInfo size={14} style={{ flexShrink: 0, marginTop: 2 }} /> Same curriculum as before — the work they&apos;ve done there still counts in the new place.</p>}
-                    {continuity === "different" && <p style={{ ...muted, display: "flex", gap: 6, marginTop: 8 }}><FiInfo size={14} style={{ flexShrink: 0, marginTop: 2 }} /> A different curriculum — its courses start fresh. Everything they&apos;ve done before stays on their record and in their reports.</p>}
+                    {continuity === "same" && <p style={{ ...muted, display: "flex", gap: 6, marginTop: 8 }}><FiInfo size={14} style={{ flexShrink: 0, marginTop: 2 }} /> Same curriculum as before. The work they&apos;ve done there still counts in the new place.</p>}
+                    {continuity === "different" && <p style={{ ...muted, display: "flex", gap: 6, marginTop: 8 }}><FiInfo size={14} style={{ flexShrink: 0, marginTop: 2 }} /> A different curriculum. Its courses start fresh. Everything they&apos;ve done before stays on their record and in their reports.</p>}
                     {options.learner.guardianEmail && endKeys.length > 0 && (
                       <label style={{ ...checkRow, marginTop: 8 }}>
                         <input type="checkbox" checked={notifyParent} onChange={(e) => setNotifyParent(e.target.checked)} />
@@ -554,13 +554,13 @@ function PlaceCard({ place: p, choosing, leaving, onLeave, stopping, onStop }) {
           )}
           {choosing && (
             <p style={{ margin: "8px 0 0", fontSize: 12, color: BRAND.muted }}>
-              {leaving ? "They leave it — kept on their record as ended." : "They keep it."}
+              {leaving ? "They leave it. Kept on their record as ended." : "They keep it."}
             </p>
           )}
           {on && p.leavesEmpty && (
             <label style={{ ...checkRow, marginTop: 6 }}>
               <input type="checkbox" checked={stopping} onChange={(e) => onStop(e.target.checked)} />
-              <span>Also stop this {CONTAINER[p.programme]} — no child is left on it, so it isn&apos;t billed for nobody{p.programme === "pathway" ? ". Their courses stay open to the end of the period already paid" : ""}</span>
+              <span>Also stop this {CONTAINER[p.programme]}. No child is left on it, so it isn&apos;t billed for nobody{p.programme === "pathway" ? ". Their courses stay open to the end of the period already paid" : ""}</span>
             </label>
           )}
           {on && !p.leavesEmpty && CONTAINER[p.programme] && (

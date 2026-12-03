@@ -27,7 +27,7 @@ export default function NoThanksPage() {
       <main style={{ width: "100%", maxWidth: 460, background: "#fff", borderRadius: 20, border: `1.5px solid ${BRAND.border}`, overflow: "hidden", boxShadow: "0 12px 32px rgba(15,23,42,0.08)" }}>
         <div style={{ background: HERO_GRADIENT, padding: "22px 24px", color: "#fff", display: "flex", gap: 12, alignItems: "center" }}>
           {state === "done" ? <FiCheckCircle size={26} /> : <FiMail size={26} />}
-          <h1 style={{ margin: 0, fontSize: 20, fontWeight: 900 }}>{state === "done" ? "Done — we won't contact you" : "Stop hearing from Digifunzi?"}</h1>
+          <h1 style={{ margin: 0, fontSize: 20, fontWeight: 900 }}>{state === "done" ? "Done. We won't contact you" : "Stop hearing from Digifunzi?"}</h1>
         </div>
         <div style={{ padding: 24, display: "grid", gap: 14 }}>
           {state === "done" ? (

@@ -32,7 +32,7 @@ export default function NewHouseholdPage() {
     const { billingPeriod, ...rest } = form;
     create.mutate({ ...rest, childCount: form.childCount === "" ? undefined : Number(form.childCount), ...(billingPeriod ? { billingPeriod } : {}) }, {
       onSuccess: (created) => {
-        toast.success(form.fromLearnerId ? "Household added — now choose the learner's curriculum and grade" : "Household added — now add the children");
+        toast.success(form.fromLearnerId ? "Household added. Now choose the learner's curriculum and grade" : "Household added. Now add the children");
         navigate(`/home-learning/${created.id}${form.fromLearnerId ? `?place=${form.fromLearnerId}` : ""}`, { replace: true });
       },
     });
@@ -55,7 +55,7 @@ export default function NewHouseholdPage() {
         <label style={labelStyle}>
           Is one of the children already in the system? (optional)
           <select style={inputStyle} value={form.fromLearnerId} onChange={(e) => startFromLearner(e.target.value)}>
-            <option value="">No — I&apos;ll type the parent&apos;s details</option>
+            <option value="">No. I&apos;ll type the parent&apos;s details</option>
             {availableLearners.map((learner) => <option key={learner.id} value={learner.id}>{learner.firstName} {learner.lastName}{learner.guardianName ? ` · parent: ${learner.guardianName}` : ""}</option>)}
           </select>
         </label>

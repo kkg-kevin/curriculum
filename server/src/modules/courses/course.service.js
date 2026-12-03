@@ -76,7 +76,7 @@ async function assertUniqueName(name, ownerAdminId) {
   const normalized = name.trim().toLowerCase();
   const clash = courses.find((c) => c.name.trim().toLowerCase() === normalized);
   if (clash) {
-    const err = new Error(`A course named "${clash.name}" already exists — please choose a different name.`);
+    const err = new Error(`A course named "${clash.name}" already exists. Please choose a different name.`);
     err.statusCode = 409;
     throw err;
   }
@@ -436,7 +436,7 @@ const CourseService = {
         assessmentType: assessment.type,
         totalMarks: null,
         matched: false,
-        message: "Teacher Observation assessments are rating-based, not marks-based — Score Evidence scoring isn't available for this type yet.",
+        message: "Teacher Observation assessments are rating-based, not marks-based. Score Evidence scoring isn't available for this type yet.",
       };
     }
 

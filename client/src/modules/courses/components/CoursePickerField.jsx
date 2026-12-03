@@ -143,7 +143,7 @@ export default function CoursePickerField({ value = [], onChange, color = "#2547
             >
               {course.name}
               {!allowed(course.id) && (
-                <span title="Picked before, but not one of the courses offered now — remove it, or add it to the curriculum's version" style={{ fontSize: "10.5px", fontWeight: "700", color: "#B45309" }}>
+                <span title="Picked before, but not one of the courses offered now. Remove it, or add it to the curriculum's version" style={{ fontSize: "10.5px", fontWeight: "700", color: "#B45309" }}>
                   · {outsideLabel}
                 </span>
               )}
@@ -160,7 +160,7 @@ export default function CoursePickerField({ value = [], onChange, color = "#2547
         </div>
       ) : (
         <p style={{ margin: "8px 0 0", fontSize: "12px", color: "#9CA3AF" }}>
-          No courses added yet — use "+ Add Course" to pick from existing courses.
+          No courses added yet. Use "+ Add Course" to pick from existing courses.
         </p>
       )}
     </div>

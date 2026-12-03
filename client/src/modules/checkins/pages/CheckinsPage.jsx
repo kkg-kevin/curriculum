@@ -64,7 +64,7 @@ export default function CheckinsPage() {
   };
 
   const subtitle = participantViewer
-    ? "The hub check-ins you've been asked to take part in — when they are, the link to join an online one, and each report once it's written."
+    ? "The hub check-ins you've been asked to take part in. When they are, the link to join an online one, and each report once it's written."
     : user?.role === "supervisor"
     ? "Regular check-ins on how the hubs your educators work at are running, and each report once it's written: the highs, the lows and the resolutions."
     : hubViewer

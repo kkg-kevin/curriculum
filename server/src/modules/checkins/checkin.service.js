@@ -43,7 +43,7 @@ async function hubOf(ctx, hubId) {
 // A hub's check-ins are run by the Account Manager and Training Lead named on the hub itself.
 function peopleOfHub(hub) {
   if (!hub.accountManagerId || !hub.trainingLeadId) {
-    fail(`Name ${hub.name}'s Account Manager and Training Lead first — Learning Hubs → ${hub.name} → Edit`, 409);
+    fail(`Name ${hub.name}'s Account Manager and Training Lead first. Learning Hubs → ${hub.name} → Edit`, 409);
   }
   return { accountManagerId: hub.accountManagerId, trainingLeadId: hub.trainingLeadId };
 }
@@ -363,7 +363,7 @@ async function loadTemplate(ctx, id) {
 async function assertScheduleTemplate(ctx, templateId, currentTemplateId = null) {
   if (!templateId) return;
   const template = await loadTemplate(ctx, templateId);
-  if (template.status !== "active" && templateId !== currentTemplateId) fail(`"${template.name}" is archived — choose another template, or bring it back first`, 409);
+  if (template.status !== "active" && templateId !== currentTemplateId) fail(`"${template.name}" is archived. Choose another template, or bring it back first`, 409);
 }
 
 // The template a check-in's report is written on: its own copy once reported, else its template.
@@ -615,8 +615,8 @@ const CheckinService = {
     requireManager(ctx);
     const before = await CheckinModel.findSchedule(id);
     if (!before || before.ownerAdminId !== ctx.ownerAdminId) fail("Schedule not found", 404);
-    if (before.status !== "active") fail("This schedule has ended — set up a new one instead", 409);
-    if (data.hubId !== before.hubId) fail("A schedule stays with its hub — end it and set up a new one for another hub", 409);
+    if (before.status !== "active") fail("This schedule has ended. Set up a new one instead", 409);
+    if (data.hubId !== before.hubId) fail("A schedule stays with its hub. End it and set up a new one for another hub", 409);
     const hub = await hubOf(ctx, data.hubId);
     const people = peopleOfHub(hub);
     await assertAssignable(ctx, people);
@@ -979,7 +979,7 @@ const CheckinService = {
     await CheckinModel.transaction(async (trx) => {
       const session = await loadSession(ctx, id, { forUpdate: true, connection: trx });
       if (!canWriteReport(ctx, session)) fail("Only the check-in's Account Manager and Training Lead can write its report", 403);
-      if (session.scheduledDate > today) fail("This check-in hasn't come round yet — write its report on or after its day", 409);
+      if (session.scheduledDate > today) fail("This check-in hasn't come round yet. Write its report on or after its day", 409);
       const template = await sessionTemplate(session);
       const answers = template ? cleanAnswers(template, rawAnswers) : {};
       const all = [...(template ? answerProblems(template, answers) : []), ...problems];

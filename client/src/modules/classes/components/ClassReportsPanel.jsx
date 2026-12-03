@@ -40,7 +40,7 @@ export default function ClassReportsPanel({ cls, courses = [] }) {
         <div style={{ padding: "0 20px 20px", display: "flex", flexDirection: "column", gap: 14 }}>
           {!courseIds.length ? <p style={{ margin: 0, fontSize: 13, color: "#9CA3AF" }}>This class has no courses yet.</p>
             : isLoading ? <p style={{ margin: 0, fontSize: 13, color: "#9CA3AF" }}>Working out every learner's reports…</p>
-              : isError ? <p style={{ margin: 0, fontSize: 13, color: "#B91C1C" }}>Couldn't load the reports — try again.</p>
+              : isError ? <p style={{ margin: 0, fontSize: 13, color: "#B91C1C" }}>Couldn't load the reports. Try again.</p>
                 : sections.length === 0 ? <p style={{ margin: 0, fontSize: 13, color: "#9CA3AF" }}>No learners or nothing to assess in this class's courses yet.</p>
                   : <>
                     {sections.map(({ course, rows }) => <CourseReportCard key={course.id} cls={cls} course={course} rows={rows} reportPath={reportPath} showClass={false} />)}

@@ -125,10 +125,10 @@ const BootcampReturningService = {
   //   { hubId, learnerIds, classId?, invoice?, notifyParent?, leaveEarlierPlace? }
   async bringBack(req, bootcamp, input) {
     const today = kenyaToday();
-    if (bootcamp.endDate && dayOf(bootcamp.endDate) < today) fail(`${bootcamp.name} has already ended — bring them back into a run that hasn't`);
+    if (bootcamp.endDate && dayOf(bootcamp.endDate) < today) fail(`${bootcamp.name} has already ended. Bring them back into a run that hasn't`);
     const { here, otherClass } = await loadRuns(bootcamp);
     const offering = here.find((o) => o.hubId === input.hubId);
-    if (!offering) fail(`${bootcamp.name} doesn't run at that hub — add the hub to this run first`);
+    if (!offering) fail(`${bootcamp.name} doesn't run at that hub. Add the hub to this run first`);
     if (input.classId && !offering.classIds.includes(input.classId)) fail("Choose one of this run's classes at that hub");
     const ids = [...new Set(input.learnerIds || [])];
     if (!ids.length) fail("Tick the learners to bring back");

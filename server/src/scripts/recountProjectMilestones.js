@@ -37,7 +37,7 @@ const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10;
       const total = round1((Number(s.autoScore) || 0) + (Number(s.manualScore) || 0) + milestoneEarned(assessment, s.milestoneProgress));
       if (total === round1(s.totalScore)) continue;
       counts.changed += 1;
-      console.log(`${apply ? "" : "would "}recount: "${assessment.name}" — learner ${s.learnerId}: ${round1(s.totalScore)} → ${total} of ${s.maxScore}`);
+      console.log(`${apply ? "" : "would "}recount: "${assessment.name}", learner ${s.learnerId}: ${round1(s.totalScore)} → ${total} of ${s.maxScore}`);
       if (!apply) continue;
       await AssessmentSubmissionModel.update(s.id, {
         totalScore: total,

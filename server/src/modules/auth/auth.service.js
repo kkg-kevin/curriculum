@@ -217,12 +217,12 @@ const AuthService = {
     if (existing && !alreadyHere && await releaseIfLeftover(existing)) existing = null;
 
     if (!existing) {
-      if (!password) fail("This email has no login yet — set a password for it", 400);
+      if (!password) fail("This email has no login yet. Set a password for it", 400);
       const user = await this.createUser({ name, email, password, role });
       return { ...sanitize(await UserModel.update(user.id, { invitedByAdminId: ownerAdminId })), created: true };
     }
     if (OWN_ONLY_ROLES.includes(existing.role)) {
-      fail(`This email is ${existing.role === "admin" ? "an admin" : "a curriculum admin"} login — they already run a workspace, so they can't also be ${role === "supervisor" ? "a supervisor" : "staff"}`);
+      fail(`This email is ${existing.role === "admin" ? "an admin" : "a curriculum admin"} login. They already run a workspace, so they can't also be ${role === "supervisor" ? "a supervisor" : "staff"}`);
     }
 
     // Staff / supervisor of another workspace: refused while that workspace still exists, cleared

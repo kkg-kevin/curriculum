@@ -95,7 +95,7 @@ export default function EducatorPayPanel() {
   return (
     <SettingsPage
       title="Educator pay"
-      description="What part-time educators are paid when they claim, set once for everyone. Full-time educators are paid outside the portal and don't claim — each educator's type is set on their profile."
+      description="What part-time educators are paid when they claim, set once for everyone. Full-time educators are paid outside the portal and don't claim. Each educator's type is set on their profile."
     >
       <LoadState isLoading={isLoading} isError={isError} what="Educator pay" />
 
@@ -138,7 +138,7 @@ export default function EducatorPayPanel() {
 
           <SettingsSection
             title="Advance"
-            description="A share of the course paid up front and taken off the full payment. It opens once the educator has delivered either minimum, whichever comes first — leave both empty to allow it from the start."
+            description="A share of the course paid up front and taken off the full payment. It opens once the educator has delivered either minimum, whichever comes first. Leave both empty to allow it from the start."
           >
             <FieldGrid min={160}>
               <Field label="Advance (% of course)" htmlFor="pay-advance" warning={pctValid ? null : "A whole number from 0 to 100."}>

@@ -40,7 +40,7 @@ function cleanReference(method, reference) {
   const value = String(reference || "").trim();
   if (PaymentOptions.METHODS[method].mpesa) {
     const code = value.replace(/\s+/g, "").toUpperCase();
-    if (!MPESA_CODE.test(code)) fail("Enter the M-Pesa code from your confirmation message — 10 letters and numbers, e.g. SJK3XYZ12A");
+    if (!MPESA_CODE.test(code)) fail("Enter the M-Pesa code from your confirmation message. 10 letters and numbers, e.g. SJK3XYZ12A");
     return code;
   }
   if (method === "bank_transfer" && value.length < 3) fail("Enter the reference of your bank transfer");
@@ -102,7 +102,7 @@ const PaymentNotices = {
     const invoice = await BillingModel.findInvoiceById(link.invoiceId);
     if (!invoice) fail("This payment link isn't valid", 404);
     const due = money(Number(invoice.total) - Number(invoice.amountPaid || 0));
-    if (!PAYABLE.includes(invoice.status) || due <= 0) fail(invoice.status === "paid" ? "This invoice is already paid — thank you!" : "This invoice can't be paid any more", 409);
+    if (!PAYABLE.includes(invoice.status) || due <= 0) fail(invoice.status === "paid" ? "This invoice is already paid. Thank you!" : "This invoice can't be paid any more", 409);
 
     const offered = await PaymentOptions.forInvoice(invoice);
     if (!offered.some((m) => m.key === method)) fail("That way of paying isn't available for this invoice");
@@ -189,7 +189,7 @@ const PaymentNotices = {
         paymentDate: date,
         recordedBy: req.user.id,
         idempotencyKey: `payment_notice:${notice.id}`,
-        notes: [`${method.label}${notice.reference ? ` ${notice.reference}` : ""}, confirmed from the family's payment notice`, note].filter(Boolean).join(" — ").slice(0, 1000),
+        notes: [`${method.label}${notice.reference ? ` ${notice.reference}` : ""}, confirmed from the family's payment notice`, note].filter(Boolean).join(" · ").slice(0, 1000),
         metadata: { paymentNoticeId: notice.id, reference: notice.reference },
       });
       paymentId = payment.id;

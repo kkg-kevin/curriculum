@@ -56,7 +56,7 @@ export default function PromotionPanel({ classId, schoolId, classLearners }) {
       {headerRow}
 
       {!readiness.nextGradeId ? (
-        <p style={{ margin: 0, fontSize: 13, color: "#9CA3AF" }}>This is the final grade in the curriculum — there's nothing to promote learners into.</p>
+        <p style={{ margin: 0, fontSize: 13, color: "#9CA3AF" }}>This is the final grade in the curriculum. There's nothing to promote learners into.</p>
       ) : !readiness.nextClass ? (
         <div style={{ padding: "14px 16px", backgroundColor: "#FFF7ED", border: "1px solid #FED7AA", borderRadius: 10, fontSize: 13, color: "#92400E" }}>
           No {readiness.nextGradeName} class exists yet for {readiness.nextAcademicYear}.{" "}

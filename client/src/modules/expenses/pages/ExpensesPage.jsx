@@ -110,7 +110,7 @@ export default function ExpensesPage({ mode = "admin" }) {
           <>
             {tab === "approve" && waitingOthers.length > 0 && (
               <p style={{ margin: 0, fontSize: 12.5, color: BRAND.muted }}>
-                {waitingOthers.length} {waitingOthers.length === 1 ? "claim is" : "claims are"} with a supervisor, or {waitingOthers.length === 1 ? "is" : "are"} yours — someone else decides {waitingOthers.length === 1 ? "it" : "them"}.
+                {waitingOthers.length} {waitingOthers.length === 1 ? "claim is" : "claims are"} with a supervisor, or {waitingOthers.length === 1 ? "is" : "are"} yours. Someone else decides {waitingOthers.length === 1 ? "it" : "them"}.
               </p>
             )}
             <ClaimList claims={lists[tab] || []} onOpen={setOpen} showClaimant empty={EMPTY[tab]} />

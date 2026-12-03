@@ -54,7 +54,7 @@ async function resolvePackagePrice(ownerAdminId, packageId, requested, currentPa
   if (!price) {
     fail(pkg.allowExtraChildren
       ? `${pkg.name} takes up to ${pkg.maxChildren} children`
-      : `${pkg.name} covers ${pkg.childrenIncluded} ${pkg.childrenIncluded === 1 ? "child" : "children"} — choose a larger package for more`);
+      : `${pkg.name} covers ${pkg.childrenIncluded} ${pkg.childrenIncluded === 1 ? "child" : "children"}. Choose a larger package for more`);
   }
   return { packageId: pkg.id, planCode: pkg.slug.slice(0, 30), ...price };
 }
@@ -237,7 +237,7 @@ async function syncLearnerGuardian(learner, household, previous = null) {
 // that belongs to a staff account (409 from setOrCreatePassword) fails the whole save cleanly.
 async function setParentPortalPassword(name, email, password) {
   if (!password) return;
-  if (!email) fail("Add the parent's email before setting a portal password — it's what they sign in with");
+  if (!email) fail("Add the parent's email before setting a portal password. It's what they sign in with");
   await AuthService.setOrCreatePassword({ name, email, password, role: "learner" });
 }
 
@@ -308,7 +308,7 @@ async function raiseHouseholdInvoice(ownerAdminId, household, { periodStart, per
     }, trx);
     await BillingModel.createItem({
       invoiceId: created.id, learnerId: null, courseId: null,
-      description: `Home Learning package (${children}) — ${what}`,
+      description: `Home Learning package (${children}): ${what}`,
       quantity, unitAmount: money(unitAmount), totalAmount: amount,
       metadata: { householdId: household.id, planCode: household.planCode, childCount: household.childCount },
     }, trx);
@@ -355,7 +355,7 @@ const HomeLearningService = {
   async deletePackage(ownerAdminId, id) {
     const existing = await HomeLearningPackageModel.findById(id, ownerAdminId);
     if (!existing) fail("Package not found", 404);
-    if (await HomeLearningPackageModel.countHouseholds(id)) fail("Households are on this package — archive it instead so it stops being offered", 409);
+    if (await HomeLearningPackageModel.countHouseholds(id)) fail("Households are on this package. Archive it instead so it stops being offered", 409);
     await HomeLearningPackageModel.delete(id);
     return { deleted: true };
   },
@@ -431,7 +431,7 @@ const HomeLearningService = {
     if (existing.source === "website" && existing.status === "pending" && updates.status === "active" && existing.signupInvoiceId) {
       const signupInvoice = await db("billing_invoices").where({ id: existing.signupInvoiceId }).first();
       if (signupInvoice && Number(signupInvoice.amountPaid) === 0 && signupInvoice.status !== "cancelled") {
-        fail("This family signed up on the website — use Approve payment to record their payment and activate them");
+        fail("This family signed up on the website. Use Approve payment to record their payment and activate them");
       }
     }
     if (updates.packageId !== undefined || updates.childCount !== undefined || wantedPeriod) {

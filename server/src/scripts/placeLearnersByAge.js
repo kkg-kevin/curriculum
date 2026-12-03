@@ -49,7 +49,7 @@ const stageFor = (categories, age) =>
         counts.ageFromEnquiry += 1;
       }
       if (patch) {
-        console.log(`${apply ? "" : "would "}take from their enquiry: ${name} — ${patch.dateOfBirth ? `born ${patch.dateOfBirth}` : `age ${patch.statedAge} on ${patch.statedAgeOn}`}`);
+        console.log(`${apply ? "" : "would "}take from their enquiry: ${name} · ${patch.dateOfBirth ? `born ${patch.dateOfBirth}` : `age ${patch.statedAge} on ${patch.statedAgeOn}`}`);
         if (apply) await LearnerModel.update(learner.id, patch);
         learner = { ...learner, ...patch };
       }
@@ -72,7 +72,7 @@ const stageFor = (categories, age) =>
       } else if (!link.currentStageId) {
         counts.placed += 1;
         toPlace = true;
-        console.log(`${apply ? "placed" : "would place"}: ${name} — age ${age} → ${stage.name} (class ${[cls.gradeName, cls.streamName].filter(Boolean).join(" ")})`);
+        console.log(`${apply ? "placed" : "would place"}: ${name}: age ${age} → ${stage.name} (class ${[cls.gradeName, cls.streamName].filter(Boolean).join(" ")})`);
       }
     }
     if (apply && toPlace) await LearnerService.placeByAge(learner.id);

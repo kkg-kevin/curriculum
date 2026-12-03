@@ -88,7 +88,7 @@ export function Composer({ me, communityId = null, communities = [], onPosted, p
         <span style={{ flex: 1 }} />
         <button type="button" style={btn("primary", { opacity: canSend ? 1 : 0.5 })} disabled={!canSend} onClick={() => send.mutate()}>{send.isPending ? "Posting…" : "Post"}</button>
       </div>
-      {isLearner && <p style={{ margin: 0, fontSize: 12.5, color: C.muted }}>Keep it kind and keep it private — no phone numbers, emails or where you live.</p>}
+      {isLearner && <p style={{ margin: 0, fontSize: 12.5, color: C.muted }}>Keep it kind and keep it private. No phone numbers, emails or where you live.</p>}
 
       <Modal open={picker === "project"} title="Share a project" onClose={() => setPicker(null)}>
         {projects.isLoading ? "Loading…" : (projects.data?.items || []).filter((p) => p.visibility === "community" && p.myStatus === "active" && p.moderation === "visible").map((p) => (
@@ -105,7 +105,7 @@ export function Composer({ me, communityId = null, communities = [], onPosted, p
             <FiAward /> <span><strong>{a.label}</strong>{a.detail ? <span style={{ color: C.muted }}> · {a.detail}</span> : null}</span>
           </button>
         ))}
-        {achievements.data && !achievements.data.length && <p style={{ color: C.muted }}>Badges and certificates you earn show here — then you can share them.</p>}
+        {achievements.data && !achievements.data.length && <p style={{ color: C.muted }}>Badges and certificates you earn show here, then you can share them.</p>}
       </Modal>
     </div>
   );
@@ -245,7 +245,7 @@ function ShareDialog({ open, onClose, post, communities }) {
   const [where, setWhere] = useState("");
   const share = useMutation({
     mutationFn: () => connectApi.share(post.id, { body: text, communityId: where || null }),
-    onSuccess: (p) => { toast.success(p.status === "pending" ? "Shared — a teacher will check it first." : "Shared!"); setText(""); onClose(); invalidatePosts(qc); },
+    onSuccess: (p) => { toast.success(p.status === "pending" ? "Shared. A teacher will check it first." : "Shared!"); setText(""); onClose(); invalidatePosts(qc); },
     onError: (err) => toast.error(errorOf(err, "Couldn't share")),
   });
   return (
@@ -319,7 +319,7 @@ export function Comments({ post, me, base }) {
   return (
     <section style={{ ...card, marginTop: 12 }} aria-label="Comments">
       <h3 style={{ margin: 0, fontSize: 16, fontFamily: FONT }}>Comments</h3>
-      {post.comments.length === 0 && <p style={{ color: C.muted, margin: "8px 0 0" }}>No comments yet{canWrite ? " — be the first!" : "."}</p>}
+      {post.comments.length === 0 && <p style={{ color: C.muted, margin: "8px 0 0" }}>No comments yet{canWrite ? ". Be the first!" : "."}</p>}
       {post.comments.map((c) => (
         <div key={c.id}>{row(c)}{c.replies.map((r) => row(r, true))}</div>
       ))}

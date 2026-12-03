@@ -42,7 +42,7 @@ function JourneyRow({ row, courseNameById }) {
           <>
             <span style={{ fontSize: 13, color: T.ink }}>{courseName}</span>
             <span style={{ fontSize: 11, color: row.isDefault ? T.inkFaint : "#059669", fontWeight: 600 }}>
-              {row.isDefault ? "Starting point — your diagnostic confirms it" : `Placed${row.history?.length > 1 ? ` · ${row.history.length} changes` : ""}`}
+              {row.isDefault ? "Starting point. Your diagnostic confirms it" : `Placed${row.history?.length > 1 ? ` · ${row.history.length} changes` : ""}`}
             </span>
           </>
         ) : (
@@ -73,7 +73,7 @@ export default function PathwayTabContent({ learnerId, curriculumId }) {
         <p style={{ margin: 0, fontSize: 13, color: T.inkFaint, textAlign: "center", padding: "20px 0" }}>Loading…</p>
       ) : !curriculumId || rows.length === 0 ? (
         <p style={{ margin: 0, fontSize: 13, color: T.inkFaint, textAlign: "center", padding: "20px 0" }}>
-          You're not on a pathway yet — your hub will set one up for you.
+          You're not on a pathway yet. Your hub will set one up for you.
         </p>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>

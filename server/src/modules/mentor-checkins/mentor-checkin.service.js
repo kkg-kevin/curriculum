@@ -415,7 +415,7 @@ async function keepCurrent(ownerAdminId) {
 // R.MIN_NOTICE_DAYS' notice, and its times.
 async function checkNewRound(ctx, body) {
   const people = await classPeople(ctx.ownerAdminId, body.classId);
-  if (!people.educators.length) fail(`${people.className} has no educators yet — give its courses an educator first`, 409);
+  if (!people.educators.length) fail(`${people.className} has no educators yet. Give its courses an educator first`, 409);
   const today = todayInKenya();
   const earliest = R.firstAllowedDate(today);
   if (body.windowStart < earliest) {
@@ -457,7 +457,7 @@ async function publishRound({ ownerAdminId, actorUserId = null, people, settings
       if (meetings.length) await trx(MEETINGS).insert(meetings);
     });
   } catch (err) {
-    if (isDuplicate(err)) fail("Two families ended up on one time — draw again", 409);
+    if (isDuplicate(err)) fail("Two families ended up on one time. Draw again", 409);
     throw err;
   }
   const saved = shapeRound({ ...round });
@@ -593,7 +593,7 @@ const MentorCheckinService = {
     const ctx = await ctxOf(req);
     requireManager(ctx, { manage: true });
     const { people, families, slots } = await checkNewRound(ctx, body);
-    if (!slots.length) fail("Those dates, days and hours don't give any times — widen them");
+    if (!slots.length) fail("Those dates, days and hours don't give any times. Widen them");
     const busy = await busyFor(people.educators.map((e) => e.id), slots[0].date, slots[slots.length - 1].date, { classId: body.classId });
     const draw = R.assignTimes(families.map((f) => ({ parentUserId: f.parentUserId })), slots, busy, { spread: body.spread, randomInt });
     const familyOf = new Map(families.map((f) => [f.parentUserId, f]));
@@ -613,10 +613,10 @@ const MentorCheckinService = {
     const ctx = await ctxOf(req);
     requireManager(ctx, { manage: true });
     const { people, families, slots } = await checkNewRound(ctx, body);
-    if (body.format === "online" && !body.meetingLink) fail("Add the link to join — the families and educators get it with their reminders");
+    if (body.format === "online" && !body.meetingLink) fail("Add the link to join. The families and educators get it with their reminders");
     if (body.templateId) {
       const t = await loadTemplate(ctx, body.templateId);
-      if (t.status !== "active") fail(`"${t.name}" is archived — choose another template`, 409);
+      if (t.status !== "active") fail(`"${t.name}" is archived. Choose another template`, 409);
     }
     const familyOf = new Map(families.map((f) => [f.parentUserId, f]));
     const slotOf = new Map(slots.map((s) => [s.key, s]));
@@ -626,15 +626,15 @@ const MentorCheckinService = {
     const seenTimes = new Set();
     const rows = body.meetings.map((m) => {
       const family = familyOf.get(m.parentUserId);
-      if (!family) fail("One of the families isn't in this class any more — draw again");
-      if (seenFamilies.has(m.parentUserId)) fail(`${family.parentName} has two times — give each family one`);
+      if (!family) fail("One of the families isn't in this class any more. Draw again");
+      if (seenFamilies.has(m.parentUserId)) fail(`${family.parentName} has two times. Give each family one`);
       seenFamilies.add(m.parentUserId);
       const key = R.slotKey(m.date, m.startTime);
       const slot = slotOf.get(key);
-      if (!slot) fail(`${family.parentName}'s time (${m.date} ${m.startTime}) isn't one of the round's times — draw again`);
-      if (seenTimes.has(key)) fail(`Two families have ${m.date} ${m.startTime} — give each its own time`);
+      if (!slot) fail(`${family.parentName}'s time (${m.date} ${m.startTime}) isn't one of the round's times. Draw again`);
+      if (seenTimes.has(key)) fail(`Two families have ${m.date} ${m.startTime}. Give each its own time`);
       seenTimes.add(key);
-      if (R.isBusy(slot, busy)) fail(`The educators are busy on ${m.date} at ${m.startTime} — draw again`, 409);
+      if (R.isBusy(slot, busy)) fail(`The educators are busy on ${m.date} at ${m.startTime}. Draw again`, 409);
       return { family, slot, key };
     });
     if (!rows.length) fail("Give at least one family a time");
@@ -714,7 +714,7 @@ const MentorCheckinService = {
     if (round.format === "online" && body.meetingLink === null) fail("An online check-in needs its link");
     if (body.templateId) {
       const t = await loadTemplate(ctx, body.templateId);
-      if (t.status !== "active" && body.templateId !== round.templateId) fail(`"${t.name}" is archived — choose another template`, 409);
+      if (t.status !== "active" && body.templateId !== round.templateId) fail(`"${t.name}" is archived. Choose another template`, 409);
     }
     await db(ROUNDS).where({ id }).update({
       ...(body.meetingLink !== undefined && round.format === "online" ? { meetingLink: body.meetingLink } : {}),
@@ -917,7 +917,7 @@ const MentorCheckinService = {
       const childNames = meeting.learnerIds.map((l) => learners.get(l)?.first);
       if (target.who === "educators") {
         const userIds = await educatorUserIds(round.educatorIds);
-        if (!userIds.length) fail("None of this class's educators can sign in — nobody to remind", 409);
+        if (!userIds.length) fail("None of this class's educators can sign in. Nobody to remind", 409);
         await Notify.reportReminder(round, meeting, userIds, { parentName: parents.get(meeting.parentUserId), childNames, today });
       } else {
         await Notify.parentReminder(round, meeting, { about: target.about, childNames, today });
@@ -954,12 +954,12 @@ const MentorCheckinService = {
     const state = R.meetingState(meeting, today);
     // Our team may also rebook one that didn't happen (missed, or past with no report) — 1 Dec 2026.
     if (byParent ? state !== "upcoming" : !R.rebookable(state)) {
-      fail(byParent && state === "today" ? "Your check-in is today — it can't move now. Get in touch with the mentor if you can't make it." : "This check-in can't be moved now", 409);
+      fail(byParent && state === "today" ? "Your check-in is today. It can't move now. Get in touch with the mentor if you can't make it." : "This check-in can't be moved now", 409);
     }
     const earliest = byParent ? addDays(today, R.PARENT_CHANGE_MIN_DAYS) : today;
     const free = await freeTimesFor(rebookWindow(round, meeting, today, access), meeting, earliest);
     const slot = free.find((s) => s.date === date && s.startTime === startTime);
-    if (!slot) fail("That time isn't free any more — pick another", 409);
+    if (!slot) fail("That time isn't free any more. Pick another", 409);
     const now = new Date();
     try {
       await db(MEETINGS).where({ id }).update({
@@ -968,7 +968,7 @@ const MentorCheckinService = {
         updatedBy: ctx.userId, updatedAt: now,
       });
     } catch (err) {
-      if (isDuplicate(err)) fail("Someone has just taken that time — pick another", 409);
+      if (isDuplicate(err)) fail("Someone has just taken that time. Pick another", 409);
       throw err;
     }
     const moved = { ...meeting, date: slot.date, startTime: slot.startTime, endTime: slot.endTime };
@@ -1023,8 +1023,8 @@ const MentorCheckinService = {
       const { meeting, round, access } = await loadMeeting(ctx, id, { connection: trx, forUpdate: true });
       if (!(access.asEducator || (access.asManager && ctx.canManage))) fail("The report is written by the class's educators", 403);
       const state = R.meetingState(meeting, todayInKenya());
-      if (state === "approved") fail("The parent has approved this report — it can't change now", 409);
-      if (!R.canReportIn(state)) fail(state === "missed" ? "This check-in is marked missed — undo that first" : "This check-in has no report to write", 409);
+      if (state === "approved") fail("The parent has approved this report. It can't change now", 409);
+      if (!R.canReportIn(state)) fail(state === "missed" ? "This check-in is marked missed. Undo that first" : "This check-in has no report to write", 409);
       const template = await meetingTemplate(meeting, round);
       const answers = template ? cleanAnswers(template, rawAnswers) : {};
       const report = { summary: summary || "", actions: actions || "" };

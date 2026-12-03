@@ -31,17 +31,17 @@ function sendRegistrationReceived({ registration: reg, competitionName, payToken
   const payUrl = payToken && base ? `${base}/pay/${encodeURIComponent(payToken)}` : null;
   const { html, text } = renderEmail({
     tone: "info", icon: "document", eyebrow: "Registration received",
-    preview: `${formatMoney(reg.amount, reg.currency)} to pay — ${competitionName}`,
+    preview: `${formatMoney(reg.amount, reg.currency)} to pay: ${competitionName}`,
     heading: `Thanks for registering, ${firstName(reg.contactName)}`,
     highlight: { label: "Entry fee to pay", value: formatMoney(reg.amount, reg.currency), note: reg.registrationNumber },
     rows: entryRows(reg, competitionName),
     paragraphs: [
-      `We've got your registration for ${competitionName}. It's confirmed as soon as the entry fee is paid — pay using any of the options on the payment page and tell us once you have.`,
+      `We've got your registration for ${competitionName}. It's confirmed as soon as the entry fee is paid. Pay using any of the options on the payment page and tell us once you have.`,
     ],
     button: payUrl ? { label: "Pay the entry fee", url: payUrl } : undefined,
     afterParagraphs: payUrl ? ["The payment link works for 14 days. After that, reply to this email and we'll help."] : [],
   });
-  return queueMail({ to: reg.contactEmail, subject: `${competitionName} — registration ${reg.registrationNumber}`, html, text, template: "competition_registration_received", dedupeKey: `competition_registration_received:${reg.id}` });
+  return queueMail({ to: reg.contactEmail, subject: `${competitionName}: registration ${reg.registrationNumber}`, html, text, template: "competition_registration_received", dedupeKey: `competition_registration_received:${reg.id}` });
 }
 
 // Paid in full, or a free track: they're in.
@@ -53,11 +53,11 @@ function sendRegistrationConfirmed({ registration: reg, competitionName }) {
     greeting: `Hi ${firstName(reg.contactName)},`,
     rows: entryRows(reg, competitionName),
     paragraphs: [
-      `Your entry for ${competitionName} — ${reg.trackName} is confirmed. We'll be in touch with everything you need before it starts.`,
-      "Keep your registration number handy — quote it whenever you contact us.",
+      `Your entry for ${competitionName} · ${reg.trackName} is confirmed. We'll be in touch with everything you need before it starts.`,
+      "Keep your registration number handy. Quote it whenever you contact us.",
     ],
   });
-  return queueMail({ to: reg.contactEmail, subject: `Confirmed: ${competitionName} — ${reg.trackName}`, html, text, template: "competition_registration_confirmed", dedupeKey: `competition_registration_confirmed:${reg.id}` });
+  return queueMail({ to: reg.contactEmail, subject: `Confirmed: ${competitionName} · ${reg.trackName}`, html, text, template: "competition_registration_confirmed", dedupeKey: `competition_registration_confirmed:${reg.id}` });
 }
 
 function sendRegistrationCancelled({ registration: reg, competitionName, reason }) {
@@ -67,12 +67,12 @@ function sendRegistrationCancelled({ registration: reg, competitionName, reason 
     greeting: `Hi ${firstName(reg.contactName)},`,
     rows: entryRows(reg, competitionName),
     paragraphs: [
-      `Your registration for ${competitionName} — ${reg.trackName} has been cancelled.`,
+      `Your registration for ${competitionName} · ${reg.trackName} has been cancelled.`,
       reason ? `Note from our team: ${reason}` : null,
       "If you've already paid, we'll be in touch about it. Reply to this email with any questions.",
     ].filter(Boolean),
   });
-  return queueMail({ to: reg.contactEmail, subject: `Cancelled: ${competitionName} — ${reg.registrationNumber}`, html, text, template: "competition_registration_cancelled", dedupeKey: `competition_registration_cancelled:${reg.id}` });
+  return queueMail({ to: reg.contactEmail, subject: `Cancelled: ${competitionName} · ${reg.registrationNumber}`, html, text, template: "competition_registration_cancelled", dedupeKey: `competition_registration_cancelled:${reg.id}` });
 }
 
 module.exports = { sendRegistrationReceived, sendRegistrationConfirmed, sendRegistrationCancelled };

@@ -79,7 +79,7 @@ export default function LearningHubsPage() {
               Learning Hubs
             </h1>
             <p style={{ margin: 0, fontSize: "13px", color: "rgba(255,255,255,0.72)", lineHeight: "1.5", maxWidth: "480px" }}>
-              Manage every place a curriculum is used — schools, campuses, branches, and other learning spaces.
+              Manage every place a curriculum is used. Schools, campuses, branches, and other learning spaces.
             </p>
           </div>
           <div style={{ display: "flex", gap: "10px", flexShrink: 0 }}>

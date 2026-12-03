@@ -51,7 +51,7 @@ const HEARD_FROM = {
 // "What to expect" when the event doesn't say (the website's event page) — by kind.
 const DEFAULT_HIGHLIGHTS = {
   showcase: [
-    "See the games, robots and apps our learners built — and try them yourself",
+    "See the games, robots and apps our learners built, and try them yourself",
     "Meet the mentors who teach them",
     "Find the right programme for your child's age",
     "Free, and the whole family is welcome",
@@ -60,16 +60,16 @@ const DEFAULT_HIGHLIGHTS = {
     "Tour the hub and see a class in action",
     "Try a hands-on coding or robotics activity",
     "Talk to mentors about your child's interests",
-    "Free — come with your questions",
+    "Free. Come with your questions",
   ],
   workshop: [
     "Hands-on: build something to take home",
     "Small groups, each with a mentor",
     "No experience needed",
-    "Free — places are limited",
+    "Free. Places are limited",
   ],
   talk: [
-    "What digital skills children need next — and why",
+    "What digital skills children need next, and why",
     "Practical tips you can use at home",
     "Bring your questions for our team",
     "Free to attend",
@@ -170,7 +170,7 @@ function registrationState(event, taken = 0, now = new Date()) {
   if (state === "draft") return { ...base, open: false, reason: "Registration hasn't opened yet." };
   if (state === "cancelled") return { ...base, open: false, reason: "This event has been cancelled." };
   if (state === "ended") return { ...base, open: false, reason: "This event has ended." };
-  if (state === "on_now") return { ...base, open: false, reason: "This event has started — registration is closed." };
+  if (state === "on_now") return { ...base, open: false, reason: "This event has started. Registration is closed." };
   if (!event.registrationOpen) return { ...base, open: false, reason: "Registration is closed." };
   if (event.registrationClosesOn && kenyaDateOf(now) > dateOnly(event.registrationClosesOn)) return { ...base, open: false, reason: "Registration has closed." };
   if (full && !event.waitlistOn) return { ...base, open: false, reason: "This event is full." };
@@ -281,14 +281,14 @@ function leadInterestOf(interests = []) {
 }
 function leadMessage(event, reg) {
   const lines = [`Registered for ${event.title} (${describeWhen(event)}).`];
-  lines.push(`${reg.partySize} ${Number(reg.partySize) === 1 ? "person" : "people"} coming${reg.status === "waitlisted" ? " — on the waiting list" : ""}.`);
+  lines.push(`${reg.partySize} ${Number(reg.partySize) === 1 ? "person" : "people"} coming${reg.status === "waitlisted" ? ", on the waiting list" : ""}.`);
   if (reg.personType) lines.push(`About them: ${PERSON_TYPES[reg.personType] || reg.personType}${reg.organisation ? ` (${reg.organisation})` : ""}.`);
   const ages = cleanAges(reg.childrenAges);
   if (ages.length) lines.push(`Children aged ${ages.join(", ")}.`);
   const interests = cleanKeys(reg.interests, INTERESTS);
   if (interests.length) lines.push(`Interested in: ${interests.map((k) => INTERESTS[k]).join(", ")}.`);
   if (reg.heardFrom) lines.push(`Heard about us: ${HEARD_FROM[reg.heardFrom] || reg.heardFrom}.`);
-  lines.push(reg.marketingConsent ? "Happy to hear about our programmes." : "Didn't ask to hear about our programmes — contact them about this event only.");
+  lines.push(reg.marketingConsent ? "Happy to hear about our programmes." : "Didn't ask to hear about our programmes. Contact them about this event only.");
   return lines.join("\n");
 }
 
@@ -359,10 +359,10 @@ function normaliseTicketCode(input) {
 function ticketState(reg, event) {
   if (!reg) return { valid: false, label: "No such ticket" };
   if (reg.status === "cancelled") return { valid: false, label: "Cancelled" };
-  if (reg.status === "waitlisted") return { valid: false, label: "On the waiting list — no place yet" };
+  if (reg.status === "waitlisted") return { valid: false, label: "On the waiting list. No place yet" };
   if (event && event.status === "cancelled") return { valid: false, label: "The event was cancelled" };
   if (reg.attendedAt) return { valid: true, used: true, label: "Already checked in" };
-  return { valid: true, used: false, label: `Valid — admits ${Number(reg.partySize) || 1}` };
+  return { valid: true, used: false, label: `Valid, admits ${Number(reg.partySize) || 1}` };
 }
 
 module.exports = {

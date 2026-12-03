@@ -149,7 +149,7 @@ export default function LearningHubsPanel() {
           <h2 style={{ margin: 0, fontSize: "16px", fontWeight: "800", color: "#0F2645" }}>Learning Hubs</h2>
           <p style={{ margin: "3px 0 0", fontSize: "12px", color: "#9CA3AF" }}>
             {hubs.length} learning hub{hubs.length !== 1 ? "s" : ""}
-            {hubsWithBranches > 0 && ` · ${hubsWithBranches} with branches — a hub's own admin can switch into its branches`}
+            {hubsWithBranches > 0 && ` · ${hubsWithBranches} with branches. A hub's own admin can switch into its branches`}
           </p>
         </div>
         <button type="button" className="stg-btn-primary" onClick={() => navigate("/settings/learning-hubs/create")}>

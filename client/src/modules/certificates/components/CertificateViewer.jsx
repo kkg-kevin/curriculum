@@ -51,7 +51,7 @@ export default function CertificateViewer({ certificate, actions = true }) {
     try {
       await downloadElementAsPdf(PRINT_ID, certificateFilename(certificate), { backgroundColor: "#FFFDF8", orientation: "landscape" });
     } catch {
-      toast.error("Couldn't create the PDF — try again.");
+      toast.error("Couldn't create the PDF. Try again.");
     } finally {
       setDownloading(false);
     }

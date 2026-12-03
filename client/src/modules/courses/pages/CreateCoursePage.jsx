@@ -80,7 +80,7 @@ export default function CreateCoursePage() {
       setModuleRows(restoredRows);
       autosave.adopt({ id: openedDraft.id, revision: openedDraft.revision, content: { values: restoredValues, moduleRows: restoredRows } });
     } else {
-      toast("That draft is no longer there — it may have been saved or deleted by someone else.", { duration: 6000 });
+      toast("That draft is no longer there. It may have been saved or deleted by someone else.", { duration: 6000 });
       setSearchParams({}, { replace: true });
     }
   }, [draftLoaded, openedDraft, openedDraftMissing, reset, autosave, setSearchParams]);

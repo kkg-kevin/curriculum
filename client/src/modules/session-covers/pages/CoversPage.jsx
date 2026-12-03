@@ -77,11 +77,11 @@ export default function CoversPage() {
           ))}
         </section>
       )}
-      {earnings?.fullTime && <p style={{ margin: 0, fontSize: 12.5, color: BRAND.muted }}>You&apos;re full time, so covering is part of your salary — nothing to claim.</p>}
-      {earnings?.unpriced?.length > 0 && <p style={{ margin: 0, fontSize: 12.5, color: BRAND.goldText }}>{earnings.unpriced.length} covered session{earnings.unpriced.length === 1 ? " has" : "s have"} no rate for how you&apos;re paid yet — ask the admin to set it in Settings → Educator pay.</p>}
+      {earnings?.fullTime && <p style={{ margin: 0, fontSize: 12.5, color: BRAND.muted }}>You&apos;re full time, so covering is part of your salary. Nothing to claim.</p>}
+      {earnings?.unpriced?.length > 0 && <p style={{ margin: 0, fontSize: 12.5, color: BRAND.goldText }}>{earnings.unpriced.length} covered session{earnings.unpriced.length === 1 ? " has" : "s have"} no rate for how you&apos;re paid yet. Ask the admin to set it in Settings → Educator pay.</p>}
 
       {isLoading ? <p style={{ margin: 0, fontSize: 13, color: BRAND.faint }}>Loading…</p>
-        : isError ? <p style={{ margin: 0, fontSize: 13, color: BRAND.danger }}>Couldn&apos;t load your covers — try refreshing.</p>
+        : isError ? <p style={{ margin: 0, fontSize: 13, color: BRAND.danger }}>Couldn&apos;t load your covers. Try refreshing.</p>
           : (
             <>
               {asked.length > 0 && (

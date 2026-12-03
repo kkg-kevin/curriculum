@@ -43,7 +43,7 @@ export function useReplyToLead() {
     onSuccess: (result, { id }) => {
       qc.invalidateQueries({ queryKey: LEAD_KEYS.timeline(id) });
       qc.invalidateQueries({ queryKey: LEAD_KEYS.all });
-      toast.success(result.emailSent ? "Reply sent" : "Reply saved (email not sent — no mail server configured)");
+      toast.success(result.emailSent ? "Reply sent" : "Reply saved (email not sent: no mail server configured)");
     },
     onError: (err) => toast.error(err.response?.data?.message || err.message || "Failed to send reply"),
   });
@@ -67,7 +67,7 @@ export function useMarkLeadPaid() {
     mutationFn: ({ id, ...data }) => leadApi.markPaid(id, data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: LEAD_KEYS.all });
-      toast.success("Payment recorded — the learner's account is now fully active");
+      toast.success("Payment recorded. The learner's account is now fully active");
     },
     onError: (err) => toast.error(err.response?.data?.message || err.message || "Failed to record payment"),
   });

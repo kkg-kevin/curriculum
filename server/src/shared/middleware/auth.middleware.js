@@ -94,7 +94,7 @@ async function blockIfSuspended(req, res, next) {
         username: req.user.username,
       });
     if (reason) {
-      const err = new Error("Your account is suspended — you can view your data but can't make changes.");
+      const err = new Error("Your account is suspended. You can view your data but can't make changes.");
       err.statusCode = 403;
       err.code = "ACCOUNT_SUSPENDED";
       err.reason = reason;
@@ -125,7 +125,7 @@ function blockHubLeadWrites(req, res, next) {
   if (!req.user?.hubLead || SAFE_METHODS.has(req.method)) return next();
   const path = req.originalUrl.split("?")[0];
   if (HUB_LEAD_WRITES.some((pattern) => pattern.test(path))) return next();
-  const err = new Error("As an Account Manager or Training Lead you can view the hubs, not change them — only your check-in reports.");
+  const err = new Error("As an Account Manager or Training Lead you can view the hubs, not change them, only your check-in reports.");
   err.statusCode = 403;
   err.code = "HUB_LEAD_READ_ONLY";
   next(err);

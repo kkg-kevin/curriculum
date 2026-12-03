@@ -49,14 +49,14 @@ export default function MyExpensesPage({ embedded = false }) {
     <div style={{ fontFamily: FONT, display: "grid", gap: 16, gridTemplateColumns: "100%" }}>
       {embedded ? (
         <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
-          <p style={{ margin: 0, fontSize: 13.5, color: BRAND.muted, maxWidth: 620, lineHeight: 1.5 }}>Spent your own money on work — transport, fuel, materials, a meeting? Claim it back here with a receipt or M-Pesa message as proof.</p>
+          <p style={{ margin: 0, fontSize: 13.5, color: BRAND.muted, maxWidth: 620, lineHeight: 1.5 }}>Spent your own money on work. Transport, fuel, materials, a meeting? Claim it back here with a receipt or M-Pesa message as proof.</p>
           {newButton}
         </div>
       ) : (
         <div style={{ background: HERO_GRADIENT, borderRadius: 20, padding: "24px 28px", display: "flex", justifyContent: "space-between", gap: 20, flexWrap: "wrap", alignItems: "center" }}>
           <div style={{ minWidth: 0, flex: "1 1 320px" }}>
             <h1 style={{ margin: "0 0 6px", fontSize: 24, fontWeight: 900, color: "#fff" }}>My expenses</h1>
-            <p style={{ margin: 0, fontSize: 13, color: "rgba(255,255,255,0.8)", lineHeight: 1.5 }}>Spent your own money on work — transport, fuel, materials, a meeting? Claim it back here with a receipt or M-Pesa message as proof.</p>
+            <p style={{ margin: 0, fontSize: 13, color: "rgba(255,255,255,0.8)", lineHeight: 1.5 }}>Spent your own money on work. Transport, fuel, materials, a meeting? Claim it back here with a receipt or M-Pesa message as proof.</p>
           </div>
           {newButton}
         </div>

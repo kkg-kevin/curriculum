@@ -215,7 +215,7 @@ ${personHtml}${greeting ? p(greeting) : ""}${paragraphs.map(p).join("")}${highli
     ...(rows.length ? [...rows.map(([label, value]) => `${label}: ${value}`), ""] : []),
     ...(button ? [`${button.label}: ${button.url}`, ""] : []),
     ...afterParagraphs.flatMap((line) => [line, ""]),
-    `— ${sender?.name ? `${sender.name} via ${brand}` : brand}`,
+    `${sender?.name ? `${sender.name} via ${brand}` : brand}`,
     ...(supportAddress ? [`Questions? Write to ${supportAddress}`] : []),
     ...(footerLink ? ["", `${footerLink.label}: ${footerLink.url}`] : []),
   ].join("\n");

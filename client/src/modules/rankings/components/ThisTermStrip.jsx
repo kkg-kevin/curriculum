@@ -36,7 +36,7 @@ export default function ThisTermStrip({ learnerId = null, linkTo = null }) {
 
   return (
     <section style={cardStyle({ padding: 20 })}>
-      <KidHeading icon={FiAward} tone={KID.gold} sub={`${period} — badges and place in each class.`}
+      <KidHeading icon={FiAward} tone={KID.gold} sub={`${period}: badges and place in each class.`}
         action={linkTo ? <Link to={linkTo} style={{ display: "inline-flex", alignItems: "center", gap: 5, color: T.accentMid, fontWeight: 800, fontSize: 13, textDecoration: "none", whiteSpace: "nowrap" }}>Class position <FiArrowRight /></Link> : null}>
         This term
       </KidHeading>
@@ -44,7 +44,7 @@ export default function ThisTermStrip({ learnerId = null, linkTo = null }) {
         <div style={{ flex: "1 1 320px", minWidth: 0 }}>
           <div style={{ fontSize: 12.5, fontWeight: 800, color: T.inkMuted, marginBottom: 8 }}>Badges earned · {data.badges.length} of {data.badgeCount}</div>
           {!data.badges.length ? (
-            <p style={{ margin: 0, fontSize: 13.5, fontWeight: 600, color: T.inkMuted, lineHeight: 1.5 }}>No badges yet this term — coming to every session for a week earns the first one.</p>
+            <p style={{ margin: 0, fontSize: 13.5, fontWeight: 600, color: T.inkMuted, lineHeight: 1.5 }}>No badges yet this term. Coming to every session for a week earns the first one.</p>
           ) : (
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {data.badges.map((b) => {

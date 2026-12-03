@@ -22,8 +22,8 @@ const VIEWER_OF_BASE = {
 };
 
 const INTRO = {
-  manager: "One-to-one check-ins between a class's educators and each family about how their child is doing. Pick a class, and the times are drawn at random for its families — at least 3 days ahead. The educators and parents take it from there.",
-  educator: "Your check-ins with the families of your classes, one at a time. After each, write a short report — the parent reads it and approves it.",
+  manager: "One-to-one check-ins between a class's educators and each family about how their child is doing. Pick a class, and the times are drawn at random for its families. At least 3 days ahead. The educators and parents take it from there.",
+  educator: "Your check-ins with the families of your classes, one at a time. After each, write a short report. The parent reads it and approves it.",
   parent: "One-to-one talks with your child's mentor about how they're doing. Confirm your time or pick another that suits you; afterwards, read the mentor's report and approve it.",
   hub: "When your classes' educators are meeting each family, and where each check-in stands.",
   supervisor: "When your educators are meeting their classes' families, where each check-in stands, and the reports they wrote.",
@@ -75,7 +75,7 @@ function RoundsTab({ base, canManage }) {
         {isError && <p style={{ ...hint, padding: 18, color: "#B91C1C" }}>{error?.message || "The check-ins couldn't be loaded."}</p>}
         {!isLoading && !isError && data.length === 0 && (
           <Empty title={status === "published" ? "No parent check-ins set up" : "Nothing cancelled"}>
-            {status === "published" && canManage ? "Set up check-ins for a class — its families get their times at random." : null}
+            {status === "published" && canManage ? "Set up check-ins for a class. Its families get their times at random." : null}
           </Empty>
         )}
         {data.map((r) => <RoundRow key={r.id} round={r} base={base} />)}

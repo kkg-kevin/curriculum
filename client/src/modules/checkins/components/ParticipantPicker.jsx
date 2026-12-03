@@ -10,7 +10,7 @@ import { T, font, hint, input } from "../shared";
 
 export const GROUPS = [
   { key: "team", label: "Our team", help: "Admins and staff of this workspace" },
-  { key: "hub", label: "The hub", help: "The hub's own login — its admin or manager" },
+  { key: "hub", label: "The hub", help: "The hub's own login. Its admin or manager" },
   { key: "mentors", label: "Mentors", help: "Educators of this hub" },
 ];
 
@@ -40,7 +40,7 @@ function Group({ group, people, selected, onToggle, onSetMany, leads }) {
           style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, border: 0, background: "none", padding: 0, cursor: list.length ? "pointer" : "default", fontFamily: font, textAlign: "left" }}>
           <span style={{ minWidth: 0 }}>
             <span style={{ display: "block", fontSize: 13, fontWeight: 800, color: T.ink }}>{group.label}</span>
-            <span style={{ display: "block", fontSize: 11.5, color: T.inkMuted }}>{list.length ? `${group.help} · ${picked} of ${list.length} chosen` : `${group.help} — nobody to choose`}</span>
+            <span style={{ display: "block", fontSize: 11.5, color: T.inkMuted }}>{list.length ? `${group.help} · ${picked} of ${list.length} chosen` : `${group.help}. Nobody to choose`}</span>
           </span>
           {list.length > 0 && <FiChevronDown size={16} color={T.inkMuted} style={{ flexShrink: 0, transform: open ? "rotate(180deg)" : "none", transition: "transform 150ms ease" }} />}
         </button>
@@ -89,7 +89,7 @@ export default function ParticipantPicker({ hubId, value = [], onChange, leads =
         <Group key={g.key} group={g} people={data[g.key] || []} selected={selected} onToggle={toggle} onSetMany={setMany} leads={leadSet} />
       ))}
       <p style={{ ...hint, margin: 0 }}>
-        {total ? `${total} ${total === 1 ? "person" : "people"} chosen` : "Nobody else chosen"} — besides the Account Manager and Training Lead, who run every check-in. Everyone chosen is told now, gets a reminder as each check-in comes round, and the report afterwards.
+        {total ? `${total} ${total === 1 ? "person" : "people"} chosen` : "Nobody else chosen"}, besides the Account Manager and Training Lead, who run every check-in. Everyone chosen is told now, gets a reminder as each check-in comes round, and the report afterwards.
       </p>
     </div>
   );

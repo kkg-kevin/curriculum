@@ -668,7 +668,7 @@ const AssessmentSubmissionService = {
       hubId: root.hubId,
     }).catch((err) => {
       if (err.code !== "ER_DUP_ENTRY") throw err;
-      const dup = new Error("Already reissued — waiting for them to do it");
+      const dup = new Error("Already reissued. Waiting for them to do it");
       dup.statusCode = 409;
       throw dup;
     });
@@ -1157,7 +1157,7 @@ const AssessmentSubmissionService = {
     const issue = await AssessmentIssueModel.findById(submission.issueId);
     await assertNotRevoked(issue, submission.learnerId);
     if (isExpired(issue, submission)) {
-      const err = new Error("Time's up — this assessment's time limit has been reached. Submit it as-is.");
+      const err = new Error("Time's up. This assessment's time limit has been reached. Submit it as-is.");
       err.statusCode = 409;
       throw err;
     }

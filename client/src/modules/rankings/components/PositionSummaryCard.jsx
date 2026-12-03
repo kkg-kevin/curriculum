@@ -72,7 +72,7 @@ export default function PositionSummaryCard({ classId = null }) {
       </div>
       <div style={{ padding: "0 22px 18px", display: "grid", gap: 12, gridTemplateColumns: "100%" }}>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          {me.isTop ? <Chip icon={FiAward} gold>Top of the class — keep it up</Chip>
+          {me.isTop ? <Chip icon={FiAward} gold>Top of the class. Keep it up</Chip>
             : me.next ? <Chip icon={FiFlag} gold>{me.next.points} points to {me.next.toPlace ? `reach ${me.next.toPlace}` : "move up a place"}</Chip>
               : null}
           {me.streaks?.onTime > 0 && <Chip icon={FiClock}>{me.streaks.onTime} on time in a row</Chip>}

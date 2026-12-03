@@ -440,7 +440,7 @@ export async function buildStatementPdf(statement) {
   const name = statement.billTo?.name || "account";
 
   pdf.setProperties({
-    title: `Statement — ${name}`,
+    title: `Statement: ${name}`,
     subject: "Statement of account",
     author: statement.issuedBy?.name || BRAND_NAME,
     creator: `${BRAND_NAME} Billing`,

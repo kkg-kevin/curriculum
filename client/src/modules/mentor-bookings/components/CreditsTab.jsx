@@ -26,7 +26,7 @@ function AdjustForm({ wallet }) {
       <h3 style={cardHeading}>Add or take off credits</h3>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         <input aria-label="Credits (a minus number takes them off)" type="number" step="1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="e.g. 500 or -200" style={{ ...control, width: 160 }} />
-        <input aria-label="Why" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="Why — the parent sees this" style={{ ...control, flex: "1 1 240px" }} />
+        <input aria-label="Why" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="Why: the parent sees this" style={{ ...control, flex: "1 1 240px" }} />
         <button type="button" disabled={adjust.isPending || !n || !note.trim()}
           onClick={() => { setError(null); adjust.mutate({ id: wallet.id, amount: n, note: note.trim() }, { onSuccess: () => { setAmount(""); setNote(""); }, onError: (e) => setError(errorText(e)) }); }}
           style={{ ...control, background: BRAND.navy, color: "#fff", border: "none", fontWeight: 800, cursor: "pointer" }}>

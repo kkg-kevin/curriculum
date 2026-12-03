@@ -154,7 +154,7 @@ async function main() {
         throw new Error(
           BASE_EMAIL
             ? `No admin with the email ${BASE_EMAIL}`
-            : "PUBLIC_CONTENT_ADMIN_ID is not set to an admin on this installation — pass --base <admin email>, or set ORG_BASE_EMAIL"
+            : "PUBLIC_CONTENT_ADMIN_ID is not set to an admin on this installation. Pass --base <admin email>, or set ORG_BASE_EMAIL"
         );
       }
       const others = admins.filter((a) => a.id !== base.id && (a.organisationId || a.id) !== base.id);
@@ -292,17 +292,17 @@ async function main() {
       const followUps = [];
       if (await hasColumn(trx, "learning_hubs", "isHomeLearning")) {
         const hubs = await trx("learning_hubs").where({ ownerAdminId: base.id, isHomeLearning: true }).select("name");
-        if (hubs.length > 1) followUps.push(`${hubs.length} Home Learning hubs now exist (${hubs.map((h) => h.name).join(", ")}) — the system uses one; move the families into one and remove the other.`);
+        if (hubs.length > 1) followUps.push(`${hubs.length} Home Learning hubs now exist (${hubs.map((h) => h.name).join(", ")}). The system uses one; move the families into one and remove the other.`);
       }
       const dupes = async (table, label) => {
         const [rows] = await trx.raw(`select count(*) n from ${table} where ownerAdminId = ? and name regexp ' \\\\([^)]+\\\\)$'`, [base.id]);
         const n = Number(rows[0]?.n || rows[0]?.N || 0);
-        if (n) followUps.push(`${n} ${label} carry a bracketed name — review each: keep, rename or delete.`);
+        if (n) followUps.push(`${n} ${label} carry a bracketed name. Review each: keep, rename or delete.`);
       };
       await dupes("curricula", "curricula");
       await dupes("courses", "courses");
       await dupes("assessments", "assessments");
-      if (others.length) followUps.push("Where a staff role, system level, competency, pathway or item had the same name, the base admin's version was kept — check permissions under Settings → People & sharing → Roles & access.");
+      if (others.length) followUps.push("Where a staff role, system level, competency, pathway or item had the same name, the base admin's version was kept. Check permissions under Settings → People & sharing → Roles & access.");
       if (followUps.length) {
         say("To review afterwards:");
         followUps.forEach((line) => say(` - ${line}`));
@@ -318,7 +318,7 @@ async function main() {
   } catch (err) {
     if (err !== ROLLBACK) throw err;
     console.log(report.join("\n"));
-    console.log("\nREPORT ONLY — nothing was changed. Run again with --apply to do it (take a database backup first).");
+    console.log("\nREPORT ONLY. Nothing was changed. Run again with --apply to do it (take a database backup first).");
   }
 }
 

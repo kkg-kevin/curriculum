@@ -108,7 +108,7 @@ function Overview({ event, onPick }) {
         <Bars title="Children's ages" rows={s.ages.map((a, i) => ({ ...a, key: AGE_BANDS[i] ? `${AGE_BANDS[i][0]}-${AGE_BANDS[i][1]}` : null }))} onPick={(k) => onPick("age", k)} />
         <Bars title="Heard about us" rows={labelled(s.heardFrom, q.heardFrom)} onPick={(k) => onPick("heard", k)} />
       </div>
-      <p style={{ ...hintStyle, margin: 0 }}>Tap an answer to see who gave it — or open <strong>About them</strong> for everyone&apos;s answers.</p>
+      <p style={{ ...hintStyle, margin: 0 }}>Tap an answer to see who gave it, or open <strong>About them</strong> for everyone&apos;s answers.</p>
       <RecordStamp type="general_events" id={event.id} />
       <ProfitCard type="general_event" id={event.id} />
       <LinkedExpenses type="general_event" id={event.id} />
@@ -157,7 +157,7 @@ function AddPersonDialog({ eventId, walkIn = false, onClose }) {
           <h3 style={{ margin: 0, fontSize: 17, fontWeight: 900, color: BRAND.ink }}>{walkIn ? "Add a walk-in" : "Add someone"}</h3>
           <button type="button" aria-label="Close" onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: BRAND.muted }}><FiX size={18} /></button>
         </div>
-        <p style={{ ...hintStyle, margin: 0 }}>{walkIn ? "They're here — they're added as arrived, whatever the places left." : "Takes a place like any registration (or the waiting list when full). They get the confirmation email."}</p>
+        <p style={{ ...hintStyle, margin: 0 }}>{walkIn ? "They're here. They're added as arrived, whatever the places left." : "Takes a place like any registration (or the waiting list when full). They get the confirmation email."}</p>
         <label style={labelStyle}>Name<input required minLength={2} style={inputStyle} {...f("name")} autoFocus /></label>
         <label style={labelStyle}>Phone<input required inputMode="tel" style={inputStyle} {...f("phone")} placeholder="07…" /></label>
         <label style={labelStyle}>Email<input required type="email" style={inputStyle} {...f("email")} /></label>
@@ -305,7 +305,7 @@ function CheckIn({ event, canEdit }) {
         <input style={{ ...inputStyle, padding: "13px 14px 13px 40px", fontSize: 16 }} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find someone by name, phone or ticket code" aria-label="Find someone" />
       </label>
       <div style={{ display: "grid", gap: 8 }}>
-        {shown.length === 0 && <p style={{ ...hintStyle, margin: 0 }}>{live.length ? "No one matches — add them as a walk-in." : "No one registered yet."}</p>}
+        {shown.length === 0 && <p style={{ ...hintStyle, margin: 0 }}>{live.length ? "No one matches. Add them as a walk-in." : "No one registered yet."}</p>}
         {shown.map((r) => {
           const here = !!r.attendedAt;
           return (
@@ -334,8 +334,8 @@ function CheckIn({ event, canEdit }) {
 
 const TEMPLATES = (event) => ({
   reminder: { to: "registered", subject: `See you soon: ${event.title}`, body: `Just a reminder that ${event.title} is on ${event.when}.\n\nWhere: ${event.where}.\n\nCan't make it any more? Please cancel from your registration page so someone else can have your place.` },
-  thanks: { to: "came", subject: `Thank you for coming to ${event.title}`, body: "Thank you for coming — it was wonderful to have you with us.\n\nIf your child would like to start their own journey, our next bootcamp and pathways are open for registration. Reply to this email and we'll help you pick the right one." },
-  missed: { to: "missed", subject: `We missed you at ${event.title}`, body: "Sorry we didn't see you this time.\n\nWe'd still love to show you what our learners do — reply to this email and we'll tell you about the next event, or set up a time to chat." },
+  thanks: { to: "came", subject: `Thank you for coming to ${event.title}`, body: "Thank you for coming. It was wonderful to have you with us.\n\nIf your child would like to start their own journey, our next bootcamp and pathways are open for registration. Reply to this email and we'll help you pick the right one." },
+  missed: { to: "missed", subject: `We missed you at ${event.title}`, body: "Sorry we didn't see you this time.\n\nWe'd still love to show you what our learners do. Reply to this email and we'll tell you about the next event, or set up a time to chat." },
 });
 
 function Messages({ event, canEdit }) {
@@ -367,7 +367,7 @@ function Messages({ event, canEdit }) {
           <div className="ge-grid-2">
             <div style={{ border: `1.5px solid ${BRAND.line}`, borderRadius: 12, padding: 14, display: "grid", gap: 8, alignContent: "start" }}>
               <strong style={{ color: BRAND.ink }}>The bootcamp&rsquo;s families</strong>
-              <span style={hintStyle}>{event.bootcampName ? `An email to every parent of ${event.bootcampName} — with or without a login.` : "Link the event to a bootcamp (Edit) to invite its families."}</span>
+              <span style={hintStyle}>{event.bootcampName ? `An email to every parent of ${event.bootcampName}. With or without a login.` : "Link the event to a bootcamp (Edit) to invite its families."}</span>
               <div><button type="button" style={btn("primary")} disabled={!event.bootcampId || invite.isPending} onClick={() => doInvite("bootcamp")}><FiSend size={14} /> Invite families</button></div>
             </div>
             <div style={{ border: `1.5px solid ${BRAND.line}`, borderRadius: 12, padding: 14, display: "grid", gap: 8, alignContent: "start" }}>
@@ -417,14 +417,14 @@ export default function GeneralEventPage() {
   const canEdit = can("general-events", "edit");
   const canDelete = can("general-events", "delete");
   const [deleting, setDeleting] = useState(false);
-  const cancel = useEventMutation(id, (body) => generalEventsApi.cancel(id, body), "Event cancelled — everyone registered has been emailed");
+  const cancel = useEventMutation(id, (body) => generalEventsApi.cancel(id, body), "Event cancelled. Everyone registered has been emailed");
   const reopen = useEventMutation(id, (body) => generalEventsApi.update(id, body), "Saved");
 
   if (isLoading) return <p style={{ fontFamily: FONT, color: BRAND.muted }}>Loading…</p>;
   if (error || !event) return <p style={{ fontFamily: FONT, color: BRAND.danger }}>{errorOf(error) || "Event not found"}</p>;
 
   const askCancel = async () => {
-    const reason = await askText({ title: "Cancel this event?", message: `Everyone registered (${plural(event.stats.registrations, "registration")}) is emailed that it's cancelled. This can't be undone.`, label: "Why (shown to them, optional)", tone: "danger", placeholder: "E.g. We've had to move it — new date coming soon" });
+    const reason = await askText({ title: "Cancel this event?", message: `Everyone registered (${plural(event.stats.registrations, "registration")}) is emailed that it's cancelled. This can't be undone.`, label: "Why (shown to them, optional)", tone: "danger", placeholder: "E.g. We've had to move it. New date coming soon" });
     if (reason === null) return;
     cancel.mutate({ reason: reason || null, notify: true });
   };
@@ -455,8 +455,8 @@ export default function GeneralEventPage() {
           {canEdit && ["upcoming", "draft"].includes(event.state) && event.status === "published" && <button type="button" style={btn("ghost")} onClick={askCancel}><FiXCircle size={14} /> Cancel event</button>}
           {canDelete && <button type="button" style={btn("ghost")} onClick={() => setDeleting(true)}><FiTrash2 size={14} /> Delete</button>}
         </div>
-        {event.status === "draft" && <p style={{ margin: 0, fontSize: 13, background: "rgba(255,255,255,0.14)", padding: "8px 12px", borderRadius: 10 }}>A draft — nobody sees it until you publish it (Edit → Publish).</p>}
-        {event.status === "cancelled" && <p style={{ margin: 0, fontSize: 13, background: "rgba(255,255,255,0.14)", padding: "8px 12px", borderRadius: 10 }}>Cancelled {shortDate(event.cancelledAt)}{event.cancelReason ? ` — “${event.cancelReason}”` : ""}.</p>}
+        {event.status === "draft" && <p style={{ margin: 0, fontSize: 13, background: "rgba(255,255,255,0.14)", padding: "8px 12px", borderRadius: 10 }}>A draft. Nobody sees it until you publish it (Edit → Publish).</p>}
+        {event.status === "cancelled" && <p style={{ margin: 0, fontSize: 13, background: "rgba(255,255,255,0.14)", padding: "8px 12px", borderRadius: 10 }}>Cancelled {shortDate(event.cancelledAt)}{event.cancelReason ? `: “${event.cancelReason}”` : ""}.</p>}
       </header>
 
       <PopupSummary event={event} />

@@ -104,7 +104,7 @@ async function placesOf(ownerAdminId, learnerId) {
     const hubName = hubs.get(link.hubId)?.name || "A hub";
     places.push({
       key: `link:${link.hubId}`, programme: run ? "bootcamp" : "hub", recordId: run ? run.bootcampId : link.hubId,
-      label: run ? `${bootcamps.get(run.bootcampId)?.name || "A bootcamp"} — ${hubName}` : hubName, detail: null, classIdForLabel: link.classId || null,
+      label: run ? `${bootcamps.get(run.bootcampId)?.name || "A bootcamp"} · ${hubName}` : hubName, detail: null, classIdForLabel: link.classId || null,
       hubId: link.hubId, classId: link.classId || null,
       status: link.status || "active", activeChildren: null, containerStatus: null,
     });

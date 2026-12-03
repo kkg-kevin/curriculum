@@ -20,7 +20,7 @@ const SECRET = () => crypto.createHmac("sha256", String(JWT_SECRET)).update(PURP
 const lower = (v) => String(v || "").trim().toLowerCase();
 
 function expired() {
-  const err = new Error("Your sign-in has run out — enter your password again.");
+  const err = new Error("Your sign-in has run out. Enter your password again.");
   err.statusCode = 401;
   err.code = "PARENT_TOKEN_EXPIRED";
   return err;
@@ -57,7 +57,7 @@ async function signInParent(email, password) {
     throw err;
   }
   if (OWN_ONLY_ROLES.includes(user.role)) {
-    const err = new Error("This is a staff account — use a different email for your family's account.");
+    const err = new Error("This is a staff account. Use a different email for your family's account.");
     err.statusCode = 409;
     throw err;
   }

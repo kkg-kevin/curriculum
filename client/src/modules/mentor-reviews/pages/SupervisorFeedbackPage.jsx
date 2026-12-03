@@ -26,7 +26,7 @@ export default function SupervisorFeedbackPage() {
       <section style={{ borderRadius: 20, padding: "24px 28px", background: `linear-gradient(135deg, ${T.accentDeep} 0%, ${T.accent} 45%, ${T.accentMid} 80%, ${T.accentLight} 100%)` }}>
         <h1 style={{ margin: 0, fontSize: 24, fontWeight: 900, color: "#fff", display: "flex", alignItems: "center", gap: 10 }}><FiHeart size={22} /> Parent feedback</h1>
         <p style={{ margin: "6px 0 0", fontSize: 13.5, color: "rgba(255,255,255,0.82)", lineHeight: 1.5, maxWidth: 680 }}>
-          What parents say about your educators — their ratings and comments, and any concern raised about an educator&apos;s conduct.
+          What parents say about your educators. Their ratings and comments, and any concern raised about an educator&apos;s conduct.
         </p>
       </section>
 

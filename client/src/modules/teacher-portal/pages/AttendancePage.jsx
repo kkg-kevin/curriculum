@@ -112,7 +112,7 @@ function LearnerMarkRow({ learner, entry, onStatusChange, onNotesChange, disable
           value={entry?.notes || ""}
           onChange={(e) => onNotesChange(learner.id, e.target.value)}
           readOnly={disabled}
-          placeholder={disabled ? "" : `Reason (optional) — e.g. ${status === "absent" ? "sick, family emergency" : status === "late" ? "traffic, overslept" : "appointment"}`}
+          placeholder={disabled ? "" : `Reason (optional), e.g. ${status === "absent" ? "sick, family emergency" : status === "late" ? "traffic, overslept" : "appointment"}`}
           style={{ marginLeft: 46, padding: "7px 10px", borderRadius: 8, border: `1.5px solid ${T.border}`, fontSize: 12.5, fontFamily: "Inter, sans-serif", outline: "none", backgroundColor: "#F9FAFB", color: disabled ? T.inkMuted : T.ink }}
         />
       )}
@@ -383,7 +383,7 @@ export default function AttendancePage() {
                   <p style={{ margin: 0, fontSize: 12.5, color: alreadyRecorded ? T.accent : "#92400E", fontWeight: 600 }}>
                     {alreadyRecorded
                       ? "Attendance for this session is recorded. Change any mark and save to correct it."
-                      : "This session has passed and wasn't marked — you can still mark it now."}
+                      : "This session has passed and wasn't marked. You can still mark it now."}
                   </p>
                 </div>
               )}
@@ -395,7 +395,7 @@ export default function AttendancePage() {
                   <div style={{ width: 52, height: 52, borderRadius: 14, background: T.tintBg, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 14px", color: T.accent, fontSize: 22 }}><EventNoteOutlinedIcon fontSize="inherit" /></div>
                   <h3 style={{ margin: "0 0 8px", fontSize: 15, fontWeight: 700, color: T.ink }}>No session scheduled</h3>
                   <p style={{ margin: 0, fontSize: 13, color: T.inkMuted }}>
-                    {selectedClass ? classLabel(selectedClass) : "This class"} has no session on the timetable for {formatDisplayDate(date)} — nothing to mark. Use the arrows above to jump to the nearest session day.
+                    {selectedClass ? classLabel(selectedClass) : "This class"} has no session on the timetable for {formatDisplayDate(date)}. Nothing to mark. Use the arrows above to jump to the nearest session day.
                   </p>
                 </div>
               ) : (

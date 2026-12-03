@@ -14,7 +14,7 @@ const ADMIN = "/mentor-bookings";
 
 const day = (date) => new Date(`${String(date).slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 const when = (b) => `${day(b.date)}, ${b.startTime}`;
-const where = (b) => (b.mode === "online" ? "online" : `at ${[b.hubName, b.spaceName].filter(Boolean).join(" — ") || "the hub"}`);
+const where = (b) => (b.mode === "online" ? "online" : `at ${[b.hubName, b.spaceName].filter(Boolean).join(" · ") || "the hub"}`);
 const about = (b) => b.sessionTitle || b.courseName || "their course";
 
 async function send(userId, event, ownerAdminId) {
@@ -31,7 +31,7 @@ const MentorBookingNotifications = {
     return sendAll(parentUserIds, {
       type: "mentor_help_requested",
       title: `${childName || "Your child"} asked for help`,
-      message: `${childName || "Your child"} is stuck on ${request.sessionTitle || request.courseName || "a session"}${request.message ? ` — "${String(request.message).slice(0, 140)}"` : ""}. Book a mentor to take them through it.`,
+      message: `${childName || "Your child"} is stuck on ${request.sessionTitle || request.courseName || "a session"}${request.message ? `: "${String(request.message).slice(0, 140)}"` : ""}. Book a mentor to take them through it.`,
       payload: { route: `${PARENT}/new?learnerId=${request.learnerId}&help=${request.id}`, helpRequestId: request.id },
       dedupeKey: `mentor_help_requested:${request.id}`,
     }, request.ownerAdminId);
@@ -50,7 +50,7 @@ const MentorBookingNotifications = {
       send(mentorUserId, {
         type: "mentor_booking_confirmed",
         title: `New session: ${childName || "a learner"}, ${when(b)}`,
-        message: `${childName || "A learner"} needs help with ${about(b)}${b.topic ? ` — "${String(b.topic).slice(0, 140)}"` : ""}. ${b.minutes} minutes, ${where(b)}.`,
+        message: `${childName || "A learner"} needs help with ${about(b)}${b.topic ? `: "${String(b.topic).slice(0, 140)}"` : ""}. ${b.minutes} minutes, ${where(b)}.`,
         payload: { route: `${MENTOR}/${b.id}`, bookingId: b.id },
         dedupeKey: `mentor_booking_confirmed:${b.id}`,
       }, b.ownerAdminId),
@@ -80,14 +80,14 @@ const MentorBookingNotifications = {
       sendAll(parentUserIds, {
         type: "mentor_booking_confirmed",
         title: `New mentor for ${childName || "your child"}'s session`,
-        message: `${mentorName || "Another mentor"} will now take ${childName || "your child"} through ${about(b)} ${where(b)} on ${when(b)} — same time, nothing to pay again.`,
+        message: `${mentorName || "Another mentor"} will now take ${childName || "your child"} through ${about(b)} ${where(b)} on ${when(b)}. Same time, nothing to pay again.`,
         payload: { route: `${PARENT}/${b.id}`, bookingId: b.id },
         dedupeKey: `mentor_booking_mentor_changed:${b.id}:${stamp}`,
       }, b.ownerAdminId),
       send(mentorUserId, {
         type: "mentor_booking_confirmed",
         title: `New session: ${childName || "a learner"}, ${when(b)}`,
-        message: `You're taking over a session: ${childName || "a learner"} needs help with ${about(b)}${b.topic ? ` — "${String(b.topic).slice(0, 140)}"` : ""}. ${b.minutes} minutes, ${where(b)}.`,
+        message: `You're taking over a session: ${childName || "a learner"} needs help with ${about(b)}${b.topic ? `: "${String(b.topic).slice(0, 140)}"` : ""}. ${b.minutes} minutes, ${where(b)}.`,
         payload: { route: `${MENTOR}/${b.id}`, bookingId: b.id },
         dedupeKey: `mentor_booking_mentor_changed:${b.id}:${stamp}`,
       }, b.ownerAdminId),

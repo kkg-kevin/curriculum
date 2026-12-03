@@ -15,7 +15,7 @@ export default function AskForHelpButton({ courseId, sessionId, sessionTitle }) 
   const ask = useAskForHelp();
   if (user?.role !== "learner" || !user?.username || user?.totLearner || user?.learningAsEducator) return null;
   const send = () => ask.mutate({ courseId, sessionId, message }, {
-    onSuccess: () => { toast.success("We've told your parent — they can book a mentor to help you."); setOpen(false); setMessage(""); },
+    onSuccess: () => { toast.success("We've told your parent. They can book a mentor to help you."); setOpen(false); setMessage(""); },
   });
   return (
     <>

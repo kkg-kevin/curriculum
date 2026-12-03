@@ -48,8 +48,8 @@ export default function ReviewDialog({ learner, mentor, forSelf = false, onClose
       <CheckinStyles />
       <div style={{ display: "grid", gap: 18, gridTemplateColumns: "100%" }}>
         <p style={{ margin: 0, fontSize: 13, color: "#4B5563", lineHeight: 1.6 }}>
-          {mentor.course.name} · {mentor.hub.name} — {ended ? "the course is complete." : "a check-in while the course runs."}{" "}
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#1F6F9E", fontWeight: 600 }}><FiLock size={12} /> {mentor.teacher.name} never sees your name — only a summary of what families say.</span>
+          {mentor.course.name} · {mentor.hub.name} · {ended ? "the course is complete." : "a check-in while the course runs."}{" "}
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#1F6F9E", fontWeight: 600 }}><FiLock size={12} /> {mentor.teacher.name} never sees your name, only a summary of what families say.</span>
         </p>
 
         <div>
@@ -73,7 +73,7 @@ export default function ReviewDialog({ learner, mentor, forSelf = false, onClose
             placeholder={`What's going well, and what could be better${forSelf ? "" : ` for ${who}`}…`} style={{ ...input, resize: "vertical", lineHeight: 1.5 }} />
           <label style={{ display: "flex", alignItems: "flex-start", gap: 8, marginTop: 8, fontSize: 12.5, color: comment.trim() ? "#374151" : "#9CA3AF", cursor: comment.trim() ? "pointer" : "not-allowed" }}>
             <input type="checkbox" checked={websiteConsent && !!comment.trim()} disabled={!comment.trim()} onChange={(e) => setWebsiteConsent(e.target.checked)} style={{ marginTop: 2 }} />
-            <span>You may share my comment on the website — without my name{forSelf ? "" : ", my child's name"} or the educator&apos;s.</span>
+            <span>You may share my comment on the website. Without my name{forSelf ? "" : ", my child's name"} or the educator&apos;s.</span>
           </label>
         </div>
 

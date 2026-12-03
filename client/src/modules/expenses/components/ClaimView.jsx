@@ -103,7 +103,7 @@ function Line({ item, claim, reviewing, decision, setDecision, linkable }) {
       {(item.files.length > 0 || item.noReceiptReason) && (
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-start" }}>
           {item.files.map((f) => <ProofFile key={f.id} file={f} />)}
-          {item.files.length === 0 && <p style={{ ...hint, fontStyle: "italic" }}>No receipt — "{item.noReceiptReason}"</p>}
+          {item.files.length === 0 && <p style={{ ...hint, fontStyle: "italic" }}>No receipt: "{item.noReceiptReason}"</p>}
         </div>
       )}
       {!reviewing && item.status === "rejected" && (
@@ -167,7 +167,7 @@ export default function ClaimView({ id, onClose, onEdit }) {
 
   const approve = async () => {
     if (rejectedLines.some(([, d]) => !d.reason?.trim())) { toast.error("Say why for every expense you turn down"); return; }
-    if (rejectedLines.length === claim.items.length) { toast.error("Every expense is turned down — decline the claim instead"); return; }
+    if (rejectedLines.length === claim.items.length) { toast.error("Every expense is turned down. Decline the claim instead"); return; }
     const ok = await askConfirm({
       title: "Approve this claim?",
       message: `${formatMoney(approveAmount, claim.currency)} will be approved for ${claim.claimantName}${rejectedLines.length ? `, with ${rejectedLines.length} ${rejectedLines.length === 1 ? "expense" : "expenses"} turned down` : ""}.${can.selfApproval ? " You are the only approver, so it will be marked as approved by the claimant." : ""}`,
@@ -184,7 +184,7 @@ export default function ClaimView({ id, onClose, onEdit }) {
     if (reason) run(() => expensesApi.decide(claim.id, { decision: "reject", reason, lines: [] }), "Claim declined");
   };
   const send = async () => {
-    const ok = await askConfirm({ title: "Send this claim?", message: `It goes for approval — ${formatMoney(claim.totalAmount, claim.currency)}.`, confirmLabel: "Send" });
+    const ok = await askConfirm({ title: "Send this claim?", message: `It goes for approval: ${formatMoney(claim.totalAmount, claim.currency)}.`, confirmLabel: "Send" });
     if (ok) run(() => expensesApi.submit(claim.id), "Claim sent");
   };
   const withdraw = async () => {
@@ -248,11 +248,11 @@ export default function ClaimView({ id, onClose, onEdit }) {
         {claim.status === "rejected" && claim.rejectionReason && <div style={{ padding: "10px 12px", borderRadius: 10, background: BRAND.dangerTint, border: `1px solid ${BRAND.dangerBorder}`, color: BRAND.danger, fontSize: 13 }}><strong>Declined:</strong> {claim.rejectionReason}</div>}
         {claim.status === "paid" && !payments.length && (
           <div style={{ padding: "10px 12px", borderRadius: 10, background: BRAND.navyTint, border: `1px solid ${BRAND.navyBorder}`, color: BRAND.navy, fontSize: 13 }}>
-            <strong>Paid {formatMoney(claim.approvedAmount, claim.currency)}</strong> on {formatDay(claim.paidAt)} by {METHOD[claim.paymentMethod] || claim.paymentMethod}{claim.paymentReference ? ` · ref ${claim.paymentReference}` : ""}{claim.paidByName ? ` · recorded by ${claim.paidByName}` : ""}{claim.paymentNote ? ` — ${claim.paymentNote}` : ""}
+            <strong>Paid {formatMoney(claim.approvedAmount, claim.currency)}</strong> on {formatDay(claim.paidAt)} by {METHOD[claim.paymentMethod] || claim.paymentMethod}{claim.paymentReference ? ` · ref ${claim.paymentReference}` : ""}{claim.paidByName ? ` · recorded by ${claim.paidByName}` : ""}{claim.paymentNote ? ` · ${claim.paymentNote}` : ""}
           </div>
         )}
         {claim.purpose && <p style={{ margin: 0, fontSize: 13.5, color: BRAND.inkSoft, lineHeight: 1.55, whiteSpace: "pre-wrap" }}>{claim.purpose}</p>}
-        {reviewing && <p style={hint}>Tick any expense you won't pay back and say why — the rest is approved. To have the claimant change something, send it back instead.</p>}
+        {reviewing && <p style={hint}>Tick any expense you won't pay back and say why. The rest is approved. To have the claimant change something, send it back instead.</p>}
 
         {claim.items.map((item) => (
           <Line key={item.id} item={item} claim={claim} reviewing={reviewing} linkable={linkable}
@@ -295,7 +295,7 @@ export default function ClaimView({ id, onClose, onEdit }) {
             {claim.timeline.map((e, i) => (
               <li key={i} style={{ display: "flex", gap: 10, fontSize: 12.5, color: BRAND.inkSoft, lineHeight: 1.45 }}>
                 <span style={{ width: 8, height: 8, borderRadius: 999, background: e.action === "rejected" ? BRAND.danger : e.action === "returned" ? BRAND.gold : BRAND.mid, marginTop: 5, flexShrink: 0 }} />
-                <span><strong>{e.byName}</strong> — {ACTION_WORD[e.action] || e.action}{e.amount != null ? ` (${formatMoney(e.amount, claim.currency)})` : ""}{e.note ? `: ${e.note}` : ""} <span style={{ color: BRAND.faint }}>· {formatWhen(e.at)}</span></span>
+                <span><strong>{e.byName}</strong> · {ACTION_WORD[e.action] || e.action}{e.amount != null ? ` (${formatMoney(e.amount, claim.currency)})` : ""}{e.note ? `: ${e.note}` : ""} <span style={{ color: BRAND.faint }}>· {formatWhen(e.at)}</span></span>
               </li>
             ))}
           </ol>

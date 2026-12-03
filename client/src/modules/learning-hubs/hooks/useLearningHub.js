@@ -89,8 +89,8 @@ export function useUpdateLearningHubStatus() {
       queryClient.invalidateQueries({ queryKey: ["teachers"] });
       toast.success(
         data?.status === "inactive"
-          ? "Learning hub deactivated — its learners and educators were deactivated too"
-          : "Learning hub activated — its learners and educators were reactivated"
+          ? "Learning hub deactivated. Its learners and educators were deactivated too"
+          : "Learning hub activated. Its learners and educators were reactivated"
       );
     },
     onError: (err) => toast.error(err.response?.data?.message || err.message || "Failed to update learning hub status"),

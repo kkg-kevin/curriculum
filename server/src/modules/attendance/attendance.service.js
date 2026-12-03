@@ -15,7 +15,7 @@ const AttendanceService = {
     const today = todayStr();
     if (date > today) {
       const err = new Error(
-        "This session hasn't happened yet — attendance can be marked from the session day on."
+        "This session hasn't happened yet. Attendance can be marked from the session day on."
       );
       err.statusCode = 409;
       throw err;

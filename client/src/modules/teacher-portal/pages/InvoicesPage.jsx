@@ -74,7 +74,7 @@ export default function InvoicesPage({ embedded = false }) {
       <div>
         {!embedded && <h1 style={{ margin: 0, fontSize: 26, fontWeight: 900, color: T.ink, letterSpacing: "-0.5px" }}>My Invoices</h1>}
         <p style={{ margin: embedded ? 0 : "4px 0 0", fontSize: 13.5, color: T.inkMuted }}>
-          Every invoice you&apos;ve sent with a claim — the claim invoice the system made, and your eTIMS invoice.
+          Every invoice you&apos;ve sent with a claim. The claim invoice the system made, and your eTIMS invoice.
         </p>
       </div>
 

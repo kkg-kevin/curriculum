@@ -606,7 +606,7 @@ export default function PublicLearnerProfilePage() {
             <p style={{ margin: 0, fontSize: 13, color: INK_MUTED }}>
               {notFound
                 ? "The QR code or link may have been regenerated. Ask the school for a current one."
-                : "Something went wrong loading this page — check your connection and try again."}
+                : "Something went wrong loading this page. Check your connection and try again."}
             </p>
             {!notFound && (
               <button

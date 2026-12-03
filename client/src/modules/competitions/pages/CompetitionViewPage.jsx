@@ -302,7 +302,7 @@ export default function CompetitionViewPage() {
               <DetailRow label="Where" value={[MODE_LABEL[info.mode], info.venue].filter(Boolean).join(" · ")} />
               <DetailRow label="Cadence" value={CADENCE_LABEL[competition.cadence]} />
             </div>
-            {(info.milestones || []).length > 0 && <DetailRow label="Key dates" value={info.milestones.map((m) => `${m.label}${m.date ? ` — ${formatDate(m.date)}` : ""}`).join(NEWLINE)} />}
+            {(info.milestones || []).length > 0 && <DetailRow label="Key dates" value={info.milestones.map((m) => `${m.label}${m.date ? ` · ${formatDate(m.date)}` : ""}`).join(NEWLINE)} />}
             {(info.prizes || []).length > 0 && <DetailRow label="Prizes" value={info.prizes.join(NEWLINE)} />}
             {(info.extras || []).map((x, i) => <DetailRow key={i} label={x.label} value={x.value} />)}
             <DetailRow label="Dates" value={dateRange} />
@@ -321,7 +321,7 @@ export default function CompetitionViewPage() {
             <p style={{ margin: "0 0 10px", fontSize: 13, color: "#374151", lineHeight: 1.6 }}>
               {competition.isPublic
                 ? competition.status === "draft"
-                  ? "Marked public, but it's still a Draft — it won't appear on the website until the status is Open or Closed."
+                  ? "Marked public, but it's still a Draft. It won't appear on the website until the status is Open or Closed."
                   : "This competition is live on the website."
                 : "Not published. Flip this on to feature it on the website."}
             </p>

@@ -164,7 +164,7 @@ export default function HomeLearningPage() {
         </p>
       </div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {canBill && <button type="button" title="Invoices are raised automatically every hour — this does it now" disabled={invoiceDue.isPending} onClick={() => invoiceDue.mutate()} style={{ ...secondaryButton, padding: "10px 14px", fontSize: 13 }}>{invoiceDue.isPending ? "Invoicing…" : "Invoice what's due now"}</button>}
+        {canBill && <button type="button" title="Invoices are raised automatically every hour. This does it now" disabled={invoiceDue.isPending} onClick={() => invoiceDue.mutate()} style={{ ...secondaryButton, padding: "10px 14px", fontSize: 13 }}>{invoiceDue.isPending ? "Invoicing…" : "Invoice what's due now"}</button>}
         {canAdd && <Link to="/home-learning/new" style={{ ...primaryButton, padding: "10px 16px", fontSize: 13, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6 }}><FiPlus /> Add household</Link>}
       </div>
     </header>
@@ -189,7 +189,7 @@ export default function HomeLearningPage() {
             })}
           </div>
         </>
-        : <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13, color: "#047857", fontWeight: 700 }}><FiCheckCircle /> All caught up — no sign-ups, placements, timetables or overdue bills waiting.</span>}
+        : <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13, color: "#047857", fontWeight: 700 }}><FiCheckCircle /> All caught up. No sign-ups, placements, timetables or overdue bills waiting.</span>}
     </section>}
 
     <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>

@@ -18,7 +18,7 @@ export default function UsersPanel() {
       isPending={isPending}
       heading="Users"
       description={<>
-        Everyone with a login in this workspace, apart from parents and learners — they&apos;re in{" "}
+        Everyone with a login in this workspace, apart from parents and learners. They&apos;re in{" "}
         <Link to="/learners?tab=logins" style={{ color: "#2e7db5", fontWeight: 700 }}>Learners → Parent &amp; learner logins</Link>.
       </>}
     />

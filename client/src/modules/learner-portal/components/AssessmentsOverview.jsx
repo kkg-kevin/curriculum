@@ -110,7 +110,7 @@ export default function AssessmentsOverview({ limit, classId, staffLearnerId } =
         <div style={{ ...cardStyle(), textAlign: "center", padding: "60px 24px" }}>
           <div style={{ width: 56, height: 56, borderRadius: 16, background: T.tintBg, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 14px", color: T.accent, fontSize: 24 }}><FiSend /></div>
           <h3 style={{ margin: "0 0 8px", fontSize: 16, fontWeight: 700, color: T.ink }}>Nothing issued yet</h3>
-          <p style={{ margin: 0, fontSize: 13, color: T.inkMuted }}>Your teacher hasn't issued any assessments to your class yet — check back later.</p>
+          <p style={{ margin: 0, fontSize: 13, color: T.inkMuted }}>Your teacher hasn't issued any assessments to your class yet. Check back later.</p>
         </div>
       ) : (
         <div style={{ display: "grid", gap: 16 }}>
@@ -124,7 +124,7 @@ export default function AssessmentsOverview({ limit, classId, staffLearnerId } =
                     <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                       <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: T.ink }}>{assessment.name}</p>
                       <span style={typeBadgeStyle(typeColor)}>{TYPE_LABELS[assessment.type] || assessment.type}</span>
-                      {issue.reissuedFromIssueId && <span style={typeBadgeStyle("#D97706")}>Reissued — another attempt</span>}
+                      {issue.reissuedFromIssueId && <span style={typeBadgeStyle("#D97706")}>Reissued. Another attempt</span>}
                     </div>
                     <p style={{ margin: "8px 0 0", fontSize: 13, color: T.inkMuted }}>{stripHtml(assessment.description) || "No description added"}</p>
                   </div>

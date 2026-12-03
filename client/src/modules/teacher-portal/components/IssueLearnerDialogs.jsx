@@ -30,7 +30,7 @@ export function StatusBadge({ status }) {
 // for a server too old to send it.
 export function reissueBlockerOf(row) {
   if (row.reissueBlocker !== undefined) return row.reissueBlocker;
-  if (row.revokedAt) return "Revoked — give it back first";
+  if (row.revokedAt) return "Revoked. Give it back first";
   const attempts = row.attempts?.length ? row.attempts : [{ issueId: row.issueId, submission: row.submission }];
   const latest = attempts[attempts.length - 1].submission;
   const firstAttempt = attempts.length === 1;
@@ -167,7 +167,7 @@ export function RevokeDialog({ issueId, roster, isGroupMode, chosenOnly = false,
     <Dialog title="Revoke this assessment" onClose={onClose}>
       <p style={hintStyle}>
         {all
-          ? `It leaves every learner's list, as if it was never issued${chosenOnly ? "" : " — learners who join later won't get it either"}.${handedInCount ? ` ${handedInCount} handed in — that work is kept but no longer counts.` : ""} The session still asks for it: issue it again, or mark it not submitted in the class’s Year Completion.`
+          ? `It leaves every learner's list, as if it was never issued${chosenOnly ? "" : ". Learners who join later won't get it either"}.${handedInCount ? ` ${handedInCount} handed in. That work is kept but no longer counts.` : ""} The session still asks for it: issue it again, or mark it not submitted in the class’s Year Completion.`
           : "It leaves only the ticked learners' lists and is no longer asked of them. Their work is kept but stops counting; you can give it back."}
       </p>
       <LearnerChecklist

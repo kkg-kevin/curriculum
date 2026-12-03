@@ -47,7 +47,7 @@ function ContentBrowser({ connection, onClose }) {
   return (
     <Modal
       title={`${connection.admin.name}'s content`}
-      subtitle="Choose what to add to your workspace. You get your own copy to change as you like — theirs stays as it is."
+      subtitle="Choose what to add to your workspace. You get your own copy to change as you like. Theirs stays as it is."
       width={780}
       onClose={onClose}
       footer={(
@@ -86,7 +86,7 @@ function ContentBrowser({ connection, onClose }) {
       )}
 
       {isLoading && <div className="stg-spinner" />}
-      {isError && <p style={{ margin: 0, fontSize: 13, color: "#DC2626" }}>Couldn't load this — try again.</p>}
+      {isError && <p style={{ margin: 0, fontSize: 13, color: "#DC2626" }}>Couldn't load this. Try again.</p>}
       {!isLoading && !isError && list.length === 0 && (
         <p style={{ margin: "18px 0", textAlign: "center", fontSize: 13, color: "#9CA3AF" }}>{connection.admin.name} has nothing here yet.</p>
       )}

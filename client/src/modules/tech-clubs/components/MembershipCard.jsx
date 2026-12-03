@@ -66,7 +66,7 @@ function BillingTile({ membership, canBill, onInvoice, invoicing }) {
     {/* Invoices go out on their own; this raises the next one early (not for a daily package,
         billed once its month is over). */}
     {canBill && membership.status === "active" && membership.billingPeriod !== "daily" && <form onSubmit={(e) => { e.preventDefault(); onInvoice({ id: membership.id, dueDate }); }} style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 4 }}>
-      <input aria-label="Due date" title="Due date (optional — a week from today if left empty)" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} style={{ ...inputStyle, flex: "1 1 120px", width: "auto", padding: "6px 8px", fontSize: 12 }} />
+      <input aria-label="Due date" title="Due date (optional: a week from today if left empty)" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} style={{ ...inputStyle, flex: "1 1 120px", width: "auto", padding: "6px 8px", fontSize: 12 }} />
       <button disabled={invoicing} style={{ ...secondaryButton, flex: "1 1 140px", justifyContent: "center", borderColor: "#2E7DB5", color: "#2E7DB5" }}>{invoicing ? "Invoicing…" : "Invoice next period now"}</button>
     </form>}
     {canBill && membership.status !== "active" && <span style={{ ...mutedText, fontSize: 12 }}>Invoices go out automatically once the membership is Active.</span>}
@@ -87,9 +87,9 @@ function SignupBanner({ membership, canApprove, canDecline, actions, pending }) 
     <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
       <FiGlobe style={{ flexShrink: 0 }} />
       <div style={{ flex: "1 1 320px" }}>
-        <strong>Signed up on the website — awaiting payment.</strong>{" "}
+        <strong>Signed up on the website. Awaiting payment.</strong>{" "}
         {formatMoney(due)} due{invoice ? ` (${invoice.invoiceNumber})` : ""}. The parent's and children's logins unlock when you approve the payment.
-        {unplaced > 0 && <> {unplaced === 1 ? "1 child needs" : `${unplaced} children need`} a class — you can place them before or after approving.</>}
+        {unplaced > 0 && <> {unplaced === 1 ? "1 child needs" : `${unplaced} children need`} a class. You can place them before or after approving.</>}
       </div>
       {!approving && <div style={{ display: "flex", gap: 8 }}>
         {canApprove && <button type="button" onClick={() => setApproving(true)} style={{ ...primaryButton, padding: "8px 14px", fontSize: 13 }}>Approve payment</button>}
@@ -132,7 +132,7 @@ function ChildRow({ membership, child, classes, actions, pending, canRestore }) 
               : <Pill tone={{ color: "#B45309", background: "#FFFBEB" }}>Awaiting placement</Pill>}
         </div>
         <div style={{ display: "grid", gap: 3, marginTop: 6, fontSize: 12, color: "#4B5563" }}>
-          <IconLine icon={FiBookOpen}>{child.class ? child.class.name : <span style={{ color: removed ? "#6B7280" : "#B45309", fontWeight: 700 }}>{removed ? "No class" : "Not placed yet — choose one of the club's classes"}</span>}</IconLine>
+          <IconLine icon={FiBookOpen}>{child.class ? child.class.name : <span style={{ color: removed ? "#6B7280" : "#B45309", fontWeight: 700 }}>{removed ? "No class" : "Not placed yet. Choose one of the club's classes"}</span>}</IconLine>
           {child.learner?.username && <IconLine icon={FiUsers}>Signs in as <strong>{child.learner.username}</strong></IconLine>}
           {child.placementNotes && <IconLine icon={FiFileText}><span style={{ color: "#6B7280" }}>{child.placementNotes}</span></IconLine>}
         </div>
@@ -249,7 +249,7 @@ export default function MembershipCard({ membership, focused, cardRef, classes, 
       </Tile>
       <Tile icon={FiPackage} title="Package">
         <div style={{ fontWeight: 700, fontSize: 14 }}>{membership.package?.name || "No package"}{membership.package?.status === "archived" && <span style={{ ...mutedText, fontWeight: 500, fontSize: 12 }}> (archived)</span>}</div>
-        <div style={mutedText}>{pricePer(membership.amount, membership.billingPeriod)} — {periodHow(membership.billingPeriod).replace(" Can't be offered on the website.", "")}</div>
+        <div style={mutedText}>{pricePer(membership.amount, membership.billingPeriod)} · {periodHow(membership.billingPeriod).replace(" Can't be offered on the website.", "")}</div>
         <PlacesBar filled={activeCount} total={Number(membership.childCount)} />
       </Tile>
       <BillingTile membership={membership} canBill={canBill} onInvoice={actions.invoice} invoicing={pending.invoicing} />

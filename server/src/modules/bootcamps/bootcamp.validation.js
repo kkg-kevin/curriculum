@@ -136,7 +136,7 @@ function applyBootcampRefinements(data, ctx) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["coursePricing", i, "priceAmount"],
-        message: "Price the whole course or its modules, not both — clear one before setting the other",
+        message: "Price the whole course or its modules, not both. Clear one before setting the other",
       });
     }
   });

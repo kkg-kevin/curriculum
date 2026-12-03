@@ -76,14 +76,14 @@ export default function VisitDialog({ mode = "visit", visit = null, schedule = n
         <div style={{ gridColumn: "1 / -1" }}>
           <label htmlFor="qa-educator" style={label}>Educator</label>
           <EducatorPicker id="qa-educator" educators={educators} value={form.teacherId} onChange={(id) => { const hubs = educators.find((e) => e.id === id)?.hubs || []; setForm((f) => ({ ...f, teacherId: id, hubId: hubs.length === 1 ? hubs[0].id : "", reviewerId: "" })); }} disabled={!!editing || !!teacherId} />
-          {educators.length === 0 && <p style={hint}>{isSupervisor ? "No educators are assigned to you yet — the admin assigns them on the educator form." : "No educators in this workspace yet."}</p>}
+          {educators.length === 0 && <p style={hint}>{isSupervisor ? "No educators are assigned to you yet. The admin assigns them on the educator form." : "No educators in this workspace yet."}</p>}
         </div>
 
         {educator && (
           <div style={{ gridColumn: "1 / -1" }}>
-            <span style={label}>Where <span style={{ fontWeight: 500, color: T.inkFaint }}>— {educator.name.split(" ")[0]}&rsquo;s hubs</span></span>
+            <span style={label}>Where <span style={{ fontWeight: 500, color: T.inkFaint }}>({educator.name.split(" ")[0]}&rsquo;s hubs)</span></span>
             {(educator.hubs || []).length === 0 ? (
-              <p style={{ ...hint, marginTop: 0 }}>They aren&rsquo;t linked to a hub yet — the visit isn&rsquo;t tied to one.</p>
+              <p style={{ ...hint, marginTop: 0 }}>They aren&rsquo;t linked to a hub yet. The visit isn&rsquo;t tied to one.</p>
             ) : (
               <div role="radiogroup" aria-label="Hub" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 {educator.hubs.map((h) => (
@@ -123,10 +123,10 @@ export default function VisitDialog({ mode = "visit", visit = null, schedule = n
             <label htmlFor="qa-reviewer" style={label}>Who does the QA</label>
             <select id="qa-reviewer" value={form.reviewerId} onChange={(e) => set("reviewerId")(e.target.value)} style={input}>
               <option value="">{educator?.supervisorName ? `${educator.supervisorName} (their supervisor)` : "Choose who visits…"}</option>
-              {reviewers.map((r) => <option key={r.id} value={r.id}>{r.name} — {r.kind === "supervisor" ? "Supervisor" : "Admin"}</option>)}
+              {reviewers.map((r) => <option key={r.id} value={r.id}>{r.name} · {r.kind === "supervisor" ? "Supervisor" : "Admin"}</option>)}
             </select>
             {reviewers.length > 0 && !reviewers.some((r) => r.kind === "supervisor") && (
-              <p style={hint}>No supervisors yet — add them in Settings → People &amp; sharing → Supervisors.</p>
+              <p style={hint}>No supervisors yet. Add them in Settings → People &amp; sharing → Supervisors.</p>
             )}
           </div>
         )}

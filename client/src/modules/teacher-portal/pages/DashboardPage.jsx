@@ -189,7 +189,7 @@ export default function DashboardPage() {
                       <FiAlertCircle size={16} />
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: T.ink }}>{classLabel(c)} — attendance not marked today</p>
+                      <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: T.ink }}>{classLabel(c)}: attendance not marked today</p>
                       <p style={{ margin: 0, fontSize: 11.5, color: T.inkMuted }}>{c.learnerCount ?? 0} learner{(c.learnerCount ?? 0) !== 1 ? "s" : ""}</p>
                     </div>
                     <span style={{ fontSize: 12, fontWeight: 700, color: T.accent }}>Mark now →</span>

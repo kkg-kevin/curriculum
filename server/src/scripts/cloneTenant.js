@@ -180,7 +180,7 @@ async function run() {
     await cloneTenant(trx, sourceAdmin, targetAdmin);
     if (DRY_RUN) {
       await trx.rollback();
-      console.log("\n[DRY RUN] Rolled back — no data was written.");
+      console.log("\n[DRY RUN] Rolled back. No data was written.");
     } else {
       await trx.commit();
       console.log("\nCommitted.");
@@ -273,7 +273,7 @@ async function cloneTenant(trx, sourceAdmin, targetAdmin) {
     }, PLAIN_JSON_FIELDS.learning_hubs));
   }
   if (hubs.length === 0) {
-    console.log("Source admin has no learning hubs — nothing to clone.");
+    console.log("Source admin has no learning hubs. Nothing to clone.");
   }
 
   // ===== Step 3: curricula (classes[]/periods/competencyWeights remap) ===========================

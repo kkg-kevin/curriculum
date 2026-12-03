@@ -25,7 +25,7 @@ function RevokeDialog({ certificate, isPending, onCancel, onConfirm }) {
       <div style={{ ...cardStyle, width: "100%", maxWidth: 460, padding: 24, fontFamily: "Inter, sans-serif" }}>
         <h2 style={{ margin: "0 0 6px", fontSize: 17, fontWeight: 800, color: T.ink }}>Revoke this certificate?</h2>
         <p style={{ margin: "0 0 14px", fontSize: 13, color: T.inkMuted, lineHeight: 1.55 }}>
-          {c.number} — {c.learnerName}, {c.title}. Its verification link will say it has been withdrawn, and it disappears from the learner's profile.
+          {c.number} · {c.learnerName}, {c.title}. Its verification link will say it has been withdrawn, and it disappears from the learner's profile.
           {c.kind === "course" && " Any pathway or bootcamp certificate earned on it is revoked too."}
         </p>
         <label htmlFor="revoke-reason" style={{ display: "block", fontSize: 12.5, fontWeight: 700, color: T.ink, marginBottom: 6 }}>Reason (kept on record, not shown publicly)</label>
@@ -148,7 +148,7 @@ export default function CertificatesListPage({ backTo = "/reports" }) {
         {isLoading ? (
           <p style={{ margin: 0, padding: "40px 0", textAlign: "center", fontSize: 13, color: T.inkFaint }}>Loading…</p>
         ) : isError ? (
-          <p style={{ margin: 0, padding: "40px 0", textAlign: "center", fontSize: 13, color: "#B91C1C" }}>Couldn't load certificates — try refreshing the page.</p>
+          <p style={{ margin: 0, padding: "40px 0", textAlign: "center", fontSize: 13, color: "#B91C1C" }}>Couldn't load certificates. Try refreshing the page.</p>
         ) : certificates.length === 0 ? (
           <div style={{ padding: "48px 24px", textAlign: "center" }}>
             <FiAward size={28} color={T.inkFaint} />

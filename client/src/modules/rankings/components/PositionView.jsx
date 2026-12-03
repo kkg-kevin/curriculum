@@ -166,7 +166,7 @@ function Goal({ data, who }) {
   if (!me.standing) {
     const needed = Math.max(0, minMarked - me.markedCount);
     const text = !me.eligible
-      ? `${who.possessive} place shows once ${who.objectLower} ${who.have} ${minMarked} pieces of marked work this term — ${needed} more to go.`
+      ? `${who.possessive} place shows once ${who.objectLower} ${who.have} ${minMarked} pieces of marked work this term. ${needed} more to go.`
       : !ranked ? `Places show once ${minClass} learners in the class have ${minMarked} pieces of marked work. ${who.possessive} score is already counting.` : "";
     return (
       <section style={card()}>
@@ -204,7 +204,7 @@ function Goal({ data, who }) {
       <div style={{ height: 16, borderRadius: 999, background: KID.gold.soft, border: `1.5px solid ${KID.gold.border}`, overflow: "hidden" }}>
         <div style={{ width: `${pct}%`, height: "100%", borderRadius: 999, background: GOLD }} />
       </div>
-      <p style={{ margin: "10px 0 0", fontSize: 13, color: T.inkMuted, fontWeight: 600 }}>{who.subject} close — the next steps show how.</p>
+      <p style={{ margin: "10px 0 0", fontSize: 13, color: T.inkMuted, fontWeight: 600 }}>{who.subject} close. The next steps show how.</p>
       <Compare me={me.score} average={data.classAverageScore} who={who} />
     </section>
   );
@@ -333,7 +333,7 @@ function Badges({ badges = [], childName }) {
   return (
     <section style={card()}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 16, flexWrap: "wrap", alignItems: "flex-start" }}>
-        <KidHeading icon={FiAward} tone={KID.gold} sub={earned ? "Earned this term — the rest show how to earn them." : "Badges are earned this term — here's how."}>Badges</KidHeading>
+        <KidHeading icon={FiAward} tone={KID.gold} sub={earned ? "Earned this term. The rest show how to earn them." : "Badges are earned this term. Here's how."}>Badges</KidHeading>
         {badges.length > 0 && <div style={{ minWidth: 200, flex: "0 1 300px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, fontWeight: 800, color: T.accentDeep, marginBottom: 6 }}><span>{earned} of {badges.length} earned</span></div>
           <div style={{ height: 10, borderRadius: 999, background: "#EEF2F7" }}><div style={{ width: `${(earned / badges.length) * 100}%`, height: "100%", borderRadius: 999, background: GOLD }} /></div>
@@ -354,7 +354,7 @@ function Badges({ badges = [], childName }) {
           );
         })}
       </div>
-      {!earned && <p style={{ margin: "14px 0 0", fontSize: 13, color: T.inkMuted, fontWeight: 600 }}>{childName ? `${childName}'s` : "Your"} first badge is closer than it looks — coming to every session for a week earns one.</p>}
+      {!earned && <p style={{ margin: "14px 0 0", fontSize: 13, color: T.inkMuted, fontWeight: 600 }}>{childName ? `${childName}'s` : "Your"} first badge is closer than it looks. Coming to every session for a week earns one.</p>}
     </section>
   );
 }
@@ -366,7 +366,7 @@ function Trend({ trend, classAverageScore, termLabel }) {
     <section style={card()}>
       <KidHeading icon={FiTrendingUp} tone={KID.sky} sub={`Week by week, ${termLabel}.${classAverageScore != null ? ` The dashed line is the class average (${Math.round(classAverageScore)}).` : ""}`}>The term so far</KidHeading>
       {points.length < 2 ? (
-        <EmptyState icon={FiTrendingUp}>The line appears after a second week — check back next week.</EmptyState>
+        <EmptyState icon={FiTrendingUp}>The line appears after a second week. Check back next week.</EmptyState>
       ) : (
         <div style={{ width: "100%", height: 260 }}>
           <ResponsiveContainer>

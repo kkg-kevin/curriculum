@@ -50,10 +50,10 @@ function ruleFor(childRules, learnerId) {
 function childSpendCheck({ settings, rule, balance, amount, spentThisMonth = 0 }) {
   const need = round2(amount);
   const left = rule.monthlyLimit == null ? null : Math.max(0, round2(rule.monthlyLimit - spentThisMonth));
-  if (!settings.creditsEnabled || !settings.childBooking) return { ok: false, reason: "Booking a mentor yourself isn't on at your learning centre yet — ask your parent to book for you.", left };
-  if (!rule.allowed) return { ok: false, reason: "Your parent hasn't switched on booking with credits for you — ask them to book, or to switch it on.", left };
-  if (left != null && need > left) return { ok: false, reason: `That's more than you can spend this month (${left.toLocaleString("en-KE")} credits left) — ask your parent.`, left };
-  if (need > round2(balance)) return { ok: false, reason: `You need ${need.toLocaleString("en-KE")} credits and there ${round2(balance) === 1 ? "is" : "are"} ${round2(balance).toLocaleString("en-KE")} — ask your parent to add some.`, left };
+  if (!settings.creditsEnabled || !settings.childBooking) return { ok: false, reason: "Booking a mentor yourself isn't on at your learning centre yet. Ask your parent to book for you.", left };
+  if (!rule.allowed) return { ok: false, reason: "Your parent hasn't switched on booking with credits for you. Ask them to book, or to switch it on.", left };
+  if (left != null && need > left) return { ok: false, reason: `That's more than you can spend this month (${left.toLocaleString("en-KE")} credits left). Ask your parent.`, left };
+  if (need > round2(balance)) return { ok: false, reason: `You need ${need.toLocaleString("en-KE")} credits and there ${round2(balance) === 1 ? "is" : "are"} ${round2(balance).toLocaleString("en-KE")}. Ask your parent to add some.`, left };
   return { ok: true, reason: null, left };
 }
 

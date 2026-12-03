@@ -26,7 +26,7 @@ export function useSaveMyEducatorProfile() {
     mutationFn: educatorProfileApi.saveMine,
     onSuccess: (profile) => {
       qc.setQueryData([...KEY, "me"], profile);
-      toast.success(profile.publish.state === "private" ? "Saved — your profile is private" : profile.publish.state === "published" ? "Saved" : "Saved — an admin will check it before it goes public");
+      toast.success(profile.publish.state === "private" ? "Saved. Your profile is private" : profile.publish.state === "published" ? "Saved" : "Saved. An admin will check it before it goes public");
     },
     onError: (err) => toast.error(errorText(err, "Couldn't save your profile")),
   });
@@ -57,7 +57,7 @@ export function useRequestMentor() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ teacherId, ...body }) => educatorProfileApi.request(teacherId, body),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: KEY }); toast.success("Sent — the team will be in touch"); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: KEY }); toast.success("Sent. The team will be in touch"); },
     onError: (err) => toast.error(errorText(err, "Couldn't send your request")),
   });
 }

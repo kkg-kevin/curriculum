@@ -122,7 +122,7 @@ export default function TodayAcrossHubs({ day }) {
       </div>
 
       {classes.length === 0 && people.length === 0 ? (
-        <p style={{ margin: 0, fontSize: 13, color: C.muted }}>No classes on the timetable today — a term break, a weekend, or courses that have finished.</p>
+        <p style={{ margin: 0, fontSize: 13, color: C.muted }}>No classes on the timetable today. A term break, a weekend, or courses that have finished.</p>
       ) : (
         <>
           <div className="tah-stats">

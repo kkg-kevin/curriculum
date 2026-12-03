@@ -92,7 +92,7 @@ function CourseDetail({ classId, cell, onClose }) {
           <p style={{ margin: "3px 0 0", fontSize: 12, color: T.muted }}>
             {cell.scheduled
               ? `${cell.covered} of ${cell.total} covered · ${cell.due} due so far${cell.cancelled ? ` · ${cell.cancelled} cancelled` : ""} · started ${fmtDate(cell.startDate)}`
-              : "Not scheduled — give this course weekly lessons and a start date on the class timetable."}
+              : "Not scheduled. Give this course weekly lessons and a start date on the class timetable."}
             {cell.educator ? ` · ${cell.educator.name}` : ""}
           </p>
         </div>
@@ -160,7 +160,7 @@ function ClassRow({ row, isHub }) {
       </div>
       {row.evidenceShort > 0 && !cell && (
         <p style={{ margin: "7px 0 0", fontSize: 11.5, color: "#B87708", display: "flex", alignItems: "center", gap: 5 }}>
-          <FiLayers size={12} aria-hidden /> Minimum evidence not yet reached in {row.evidenceShort} place{row.evidenceShort === 1 ? "" : "s"} — open a course to see which
+          <FiLayers size={12} aria-hidden /> Minimum evidence not yet reached in {row.evidenceShort} place{row.evidenceShort === 1 ? "" : "s"}. Open a course to see which
         </p>
       )}
       {cell && <CourseDetail classId={row.classId} cell={cell} onClose={() => setOpen(null)} />}
@@ -199,7 +199,7 @@ export default function CoverageTab({ data, isHub, level }) {
           sub={`of ${fmtNum(data.classes)} classes have no timetable`} />
       </div>
 
-      <Card title="Class by class" subtitle={`As of ${fmtDate(data.asOf)}. Each chip is a course — click it to see its sessions. The pale part of a bar is what was due but not covered.`}
+      <Card title="Class by class" subtitle={`As of ${fmtDate(data.asOf)}. Each chip is a course. Click it to see its sessions. The pale part of a bar is what was due but not covered.`}
         action={(
           <div role="group" aria-label="Show classes" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {["all", ...ORDER].filter((k) => k === "all" || counts[k]).map((k) => (
@@ -307,7 +307,7 @@ export default function CoverageTab({ data, isHub, level }) {
       />
       <Note>
         A session counts as covered once it is marked taught or its register is taken. "Due so far" is every session the timetable has placed on a date up to today.
-        Behind means {data.behindThreshold} or more due sessions not covered; slightly behind, 1–{data.behindThreshold - 1}. Coverage is as of today — the period above only changes "Covered this period".
+        Behind means {data.behindThreshold} or more due sessions not covered; slightly behind, 1–{data.behindThreshold - 1}. Coverage is as of today. The period above only changes "Covered this period".
         Stage, pathway and gender filters don't apply here.
       </Note>
     </>

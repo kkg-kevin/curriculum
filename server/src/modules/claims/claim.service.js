@@ -273,9 +273,9 @@ function buildFigures({ course, sessions, occurrences, slots, pastSlots = [], se
   // Nothing can be claimed on a way of paying the workspace hasn't put a rate on, or on hours
   // when the timetable gives this course no times to count.
   let unpayable = null;
-  if (basePlus && !baseRate) unpayable = "The Base plus session rate isn't set yet — ask the admin to set it in Settings → Educator pay.";
-  else if (basePlus && !commissionRate) unpayable = "The Base plus commission per learner isn't set yet — ask the admin to set it in Settings → Educator pay.";
-  else if (!rate) unpayable = `The ${RATE_NAME[rateType]} rate isn't set yet — ask the admin to set it in Settings → Educator pay.`;
+  if (basePlus && !baseRate) unpayable = "The Base plus session rate isn't set yet. Ask the admin to set it in Settings → Educator pay.";
+  else if (basePlus && !commissionRate) unpayable = "The Base plus commission per learner isn't set yet. Ask the admin to set it in Settings → Educator pay.";
+  else if (!rate) unpayable = `The ${RATE_NAME[rateType]} rate isn't set yet. Ask the admin to set it in Settings → Educator pay.`;
   else if (rateType === "hourly" && sessionsTotal > 0 && units.total <= 0) unpayable = "The timetable has no start and end times for this course, so its hours can't be counted.";
 
   let advanceBlocked = null;
@@ -283,11 +283,11 @@ function buildFigures({ course, sessions, occurrences, slots, pastSlots = [], se
   else if (sessionsTotal === 0) advanceBlocked = "This course has no sessions yet.";
   else if (fullClaim) advanceBlocked = "The full payment has already been requested for this course.";
   else if (advances.length) advanceBlocked = "An advance has already been requested for this course.";
-  else if (remaining === 0) advanceBlocked = "Every session is delivered — request the full payment instead.";
-  else if (advanceMinSessions >= sessionsTotal) advanceBlocked = `An advance needs ${advanceMinSessions} delivered sessions and this course has ${sessionsTotal} — request the full payment once it's delivered.`;
+  else if (remaining === 0) advanceBlocked = "Every session is delivered. Request the full payment instead.";
+  else if (advanceMinSessions >= sessionsTotal) advanceBlocked = `An advance needs ${advanceMinSessions} delivered sessions and this course has ${sessionsTotal}. Request the full payment once it's delivered.`;
   else if (sessionsDelivered < advanceMinSessions) {
     const toGo = advanceMinSessions - sessionsDelivered;
-    advanceBlocked = `An advance opens once ${advanceMinSessions} of this course's ${sessionsTotal} sessions are delivered — ${toGo} more to go.`;
+    advanceBlocked = `An advance opens once ${advanceMinSessions} of this course's ${sessionsTotal} sessions are delivered. ${toGo} more to go.`;
   }
 
   let fullBlocked = null;
@@ -627,7 +627,7 @@ const ClaimService = {
     if (!figures) {
       fail(detail.rateLocked
         ? `This course is already being claimed ${RATE_PHRASE[detail.rateType] || "per session"}.`
-        : "You can't claim this way — ask the admin which ways of paying apply to you.", 409);
+        : "You can't claim this way. Ask the admin which ways of paying apply to you.", 409);
     }
     const blocked = type === "advance" ? figures.advanceBlocked : figures.fullBlocked;
     if (blocked) fail(blocked, 409);
@@ -886,7 +886,7 @@ const ClaimService = {
     if (taken !== rows.length) {
       await releaseBookings(claim.id);
       await ClaimModel.deleteIfStatus(claim.id, claim.status);
-      fail("Some of these sessions were just claimed — refresh and try again", 409);
+      fail("Some of these sessions were just claimed. Refresh and try again", 409);
     }
     await ClaimNotifications.submitted(claim);
     return claim;
@@ -956,7 +956,7 @@ const ClaimService = {
     if (taken !== rows.length) {
       await releaseCovers(claim.id);
       await ClaimModel.deleteIfStatus(claim.id, claim.status);
-      fail("Some of these sessions were just claimed — refresh and try again", 409);
+      fail("Some of these sessions were just claimed. Refresh and try again", 409);
     }
     await ClaimNotifications.submitted(claim);
     return claim;

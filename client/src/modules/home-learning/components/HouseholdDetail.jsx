@@ -107,7 +107,7 @@ function BillingTile({ household, canBill, onInvoice, invoicing }) {
     {/* Invoices go out on their own; this raises the next one early (not for a daily package,
         billed once its month is over). */}
     {canBill && household.status === "active" && household.billingPeriod !== "daily" && <form onSubmit={(e) => { e.preventDefault(); onInvoice({ id: household.id, dueDate }); }} style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 4 }}>
-      <input aria-label="Due date" title="Due date (optional — a week from today if left empty)" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} style={{ ...inputStyle, flex: "1 1 120px", width: "auto", padding: "6px 8px", fontSize: 12 }} />
+      <input aria-label="Due date" title="Due date (optional: a week from today if left empty)" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} style={{ ...inputStyle, flex: "1 1 120px", width: "auto", padding: "6px 8px", fontSize: 12 }} />
       <button disabled={invoicing} style={{ ...secondaryButton, flex: "1 1 140px", justifyContent: "center", borderColor: "#2E7DB5", color: "#2E7DB5" }}>{invoicing ? "Invoicing…" : "Invoice next period now"}</button>
     </form>}
     {canBill && household.status !== "active" && <span style={{ ...mutedText, fontSize: 12 }}>Invoices go out automatically once the household is Active.</span>}
@@ -144,13 +144,13 @@ function ChildCard({ household, item, curricula, educators, onSave, onRemove, sa
         </div>
         <div style={{ display: "grid", gap: 3, marginTop: 6, fontSize: 12, color: "#4B5563" }}>
           {unplaced
-            ? <IconLine icon={FiBookOpen}><span style={{ color: "#B45309", fontWeight: 700 }}>Not placed yet — choose their curriculum, grade and educator</span></IconLine>
-            : <IconLine icon={FiBookOpen}>{item.curriculum?.name || "Curriculum"} · {item.gradeName || <span style={{ color: "#B45309", fontWeight: 700 }}>Grade not set — edit to create this child's class</span>}</IconLine>}
+            ? <IconLine icon={FiBookOpen}><span style={{ color: "#B45309", fontWeight: 700 }}>Not placed yet. Choose their curriculum, grade and educator</span></IconLine>
+            : <IconLine icon={FiBookOpen}>{item.curriculum?.name || "Curriculum"} · {item.gradeName || <span style={{ color: "#B45309", fontWeight: 700 }}>Grade not set. Edit to create this child's class</span>}</IconLine>}
           {item.placementNotes && <IconLine icon={FiFileText}><span style={{ color: "#6B7280" }}>{item.placementNotes}</span></IconLine>}
           <IconLine icon={FiUser}>{item.educator ? `${item.educator.firstName} ${item.educator.lastName}` : <span style={{ color: "#B45309" }}>Educator not assigned</span>}</IconLine>
           {hasClass && <IconLine icon={FiCalendar}>{item.slotCount
             ? `${item.slotCount} lesson${item.slotCount === 1 ? "" : "s"} a week`
-            : <span style={{ color: "#B45309", fontWeight: 700 }}>No timetable yet — set their weekly lessons</span>}</IconLine>}
+            : <span style={{ color: "#B45309", fontWeight: 700 }}>No timetable yet. Set their weekly lessons</span>}</IconLine>}
         </div>
       </div>
     </div>
@@ -185,14 +185,14 @@ function parentNote(learner, household) {
   const same = (a, b) => (a || "").trim().toLowerCase() === (b || "").trim().toLowerCase();
   if (!learner.guardianEmail) {
     return household.guardianEmail
-      ? { tone: "info", text: `${learner.firstName}'s profile has no parent email — it will be given ${household.guardianEmail}, so the parent sees them in the portal.` }
+      ? { tone: "info", text: `${learner.firstName}'s profile has no parent email. It will be given ${household.guardianEmail}, so the parent sees them in the portal.` }
       : null;
   }
   if (!household.guardianEmail) {
     return { tone: "warn", text: `${learner.firstName}'s profile lists ${learner.guardianName || "a parent"} (${learner.guardianEmail}). Add that email to this household if they are the parent who pays, so they can see the invoices.` };
   }
   if (!same(learner.guardianEmail, household.guardianEmail)) {
-    return { tone: "warn", text: `${learner.firstName}'s profile lists a different parent — ${learner.guardianName || "unnamed"} (${learner.guardianEmail}). Their profile is left as is, and that parent won't see this household's invoices.` };
+    return { tone: "warn", text: `${learner.firstName}'s profile lists a different parent: ${learner.guardianName || "unnamed"} (${learner.guardianEmail}). Their profile is left as is, and that parent won't see this household's invoices.` };
   }
   return { tone: "ok", text: `The parent on ${learner.firstName}'s profile matches this household.` };
 }
@@ -256,9 +256,9 @@ function SignupBanner({ household, children, canApprove, canDecline, actions, pe
     <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
       <FiGlobe style={{ flexShrink: 0 }} />
       <div style={{ flex: "1 1 320px" }}>
-        <strong>Signed up on the website — awaiting payment.</strong>{" "}
+        <strong>Signed up on the website. Awaiting payment.</strong>{" "}
         {formatMoney(due)} due{invoice ? ` (${invoice.invoiceNumber})` : ""}. The parent's and children's logins unlock when you approve the payment.
-        {unplacedCount > 0 && <> {unplacedCount === 1 ? "1 child needs" : `${unplacedCount} children need`} placing — you can do that before or after approving.</>}
+        {unplacedCount > 0 && <> {unplacedCount === 1 ? "1 child needs" : `${unplacedCount} children need`} placing. You can do that before or after approving.</>}
       </div>
       {!approving && <div style={{ display: "flex", gap: 8 }}>
         {canApprove && <button type="button" onClick={() => setApproving(true)} style={{ ...primaryButton, padding: "8px 14px", fontSize: 13 }}>Approve payment</button>}
@@ -291,7 +291,7 @@ function ChildrenTab({ household, children, activeCount, remaining, curricula, e
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
       <div style={{ flex: "1 1 260px", maxWidth: 420 }}><PlacesBar filled={activeCount} total={Number(household.childCount)} /></div>
       {remaining > 0 && !adding && <button type="button" onClick={() => setAdding(true)} style={{ ...secondaryButton, borderColor: "#2E7DB5", color: "#2E7DB5", padding: "8px 12px", fontSize: 13 }}><FiUserPlus /> Add a child</button>}
-      {remaining === 0 && <span style={{ ...mutedText, fontSize: 12 }}>All places filled — change the package to add more children.</span>}
+      {remaining === 0 && <span style={{ ...mutedText, fontSize: 12 }}>All places filled. Change the package to add more children.</span>}
     </div>
     {adding && remaining > 0 && <AddChildPanel household={household} availableLearners={availableLearners} curricula={curricula} educators={educators} actions={actions} pending={pending} onClose={() => setAdding(false)} initialLearnerId={prefillLearnerId} />}
     {children.length === 0 && !adding && <div style={{ ...mutedText, textAlign: "center", padding: 18, border: "1px dashed #D1D5DB", borderRadius: 12 }}>No children in this household yet.</div>}
@@ -351,7 +351,7 @@ function DetailsTab({ household, packages, actions, pending, editing, setEditing
       <Tile icon={FiPhone} title="Contact" action={<button type="button" onClick={startEdit} style={{ ...secondaryButton, padding: "4px 8px", fontSize: 11 }}><FiEdit2 /> Edit</button>}>
         <IconLine icon={FiUser}>{household.guardianName}</IconLine>
         <IconLine icon={FiPhone}><a href={`tel:${household.guardianPhone}`} style={linkText}>{household.guardianPhone}</a></IconLine>
-        <IconLine icon={FiMail}>{household.guardianEmail ? <a href={`mailto:${household.guardianEmail}`} style={linkText}>{household.guardianEmail}</a> : <span style={mutedText}>No email — add one to give the guardian portal access</span>}</IconLine>
+        <IconLine icon={FiMail}>{household.guardianEmail ? <a href={`mailto:${household.guardianEmail}`} style={linkText}>{household.guardianEmail}</a> : <span style={mutedText}>No email. Add one to give the guardian portal access</span>}</IconLine>
         <IconLine icon={FiCalendar}>{household.startDate ? `Started ${formatDate(household.startDate)}` : <span style={mutedText}>Start date not set</span>}</IconLine>
         <ParentPortal status={household.parentPortal} onSetUp={startEdit} />
       </Tile>
@@ -366,7 +366,7 @@ function DetailsTab({ household, packages, actions, pending, editing, setEditing
 
       <Tile icon={FiPackage} title="Package">
         <div style={{ fontWeight: 700, fontSize: 14 }}>{household.package?.name || "No package"}{household.package?.status === "archived" && <span style={{ ...mutedText, fontWeight: 500, fontSize: 12 }}> (archived)</span>}</div>
-        <div style={mutedText}>{pricePer(household.amount, household.billingPeriod)} — {periodHow(household.billingPeriod).replace(" Can't be offered on the website.", "")}</div>
+        <div style={mutedText}>{pricePer(household.amount, household.billingPeriod)} · {periodHow(household.billingPeriod).replace(" Can't be offered on the website.", "")}</div>
         <PlacesBar filled={(household.learners || []).filter((item) => item.status === "active").length} total={Number(household.childCount)} />
       </Tile>
     </div>

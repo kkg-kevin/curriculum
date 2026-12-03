@@ -313,7 +313,7 @@ const PublicDiagnosticService = {
         interestedIn: "general",
         referenceId: pathwaySlug,
         message:
-          `Completed the ${pathway.name} diagnostic — scored ${autoScore}/${maxScore}` +
+          `Completed the ${pathway.name} diagnostic, scored ${autoScore}/${maxScore}` +
           `${childName ? ` for ${childName}` : ""} (age ${childAge}).`,
         visitSource,
       });

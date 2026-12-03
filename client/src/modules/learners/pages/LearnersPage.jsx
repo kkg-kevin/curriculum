@@ -43,7 +43,7 @@ function LearnerLoginsPanel() {
         isPending={isPending}
         canSwitch={can("learners", "edit")}
         heading="Parent & learner logins"
-        description="Every parent and learner who can sign in — a parent with their email (and sees all their children), a learner with their own username."
+        description="Every parent and learner who can sign in. A parent with their email (and sees all their children), a learner with their own username."
         searchPlaceholder="Search name, email, username, child or hub"
         csvName="parent-and-learner-logins.csv"
         noun="logins"
@@ -73,7 +73,7 @@ function HubTile({ hub, special, count, onOpen }) {
   const [hovered, setHovered] = useState(false);
   const name = special === "all" ? "All learners" : special === "none" ? "Not in a hub yet" : hub.name;
   const sub = special === "all" ? "Everyone, whichever hub"
-    : special === "none" ? "Enrolled on their own — add a hub from their profile"
+    : special === "none" ? "Enrolled on their own. Add a hub from their profile"
     : [LEARNING_HUB_TYPES.find((t) => t.value === hub.hubType)?.label || hub.hubType, hub.code].filter(Boolean).join(" · ");
   const icon = special === "all" ? <GroupsIcon fontSize="small" />
     : special === "none" ? <PersonOffIcon fontSize="small" />

@@ -31,7 +31,7 @@ export default function HomeLearningTimetablePage() {
             fixedHub={hub}
             initialClassId={classId}
             heading="Home Learning timetable"
-            intro="Each child's weekly lessons — set the day, time and course once and it repeats every week. The educator, the child and the parent all see these sessions on their timetables."
+            intro="Each child's weekly lessons. Set the day, time and course once and it repeats every week. The educator, the child and the parent all see these sessions on their timetables."
           />}
     </div>
   );

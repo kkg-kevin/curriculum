@@ -46,7 +46,7 @@ export function useLogVisits() {
       if (succeeded.length > 0 && failed.length === 0) {
         toast.success(`Logged ${succeeded.length} visit${succeeded.length === 1 ? "" : "s"}`);
       } else if (succeeded.length > 0 && failed.length > 0) {
-        toast.error(`Logged ${succeeded.length}, ${failed.length} failed — see below`);
+        toast.error(`Logged ${succeeded.length}, ${failed.length} failed. See below`);
       } else {
         toast.error("Could not log any visits");
       }

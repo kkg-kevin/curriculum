@@ -69,7 +69,7 @@ export function useCreateSlotsBulk() {
       if (failed === 0) {
         toast.success(results.length > 1 ? `Timetable slot added to ${results.length} classes` : "Timetable slot added");
       } else {
-        toast.error(`Added to ${succeeded} of ${results.length} classes — ${failed} failed (likely a scheduling conflict)`);
+        toast.error(`Added to ${succeeded} of ${results.length} classes. ${failed} failed (likely a scheduling conflict)`);
       }
     },
     onError: (err) => toast.error(err.response?.data?.message || err.message || "Failed to add slot"),

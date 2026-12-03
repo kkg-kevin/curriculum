@@ -86,7 +86,7 @@ export default function NewRoundPage() {
     days: form.days, dayStart: form.dayStart, dayEnd: form.dayEnd, minutes: Number(form.minutes), gapMinutes: Number(form.gapMinutes), spread: form.spread,
   });
   const preview = useMentorMutation((body) => mentorCheckinsApi.preview(body), null, { toastErrors: false });
-  const publish = useMentorMutation((body) => mentorCheckinsApi.createRound(body), "Check-ins set up — the families and educators have been told", { toastErrors: false });
+  const publish = useMentorMutation((body) => mentorCheckinsApi.createRound(body), "Check-ins set up. The families and educators have been told", { toastErrors: false });
 
   const runDraw = () => {
     setProblems([]);
@@ -177,10 +177,10 @@ export default function NewRoundPage() {
               {people.educators.length ? (
                 <p style={{ margin: 0, fontSize: 13, color: "#374151", lineHeight: 1.6 }}>
                   <strong>Educators (all attend):</strong> {people.educators.map((e) => e.name).join(", ")}
-                  {people.educators.some((e) => !e.hasLogin) && <span style={{ color: "#92400E" }}> — {people.educators.filter((e) => !e.hasLogin).map((e) => e.name).join(", ")} {people.educators.filter((e) => !e.hasLogin).length === 1 ? "has" : "have"} no login, so won&apos;t be notified.</span>}
+                  {people.educators.some((e) => !e.hasLogin) && <span style={{ color: "#92400E" }}> · {people.educators.filter((e) => !e.hasLogin).map((e) => e.name).join(", ")} {people.educators.filter((e) => !e.hasLogin).length === 1 ? "has" : "have"} no login, so won&apos;t be notified.</span>}
                 </p>
               ) : (
-                <p style={{ margin: 0, fontSize: 13, color: "#92400E" }}>{people.className} has no educators yet — give its courses an educator first.</p>
+                <p style={{ margin: 0, fontSize: 13, color: "#92400E" }}>{people.className} has no educators yet. Give its courses an educator first.</p>
               )}
             </div>
 
@@ -210,7 +210,7 @@ export default function NewRoundPage() {
               </div>
               {people.withoutLogin.length > 0 && (
                 <div style={{ marginTop: 10, padding: "10px 12px", borderRadius: 10, background: "#F9FAFB", border: `1px solid ${T.border}` }}>
-                  <p style={{ margin: "0 0 4px", fontSize: 12.5, fontWeight: 700, color: "#374151" }}>Left out — no parent login ({people.withoutLogin.length})</p>
+                  <p style={{ margin: "0 0 4px", fontSize: 12.5, fontWeight: 700, color: "#374151" }}>Left out. No parent login ({people.withoutLogin.length})</p>
                   <p style={{ margin: 0, fontSize: 12.5, color: T.inkMuted, lineHeight: 1.6 }}>{people.withoutLogin.map((l) => `${l.name} (${l.reason.toLowerCase()})`).join(" · ")}</p>
                 </div>
               )}
@@ -232,8 +232,8 @@ export default function NewRoundPage() {
           {form.format === "online" ? (
             <div style={{ gridColumn: "1 / -1" }}>
               <label htmlFor="mc-link" style={label}>Link to join</label>
-              <input id="mc-link" type="url" value={form.meetingLink} onChange={(e) => set("meetingLink", { keepDraw: true })(e.target.value)} placeholder="https://meet.google.com/abc-defg-hij — or a Zoom or Teams link" style={input} maxLength={500} />
-              <p style={hint}>One link for every check-in of the class — they&apos;re one at a time, so families never overlap. It comes with each reminder, and as a Join button on the day.</p>
+              <input id="mc-link" type="url" value={form.meetingLink} onChange={(e) => set("meetingLink", { keepDraw: true })(e.target.value)} placeholder="https://meet.google.com/abc-defg-hij, or a Zoom or Teams link" style={input} maxLength={500} />
+              <p style={hint}>One link for every check-in of the class. They&apos;re one at a time, so families never overlap. It comes with each reminder, and as a Join button on the day.</p>
             </div>
           ) : (
             <div style={{ gridColumn: "1 / -1" }}>
@@ -244,7 +244,7 @@ export default function NewRoundPage() {
           <div style={{ gridColumn: "1 / -1" }}>
             <label htmlFor="mc-template" style={label}>Report template <span style={{ fontWeight: 500, color: T.inkFaint }}>(optional)</span></label>
             <select id="mc-template" value={form.templateId} onChange={(e) => set("templateId", { keepDraw: true })(e.target.value)} style={input}>
-              <option value="">No template — the two written parts only</option>
+              <option value="">No template. The two written parts only</option>
               {templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>
             <p style={hint}>With a template, the educators answer its items (yes / no, rubric, comments) and the report gets a score; then &quot;How the child is doing&quot; and &quot;What was agreed&quot;.{templates.length === 0 ? " Make one in the Templates tab." : ""}</p>
@@ -330,7 +330,7 @@ export default function NewRoundPage() {
             {draw.short > 0 && (
               <div style={{ display: "flex", gap: 8, alignItems: "flex-start", padding: "10px 12px", borderRadius: 10, background: "#FFFBEB", border: "1px solid #FDE68A", fontSize: 13, color: "#92400E" }}>
                 <FiAlertTriangle size={15} style={{ flexShrink: 0, marginTop: 2 }} />
-                <span>Not enough free times: {draw.short} famil{draw.short === 1 ? "y has" : "ies have"} no time ({draw.unplaced.map((f) => f.parentName).join(", ")}). Widen the dates, days or hours and draw again — or publish without them.</span>
+                <span>Not enough free times: {draw.short} famil{draw.short === 1 ? "y has" : "ies have"} no time ({draw.unplaced.map((f) => f.parentName).join(", ")}). Widen the dates, days or hours and draw again, or publish without them.</span>
               </div>
             )}
             <div style={{ border: `1px solid ${T.border}`, borderRadius: 12, overflow: "hidden" }}>
@@ -345,7 +345,7 @@ export default function NewRoundPage() {
                     {draw.freeTimes.map((t) => {
                       const holder = taken.get(key(t));
                       const other = holder && holder.parentUserId !== m.parentUserId;
-                      return <option key={key(t)} value={key(t)}>{shortDay(t.date)}, {t.startTime}{other ? ` — swap with ${holder.parentName}` : ""}</option>;
+                      return <option key={key(t)} value={key(t)}>{shortDay(t.date)}, {t.startTime}{other ? `, swap with ${holder.parentName}` : ""}</option>;
                     })}
                   </select>
                 </div>

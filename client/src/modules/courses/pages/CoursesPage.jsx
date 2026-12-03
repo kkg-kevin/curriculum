@@ -308,7 +308,7 @@ export default function CoursesPage() {
 
   const createFolder = useCourseFolderMutation(courseApi.createFolder, (folder) => `Folder “${folder.name}” created`, "Could not create the folder");
   const updateFolder = useCourseFolderMutation(({ id, data: changes }) => courseApi.updateFolder(id, changes), "Folder saved", "Could not save the folder");
-  const deleteFolder = useCourseFolderMutation(courseApi.deleteFolder, "Folder deleted — its courses are still in Courses", "Could not delete the folder");
+  const deleteFolder = useCourseFolderMutation(courseApi.deleteFolder, "Folder deleted. Its courses are still in Courses", "Could not delete the folder");
   const addToFolder = useCourseFolderMutation(({ id, courseIds }) => courseApi.addCoursesToFolder(id, courseIds), ({ moved }) => `${moved} course${moved === 1 ? "" : "s"} added`, "Could not add the courses");
   const moveCourse = useCourseFolderMutation(
     ({ course, folderId }) => (folderId ? courseApi.addCoursesToFolder(folderId, [course.id]) : courseApi.removeCourseFromFolder(course.folderId, course.id)),
@@ -531,7 +531,7 @@ export default function CoursesPage() {
         </div>
       ) : visibleCourses.length === 0 && visibleDrafts.length === 0 ? (
         showFolders && folders.length > 0 && !statusFilter ? (
-          <p style={{ margin: "4px 0 0", fontSize: "13px", color: "#9CA3AF", textAlign: "center" }}>Every course is in a folder — open one above.</p>
+          <p style={{ margin: "4px 0 0", fontSize: "13px", color: "#9CA3AF", textAlign: "center" }}>Every course is in a folder. Open one above.</p>
         ) : (
           <div style={{ textAlign: "center", padding: "48px 24px", backgroundColor: "#fff", borderRadius: "16px", border: "1.5px solid #E5E7EB" }}>
             <p style={{ margin: "0 0 16px", color: "#9CA3AF", fontSize: "14px" }}>
@@ -612,7 +612,7 @@ export default function CoursesPage() {
       <ConfirmDialog
         isOpen={dialog?.kind === "delete"}
         title="Delete folder"
-        message={dialog?.kind === "delete" ? `Delete the folder “${dialog.folder.name}”? Its ${dialog.folder.courseCount} course${dialog.folder.courseCount === 1 ? "" : "s"} won't be deleted — they'll show in Courses outside any folder.` : ""}
+        message={dialog?.kind === "delete" ? `Delete the folder “${dialog.folder.name}”? Its ${dialog.folder.courseCount} course${dialog.folder.courseCount === 1 ? "" : "s"} won't be deleted. They'll show in Courses outside any folder.` : ""}
         confirmLabel="Delete folder"
         cancelLabel="Cancel"
         variant="danger"

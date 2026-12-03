@@ -68,7 +68,7 @@ export default function AddModuleModal({ courseId, defaultName, onClose }) {
               style={{ width: "140px", boxSizing: "border-box", padding: "9px 11px", borderRadius: "9px", border: "1.5px solid #E5E7EB", fontSize: "13px", fontFamily: "Inter, sans-serif", outline: "none" }}
             />
             <p style={{ margin: "6px 0 0", fontSize: "11.5px", color: "#9CA3AF" }}>
-              Optional — creates this many blank sessions inside the module right away. Leave at 0 to add sessions later.
+              Optional: creates this many blank sessions inside the module right away. Leave at 0 to add sessions later.
             </p>
           </div>
         </div>

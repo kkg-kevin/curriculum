@@ -18,7 +18,7 @@ async function seedAdmin() {
   }
 
   if (await UserModel.findByEmail(email)) {
-    console.log(`Admin user already exists for ${email} — nothing to do.`);
+    console.log(`Admin user already exists for ${email}. Nothing to do.`);
     return;
   }
 

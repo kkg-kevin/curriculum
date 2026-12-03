@@ -42,7 +42,7 @@ async function sendClaimed(row) {
     // No mail provider on this environment. Not retried later — configuring SMTP months on
     // shouldn't release a backlog of stale emails. Locally, print the email so a reset link can
     // still be followed without one.
-    console.log(`[mail] SMTP not configured — not sent to ${row.toEmail}: "${row.subject}"`);
+    console.log(`[mail] SMTP not configured, not sent to ${row.toEmail}: "${row.subject}"`);
     if (env.NODE_ENV !== "production" && row.text) console.log(row.text);
     await EmailOutboxModel.update(id, { status: "skipped", lastError: "SMTP not configured", ...scrubbed(row) });
   } else {

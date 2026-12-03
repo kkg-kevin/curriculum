@@ -58,7 +58,7 @@ module.exports = {
     const event = {
       type: "expense_submitted",
       title: "Expense claim to review",
-      message: `${claim.claimantName || "Someone"} claimed ${money(claim)} — ${label(claim)}.`,
+      message: `${claim.claimantName || "Someone"} claimed ${money(claim)} · ${label(claim)}.`,
     };
     if (claim.status === "pending_supervisor" && claim.supervisorId) {
       return NotificationService.notifyPerson(claim.supervisorId, { ...event, ownerAdminId: claim.ownerAdminId, payload: { expenseClaimId: claim.id, route: supervisorRoute(claim) } });
@@ -70,7 +70,7 @@ module.exports = {
     await toApprovers(claim, {
       type: "expense_to_pay",
       title: "Expense claim ready to pay",
-      message: `${bySupervisor ? `${claim.supervisorName || "A supervisor"} approved` : "Approved:"} ${claim.claimantName || "someone"}'s claim of ${money(claim, claim.approvedAmount)} — ${label(claim)}.`,
+      message: `${bySupervisor ? `${claim.supervisorName || "A supervisor"} approved` : "Approved:"} ${claim.claimantName || "someone"}'s claim of ${money(claim, claim.approvedAmount)} · ${label(claim)}.`,
     });
     await toClaimant(claim, {
       type: "expense_approved",

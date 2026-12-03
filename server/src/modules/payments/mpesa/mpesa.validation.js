@@ -4,7 +4,7 @@ const { z } = require("zod");
 // everything that's due.
 const initiateSchema = z.object({
   phone: z.string().trim().min(9, "Enter the phone number to send the prompt to").max(20),
-  amount: z.coerce.number().int("M-Pesa takes whole shillings — enter an amount without cents").positive().optional().nullable(),
+  amount: z.coerce.number().int("M-Pesa takes whole shillings. Enter an amount without cents").positive().optional().nullable(),
 });
 
 const transactionQuerySchema = z.object({

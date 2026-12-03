@@ -154,7 +154,7 @@ const WebsiteDiagnosticService = {
         issueId: issue.id,
         source: issue.issuedBy === "website" ? "website" : "portal",
         kind: pathway ? "pathway" : "stage",
-        pathwayId: pathway?.id || null, pathwayName: pathway ? pathway.name : `${stage.name} — developmental stage`, curriculumId: owner.curriculumId,
+        pathwayId: pathway?.id || null, pathwayName: pathway ? pathway.name : `${stage.name} (developmental stage)`, curriculumId: owner.curriculumId,
         assessmentName: assessment?.name || "Diagnostic",
         takenAt: submission.submittedAt || submission.gradedAt,
         totalScore: Number(submission.totalScore) || 0, maxScore: Number(submission.maxScore) || 0,

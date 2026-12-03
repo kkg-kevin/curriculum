@@ -190,7 +190,7 @@ async function uniqueSlug(ownerAdminId, title, exceptId = null) {
 }
 
 function cleanEventInput(data) {
-  if (data.priceAmount != null && Number(data.priceAmount) > 0) throw fail(400, "Paid events aren't available yet — leave the price empty for a free event.");
+  if (data.priceAmount != null && Number(data.priceAmount) > 0) throw fail(400, "Paid events aren't available yet. Leave the price empty for a free event.");
   if (data.endDate && R.dateOnly(data.endDate) < R.dateOnly(data.startDate)) throw fail(400, "The end date can't be before the start date.");
   if (data.format !== "in_person" && data.meetingLink && !/^https?:\/\//i.test(data.meetingLink)) throw fail(400, "The online link must start with https://");
   if (data.ageMin && data.ageMax && Number(data.ageMin) > Number(data.ageMax)) throw fail(400, "The youngest age can't be above the oldest.");
@@ -264,7 +264,7 @@ async function register(eventId, input) {
       const fits = R.placeFor(event, others, partySize) === "registered";
       if (!input.walkIn && existing.status === "registered" && !fits) {
         const left = Math.max(0, Number(event.capacity) - others);
-        throw fail(409, `Only ${left} ${left === 1 ? "place is" : "places are"} left — we can't keep ${partySize}.`, { code: "EVENT_FULL" });
+        throw fail(409, `Only ${left} ${left === 1 ? "place is" : "places are"} left. We can't keep ${partySize}.`, { code: "EVENT_FULL" });
       }
       const status = input.walkIn || fits ? "registered" : "waitlisted";
       await trx(REGS).where({ id: existing.id }).update({
@@ -637,11 +637,11 @@ const GeneralEventService = {
   async update(req, id, data) {
     const event = await findEvent(id, req.ownerAdminId);
     if (!event) throw fail(404, "Event not found");
-    if (event.status === "cancelled") throw fail(409, "This event is cancelled — make a new one instead.");
+    if (event.status === "cancelled") throw fail(409, "This event is cancelled. Make a new one instead.");
     const fields = cleanEventInput(data);
     const status = data.status === "published" ? "published" : data.status === "draft" ? "draft" : event.status;
     if (status === "draft" && event.status === "published" && (await db(REGS).where({ eventId: id }).whereNot({ status: "cancelled" }).first("id"))) {
-      throw fail(409, "People have registered — it can't go back to a draft. Close registration or cancel the event instead.");
+      throw fail(409, "People have registered. It can't go back to a draft. Close registration or cancel the event instead.");
     }
     const slug = fields.title !== event.title && event.status === "draft" ? await uniqueSlug(req.ownerAdminId, fields.title, id) : event.slug;
     await db(EVENTS).where({ id }).update({
@@ -730,7 +730,7 @@ const GeneralEventService = {
   // is, for which event, and whether it lets them in. Only this workspace's events.
   async ticket(req, rawCode) {
     const code = R.normaliseTicketCode(rawCode);
-    if (!code) throw fail(400, "That isn't a ticket code — it looks like EV-7K3M9Q.");
+    if (!code) throw fail(400, "That isn't a ticket code. It looks like EV-7K3M9Q.");
     const reg = rowReg(await db(REGS).where({ ticketCode: code }).first());
     const event = reg ? await findEvent(reg.eventId, req.ownerAdminId) : null;
     if (!reg || !event) throw fail(404, `No ticket ${code} for your events.`);
@@ -785,7 +785,7 @@ const GeneralEventService = {
   async invite(req, id, { audience }) {
     const event = await findEvent(id, req.ownerAdminId);
     if (!event) throw fail(404, "Event not found");
-    if (event.status !== "published" || R.eventState(event) !== "upcoming") throw fail(409, "Publish the event first — and only before it starts.");
+    if (event.status !== "published" || R.eventState(event) !== "upcoming") throw fail(409, "Publish the event first, and only before it starts.");
     const registered = new Set((await regsOf(id)).filter((r) => r.status !== "cancelled").map((r) => r.email));
     const shown = await placed(event);
     let emailed = 0;
@@ -823,7 +823,7 @@ const GeneralEventService = {
       const created = await NotificationService.notifyPerson(user.id, {
         type: "general_event_invite",
         title: `You're invited: ${event.title}`,
-        message: `${R.describeWhen(event)} · ${R.whereText(shown)}. It's free — register to keep your place.`,
+        message: `${R.describeWhen(event)} · ${R.whereText(shown)}. It's free. Register to keep your place.`,
         payload: { eventId: event.id, route: `${portalHomeOf(user)}?event=${event.id}` },
         dedupeKey: `general_event_invite:${event.id}`,
         ownerAdminId: event.ownerAdminId,
@@ -948,7 +948,7 @@ const GeneralEventService = {
 
   async myRegister(req, eventId, input) {
     const { user, group, events } = await this.visibleTo(req);
-    if (group === "learners") throw fail(403, "Ask your parent to register — they'll see it when they sign in.");
+    if (group === "learners") throw fail(403, "Ask your parent to register. They'll see it when they sign in.");
     const event = events.find((e) => e.id === eventId);
     if (!event) throw fail(404, "Event not found");
     const email = lowerEmail(input.email || user.email);
@@ -1021,7 +1021,7 @@ const GeneralEventService = {
         for (const recipientId of [...new Set(adminIds.length ? adminIds : [event.ownerAdminId])]) {
           await NotificationService.notifyPerson(recipientId, {
             type: "general_event_ended",
-            title: `${event.title} is over — say thank you`,
+            title: `${event.title} is over. Say thank you`,
             message: `${came ? `${came} ${came === 1 ? "person" : "people"} came` : "No one was marked as arrived"}. Send a thank-you (with what's next) to the people who came, and a "sorry we missed you" to the rest.`,
             payload: { eventId: event.id, route: `/events/general/${event.id}?tab=messages` },
             dedupeKey: `general_event_ended:${event.id}`,

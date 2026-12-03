@@ -32,8 +32,8 @@ export function formatDay(value) {
 export function outlookLine(outlook) {
   if (!outlook?.next) return null;
   const next = outlook.billingPeriod === "daily"
-    ? `Next invoice ${formatDay(outlook.next.raisedOn)} — days attended in ${outlook.next.label} × ${formatKsh(outlook.amount)}`
-    : `Next invoice ${formatDay(outlook.next.raisedOn)} — ${outlook.next.label}, ${formatKsh(outlook.amount)}`;
+    ? `Next invoice ${formatDay(outlook.next.raisedOn)}: days attended in ${outlook.next.label} × ${formatKsh(outlook.amount)}`
+    : `Next invoice ${formatDay(outlook.next.raisedOn)} · ${outlook.next.label}, ${formatKsh(outlook.amount)}`;
   const change = outlook.pending ? ` · Changes to ${pricePer(outlook.pending.amount, outlook.pending.billingPeriod)} from ${formatDay(outlook.pending.from)}` : "";
   return next + change;
 }

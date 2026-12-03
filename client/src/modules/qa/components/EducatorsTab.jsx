@@ -139,7 +139,7 @@ export default function EducatorsTab() {
               </Empty>
             </section>
           )}
-          {!isLoading && data.length > 0 && list.length === 0 && <p style={hint}>No educator matches — try another search or filter.</p>}
+          {!isLoading && data.length > 0 && list.length === 0 && <p style={hint}>No educator matches. Try another search or filter.</p>}
 
           {list.length > 0 && asTable && (
             <section style={{ ...card, overflow: "hidden" }}>

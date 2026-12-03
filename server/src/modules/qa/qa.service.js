@@ -67,7 +67,7 @@ const templateBody = (t) => ({ name: t.name, description: t.description || null,
 
 async function usableTemplate(ctx, templateId) {
   const template = await loadTemplate(ctx, templateId);
-  if (template.status !== "active") fail(`"${template.name}" is archived — choose another template, or bring it back first`, 409);
+  if (template.status !== "active") fail(`"${template.name}" is archived. Choose another template, or bring it back first`, 409);
   return template;
 }
 
@@ -280,7 +280,7 @@ async function bulkEach(req, teacherIds, work) {
       results.push({ teacherId, name, ok: true, ...(await work(teacherId)) });
     } catch (err) {
       if (!err.statusCode || err.statusCode >= 500) console.error(`[qa] planning for ${teacherId}:`, err.message);
-      const message = err.message === "Choose who does the visit" ? "Has no supervisor — choose who does the visit" : err.message;
+      const message = err.message === "Choose who does the visit" ? "Has no supervisor. Choose who does the visit" : err.message;
       results.push({ teacherId, name, ok: false, error: message || "Couldn't be planned" });
     }
   }
@@ -562,8 +562,8 @@ const QaService = {
     const ctx = contextOf(req);
     requireReviewer(ctx);
     const before = await loadSchedule(ctx, id);
-    if (before.status !== "active") fail("This schedule has ended — set up a new one instead", 409);
-    if (data.teacherId !== before.teacherId) fail("A schedule stays with its educator — end it and set up a new one for someone else", 409);
+    if (before.status !== "active") fail("This schedule has ended. Set up a new one instead", 409);
+    if (data.teacherId !== before.teacherId) fail("A schedule stays with its educator. End it and set up a new one for someone else", 409);
     const teacher = await teacherOf(before.teacherId);
     const hubId = await checkHub(ctx, before.teacherId, data.hubId);
     if (data.templateId !== before.templateId) await usableTemplate(ctx, data.templateId);
@@ -693,8 +693,8 @@ const QaService = {
     const { visit, teacher } = await loadVisit(ctx, id);
     if (!canWorkOnVisit(ctx, visit, teacher)) fail("Visit not found", 404);
     if (visit.status !== "open") fail(visit.status === "submitted" ? "This report has already been sent" : "This visit was cancelled", 409);
-    if (visit.scheduledDate > today) fail("The visit hasn't happened yet — there's nothing to remind them about", 409);
-    if (!visit.reviewerId) fail("Nobody is doing this visit — hand it to someone first", 409);
+    if (visit.scheduledDate > today) fail("The visit hasn't happened yet. There's nothing to remind them about", 409);
+    if (!visit.reviewerId) fail("Nobody is doing this visit. Hand it to someone first", 409);
     if (visit.reviewerId === ctx.userId) fail("This review is yours to write", 409);
     const already = visit.reviewerRemindedAt && todayInKenyaOf(visit.reviewerRemindedAt) === today;
     if (!already) {
@@ -724,7 +724,7 @@ const QaService = {
     requireReviewer(ctx);
     const existing = new Set(await db("qa_schedules").whereIn("teacherId", data.teacherIds).where({ ownerAdminId: ctx.ownerAdminId, status: "active" }).pluck("teacherId"));
     return bulkEach(req, data.teacherIds, async (teacherId) => {
-      if (existing.has(teacherId)) fail("Already has regular visits — change them in their row instead", 409);
+      if (existing.has(teacherId)) fail("Already has regular visits. Change them in their row instead", 409);
       const hubs = await hubsOfTeacher(teacherId, ctx.ownerAdminId);
       const schedule = await this.createSchedule(req, {
         teacherId, hubId: hubs.length === 1 ? hubs[0].id : null, templateId: data.templateId,
@@ -837,9 +837,9 @@ const QaService = {
     requireReviewer(ctx);
     const { visit, teacher } = await loadVisit(ctx, id);
     if (!canWorkOnVisit(ctx, visit, teacher)) fail("Visit not found", 404);
-    if (visit.status !== "open") fail(visit.status === "submitted" ? "This visit's report is in — it can't be moved" : "This visit was cancelled", 409);
+    if (visit.status !== "open") fail(visit.status === "submitted" ? "This visit's report is in. It can't be moved" : "This visit was cancelled", 409);
     if (data.templateId !== visit.templateId) {
-      if (visit.startedAt) fail("The review has been started on this template — it can't be changed now", 409);
+      if (visit.startedAt) fail("The review has been started on this template. It can't be changed now", 409);
       await usableTemplate(ctx, data.templateId);
     }
     const hubId = await checkHub(ctx, visit.teacherId, data.hubId);
@@ -854,7 +854,7 @@ const QaService = {
     requireReviewer(ctx);
     const { visit, teacher } = await loadVisit(ctx, id);
     if (!canWorkOnVisit(ctx, visit, teacher)) fail("Visit not found", 404);
-    if (visit.status !== "open") fail(visit.status === "submitted" ? "This visit's report is in — it can't be cancelled" : "This visit is already cancelled", 409);
+    if (visit.status !== "open") fail(visit.status === "submitted" ? "This visit's report is in. It can't be cancelled" : "This visit is already cancelled", 409);
     await QaModel.updateVisit(id, { status: "cancelled", updatedBy: ctx.userId });
     return this.getVisit(req, id);
   },
@@ -877,7 +877,7 @@ const QaService = {
       let template = visit.template;
       if (!template) {
         const current = await QaModel.findTemplate(visit.templateId, trx);
-        if (!current) fail("This visit's template no longer exists — choose another one for it", 409);
+        if (!current) fail("This visit's template no longer exists. Choose another one for it", 409);
         template = templateBody(current);
       }
       const answers = cleanAnswers(template, body.answers);
@@ -887,7 +887,7 @@ const QaService = {
       const visitDate = body.visitDate || visit.scheduledDate;
       if (sending) {
         const problems = reviewProblems(template, answers, summary);
-        if (visitDate > today) problems.push("The visit can't be in the future — choose the day you visited");
+        if (visitDate > today) problems.push("The visit can't be in the future. Choose the day you visited");
         if (problems.length) throw problemsError(problems);
       }
       firstSubmit = sending && visit.status !== "submitted";

@@ -144,7 +144,7 @@ function teamShareFor({ settings, manager, own }) {
 // Who may be under whom: two levels only. Returns a problem in words, or null.
 function teamProblem({ affiliate, isManager, managerId, manager, teamSize = 0 }) {
   if (isManager && managerId) return "A manager can't be under another manager.";
-  if (!isManager && affiliate?.isManager && teamSize > 0) return `They manage ${teamSize} ${teamSize === 1 ? "affiliate" : "affiliates"} — move them to another manager (or on their own) first.`;
+  if (!isManager && affiliate?.isManager && teamSize > 0) return `They manage ${teamSize} ${teamSize === 1 ? "affiliate" : "affiliates"}. Move them to another manager (or on their own) first.`;
   if (managerId) {
     if (affiliate && managerId === affiliate.id) return "An affiliate can't be their own manager.";
     if (!manager) return "That manager wasn't found.";

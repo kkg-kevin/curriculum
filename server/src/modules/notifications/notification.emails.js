@@ -164,7 +164,7 @@ const EMAIL_TYPES = {
   // each decision on theirs.
   // Hub check-ins (modules/checkins/checkin.notifications.js).
   checkin_assigned: { label: "You're put on a hub check-in", roles: CHECKIN_ROLES, default: true, look: { tone: "info", icon: "home", eyebrow: "Hub check-in" }, path: checkinPath },
-  checkin_due: { label: "A hub check-in of yours is due — write its report", roles: CHECKIN_ROLES, default: true, look: { tone: "info", icon: "document", eyebrow: "Hub check-in" }, path: checkinPath },
+  checkin_due: { label: "A hub check-in of yours is due. Write its report", roles: CHECKIN_ROLES, default: true, look: { tone: "info", icon: "document", eyebrow: "Hub check-in" }, path: checkinPath },
   checkin_task_assigned: { label: "You're given a task from a hub check-in", roles: CHECKIN_ROLES, default: true, look: { tone: "info", icon: "check", eyebrow: "Check-in task" }, path: checkinPath },
   checkin_task_due: { label: "A check-in task of yours is due", roles: CHECKIN_ROLES, default: true, look: { tone: "warning", icon: "alert", eyebrow: "Check-in task" }, path: checkinPath },
   checkin_report_reminder: { label: "An admin reminds you to write a hub check-in's report", roles: CHECKIN_ROLES, default: true, look: { tone: "warning", icon: "pencil", eyebrow: "Hub check-in" }, path: checkinPath },
@@ -208,7 +208,7 @@ const EMAIL_TYPES = {
 
   qa_visit_announced: { label: "A QA visit to you is coming up", roles: EDUCATOR_ROLES, default: true, look: { tone: "info", icon: "home", eyebrow: "QA visit" }, path: (p) => routeOr(p, "/teacher-portal/qa") },
   qa_review_submitted: { label: "A QA report on you is ready", roles: EDUCATOR_ROLES, default: true, look: { tone: "info", icon: "document", eyebrow: "QA report" }, path: (p) => routeOr(p, "/teacher-portal/qa") },
-  qa_visit_due: { label: "A QA visit of yours is due — fill in the review", roles: QA_REVIEWER_ROLES, default: true, look: { tone: "info", icon: "document", eyebrow: "QA visit" }, path: (p) => routeOr(p, "/qa") },
+  qa_visit_due: { label: "A QA visit of yours is due. Fill in the review", roles: QA_REVIEWER_ROLES, default: true, look: { tone: "info", icon: "document", eyebrow: "QA visit" }, path: (p) => routeOr(p, "/qa") },
   qa_review_reply: { label: "An educator replies to a QA report", roles: QA_REVIEWER_ROLES, default: true, look: { tone: "info", icon: "pencil", eyebrow: "QA report" }, path: (p) => routeOr(p, "/qa") },
   qa_review_reminder: { label: "An admin reminds you about a QA review that's overdue", roles: QA_REVIEWER_ROLES, default: true, look: { tone: "warning", icon: "alert", eyebrow: "QA visit" }, path: (p) => routeOr(p, "/qa") },
   mentor_checkin_auto_meeting: { label: "A family's parent check-in is set up automatically", roles: MENTOR_CHECKIN_EDUCATOR_ROLES, default: true, look: { tone: "info", icon: "home", eyebrow: "Parent check-ins" }, path: mentorCheckinPath("/teacher-portal/mentor-checkins") },
@@ -442,7 +442,7 @@ const EMAIL_TYPES = {
   announcement_email: { label: "Announcements from the team", roles: EVENT_INVITE_ROLES, default: true, look: { tone: "info", icon: "megaphone", eyebrow: "Announcement" }, path: (p) => routeOr(p, "/") },
   general_event_invite: { label: "You're invited to an event", roles: EVENT_INVITE_ROLES, default: true, look: { tone: "celebrate", icon: "star", eyebrow: "You're invited" }, path: (p) => routeOr(p, "/") },
   general_event_registrations: { label: "People are registering for an event (once a day)", roles: EVENT_ADMIN_ROLES, default: true, look: { tone: "info", icon: "check", eyebrow: "Events" }, path: (p) => routeOr(p, "/events#general") },
-  general_event_ended: { label: "An event is over — time to say thank you", roles: EVENT_ADMIN_ROLES, default: true, look: { tone: "info", icon: "envelope", eyebrow: "Events" }, path: (p) => routeOr(p, "/events#general") },
+  general_event_ended: { label: "An event is over. Time to say thank you", roles: EVENT_ADMIN_ROLES, default: true, look: { tone: "info", icon: "envelope", eyebrow: "Events" }, path: (p) => routeOr(p, "/events#general") },
   // Not a notification: the Monday summary of Reports & Analytics (analytics.weekly.js), listed
   // here so the workspace and each person can switch it off like any other email.
   analytics_weekly: {

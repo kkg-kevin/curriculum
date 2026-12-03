@@ -37,7 +37,7 @@ const count = async (q) => Number((await q.count({ n: "*" }).first())?.n || 0);
 async function load(req, id) {
   const person = await LearningHubModel.findById(id);
   if (!person || person.ownerAdminId !== req.ownerAdminId) fail("Learning hub not found", 404);
-  if (person.isHomeLearning) fail("The Home Learning hub can't be removed — it holds every Home Learning child", 409);
+  if (person.isHomeLearning) fail("The Home Learning hub can't be removed. It holds every Home Learning child", 409);
   return { req, id, person, ownerAdminId: req.ownerAdminId };
 }
 
@@ -99,7 +99,7 @@ async function holdings(ctx) {
   const subs = await count(db("pathway_subscriptions").where({ hubId: id }).whereNot({ status: "cancelled" }));
   if (subs) add("pathwaySubscriptions", "Pathways", id, R.counted(subs, "pathway subscription", "pathway subscriptions"));
   for (const p of await db("pathway_templates").where({ ownerAdminId: ctx.ownerAdminId }).whereRaw(...jsonHas("websiteHubIds", id)).select("id", "name", "websiteHubIds")) {
-    if (parseList(p.websiteHubIds).includes(id)) add("websitePathway", "Pathways", p.id, `${p.name} — shown at this hub on the website`);
+    if (parseList(p.websiteHubIds).includes(id)) add("websitePathway", "Pathways", p.id, `${p.name} (shown at this hub on the website)`);
   }
 
   const qa = await count(db("qa_schedules").where({ hubId: id, status: "active" }));
@@ -165,7 +165,7 @@ const HANDLERS = {
     const to = await targetHub(ctx, toId);
     const clash = await db("classes").where({ schoolId: to.id, curriculumId: cls.curriculumId, gradeId: cls.gradeId, academicYear: cls.academicYear })
       .whereRaw("LOWER(COALESCE(streamName, '')) = ?", [lower(cls.streamName)]).first("id");
-    if (clash) fail(`${to.name} already has a class ${classLabel(cls)} — rename one of them first, or choose another hub`, 409);
+    if (clash) fail(`${to.name} already has a class ${classLabel(cls)}. Rename one of them first, or choose another hub`, 409);
     await db("classes").where({ id: cls.id }).update({ schoolId: to.id, updatedAt: new Date() });
     for (const link of await db("learner_hub_links").where({ hubId: ctx.id, classId: cls.id })) await moveLearnerLink(ctx, link, to, cls.id);
     for (const teacherId of await db("class_course_teacher_links").where({ classId: cls.id }).distinct("teacherId").pluck("teacherId")) await moveEducator(teacherId, to);
@@ -203,7 +203,7 @@ const HANDLERS = {
     }
     const to = await targetHub(ctx, target);
     if (to.id === item.id) fail("A hub can't be its own branch", 409);
-    if (to.parentHubId) fail(`${to.name} is a branch itself — choose a main hub, or leave it on its own`, 409);
+    if (to.parentHubId) fail(`${to.name} is a branch itself. Choose a main hub, or leave it on its own`, 409);
     await db("learning_hubs").where({ id: item.id, parentHubId: ctx.id }).update({ parentHubId: to.id, updatedAt: new Date() });
   },
 

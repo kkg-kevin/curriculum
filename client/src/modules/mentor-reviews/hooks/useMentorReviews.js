@@ -15,7 +15,7 @@ export function useSaveReview() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: mentorReviewApi.save,
-    onSuccess: () => { qc.invalidateQueries({ queryKey: KEY }); toast.success("Thank you — your review is saved"); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: KEY }); toast.success("Thank you. Your review is saved"); },
     onError: (err) => toast.error(errorText(err, "Couldn't save your review")),
   });
 }

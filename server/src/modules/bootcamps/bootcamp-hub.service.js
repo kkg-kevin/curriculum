@@ -65,7 +65,7 @@ const BootcampHubService = {
       throw err;
     }
     if (!(curriculum.classes || []).length) {
-      const err = new Error("This curriculum has no cohorts defined yet — add one on its Structure step first");
+      const err = new Error("This curriculum has no cohorts defined yet. Add one on its Structure step first");
       err.statusCode = 400;
       throw err;
     }

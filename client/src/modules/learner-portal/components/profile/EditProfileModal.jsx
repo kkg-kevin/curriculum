@@ -75,7 +75,7 @@ export default function EditProfileModal({ learner, isSaving, onSave, onClose })
       nextErrors.statedAge = "Enter an age from 2 to 99";
     }
     if (formData.username && !/^[a-zA-Z0-9._-]{3,30}$/.test(formData.username)) {
-      nextErrors.username = "3-30 characters — letters, numbers, dots, underscores, and hyphens only";
+      nextErrors.username = "3-30 characters. Letters, numbers, dots, underscores, and hyphens only";
     }
     if (formData.learnerPassword) {
       if (formData.learnerPassword.length < 8) nextErrors.learnerPassword = "Must be at least 8 characters";
@@ -172,7 +172,7 @@ export default function EditProfileModal({ learner, isSaving, onSave, onClose })
             <div>
               <label style={labelStyle}>Nationality</label>
               <select name="nationality" value={formData.nationality} onChange={handleChange} style={{ ...inputStyle(false), backgroundColor: "#fff" }}>
-                <option value="">— Select nationality —</option>
+                <option value="">Select nationality</option>
                 {NATIONALITIES.map((n) => <option key={n} value={n}>{n}</option>)}
               </select>
             </div>
@@ -200,7 +200,7 @@ export default function EditProfileModal({ learner, isSaving, onSave, onClose })
                 <input name="username" value={formData.username} onChange={handleChange} placeholder="e.g. grace.wambui" autoComplete="off" style={inputStyle(errors.username)} />
                 {errors.username
                   ? <p style={{ margin: "6px 0 0", fontSize: 12, color: "#ef4444" }}>{errors.username}</p>
-                  : <p style={{ margin: "6px 0 0", fontSize: 12, color: T.inkMuted }}>Optional — a login name. Without a learner-portal password below, it logs into the guardian's account; with one, it's a separate login.</p>}
+                  : <p style={{ margin: "6px 0 0", fontSize: 12, color: T.inkMuted }}>Optional: a login name. Without a learner-portal password below, it logs into the guardian's account; with one, it's a separate login.</p>}
               </>
             )}
           </div>
@@ -228,7 +228,7 @@ export default function EditProfileModal({ learner, isSaving, onSave, onClose })
             </div>
             {errors.learnerPassword
               ? <p style={{ margin: "6px 0 0", fontSize: 12, color: "#ef4444" }}>{errors.learnerPassword}</p>
-              : <p style={{ margin: "6px 0 0", fontSize: 12, color: T.inkMuted }}>Optional — sets up or resets this learner's OWN separate login (not the guardian's). Only the password changes. Leave blank to make no change.</p>}
+              : <p style={{ margin: "6px 0 0", fontSize: 12, color: T.inkMuted }}>Optional: sets up or resets this learner's OWN separate login (not the guardian's). Only the password changes. Leave blank to make no change.</p>}
           </div>
 
           <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 8 }}>

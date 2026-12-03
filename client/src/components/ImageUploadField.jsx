@@ -31,7 +31,7 @@ export default function ImageUploadField({ value, onChange, label, width = "220p
       const name = decodeURIComponent(String(value).split("/").pop()?.split("?")[0] || "photo.jpg");
       setPending(new File([blob], name, { type: blob.type || "image/jpeg" }));
     } catch {
-      toast.error("This photo can't be adjusted — upload it again to edit it.");
+      toast.error("This photo can't be adjusted. Upload it again to edit it.");
     } finally {
       setLoadingCurrent(false);
     }

@@ -93,7 +93,7 @@ export default function TeachersPage() {
             onClick={() => navigate("/teachers/training")}
             style={{ display: "inline-flex", alignItems: "center", gap: "7px", padding: "11px 22px", backgroundColor: "rgba(255,255,255,0.15)", color: "#ffffff", border: "1.5px solid rgba(255,255,255,0.35)", borderRadius: "12px", fontSize: "14px", fontWeight: "700", fontFamily: "Inter, sans-serif", cursor: "pointer", flexShrink: 0, whiteSpace: "nowrap" }}
           >
-            Training — work to mark
+            Training. Work to mark
           </button>
         </div>
       </div>

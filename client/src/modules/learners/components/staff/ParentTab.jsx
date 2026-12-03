@@ -65,7 +65,7 @@ function ParentActivity({ loginId }) {
   const entries = (data?.pages || []).flatMap((page) => page.items);
   return (
     <Card icon={FiActivity} title="Parent's activity">
-      <p style={{ margin: "-6px 0 0", fontSize: 12.5, color: T.inkMuted }}>Only what the parent&apos;s own login did — sign-ins, and changes they made. The learner&apos;s own login is in History.</p>
+      <p style={{ margin: "-6px 0 0", fontSize: 12.5, color: T.inkMuted }}>Only what the parent&apos;s own login did. Sign-ins, and changes they made. The learner&apos;s own login is in History.</p>
       {isLoading && <p style={{ margin: 0, fontSize: 13, color: T.inkFaint }}>Loading…</p>}
       {!isLoading && entries.length === 0 && <p style={{ margin: 0, fontSize: 13, color: T.inkFaint }}>Nothing recorded for this login yet.</p>}
       <div>{entries.map((entry) => <ActivityEntry key={entry.id} entry={entry} compact showDate />)}</div>
@@ -118,7 +118,7 @@ export default function ParentTab({ learnerId, onEdit }) {
               <MetaRow label="Last active" value={login.lastActiveAt ? `${fmtDateTime(login.lastActiveAt)} (${ago(login.lastActiveAt)})` : "—"} />
               <MetaRow label="Login made" value={fmtDate(login.createdAt)} />
               {login.otherRoles.length > 0 && <MetaRow label="Same login is also" value={login.otherRoles.map((r) => ROLE_LABEL[r] || r).join(", ")} />}
-              {login.deactivatedAt && <p style={{ margin: 0, fontSize: 12.5, color: "#B91C1C" }}>Switched off {fmtDate(login.deactivatedAt)} — the parent can&apos;t sign in.</p>}
+              {login.deactivatedAt && <p style={{ margin: 0, fontSize: 12.5, color: "#B91C1C" }}>Switched off {fmtDate(login.deactivatedAt)}. The parent can&apos;t sign in.</p>}
             </>
           ) : (
             <p style={{ margin: 0, fontSize: 13, color: T.inkMuted, lineHeight: 1.6 }}>

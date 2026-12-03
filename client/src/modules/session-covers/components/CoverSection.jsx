@@ -51,7 +51,7 @@ function AskForm({ event, onDone, onCancel }) {
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <span style={{ display: "block", fontSize: 12.5, fontWeight: 700, color: C.ink }}>{e.name}</span>
                       <span style={{ display: "block", fontSize: 11, color: e.busy ? C.amber : C.muted }}>
-                        {[e.sameHub ? "This hub" : "Another hub", e.busy, !e.hasLogin ? "No login yet — can't accept" : null].filter(Boolean).join(" · ")}
+                        {[e.sameHub ? "This hub" : "Another hub", e.busy, !e.hasLogin ? "No login yet. Can't accept" : null].filter(Boolean).join(" · ")}
                       </span>
                     </span>
                     {active && <FiUserCheck color={C.accent} />}
@@ -59,9 +59,9 @@ function AskForm({ event, onDone, onCancel }) {
                 );
               })}
       </div>
-      <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={1000} placeholder="A note for them — where the class is up to, what to bring (optional)"
+      <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={1000} placeholder="A note for them. Where the class is up to, what to bring (optional)"
         style={{ padding: "8px 10px", borderRadius: 8, border: `1.5px solid ${C.border}`, fontSize: 12.5, fontFamily: "Inter, sans-serif", resize: "vertical" }} />
-      {chosen?.busy && <p style={{ margin: 0, fontSize: 11.5, color: C.amber }}>{chosen.name}: {chosen.busy.toLowerCase()} — they may not be able to accept.</p>}
+      {chosen?.busy && <p style={{ margin: 0, fontSize: 11.5, color: C.amber }}>{chosen.name}: {chosen.busy.toLowerCase()}. They may not be able to accept.</p>}
       <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
         <button type="button" onClick={onCancel} style={button(false)}>Cancel</button>
         <button type="button" disabled={!chosen || request.isPending} onClick={() => request.mutate({ ...ref, coverTeacherId: chosen.id, note: note.trim() || null }, { onSuccess: onDone })}
@@ -96,7 +96,7 @@ export function CoverSection({ event, onDone }) {
       {cover ? (
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", padding: "10px 12px", borderRadius: 10, backgroundColor: cover.status === "accepted" ? C.greenBg : C.amberBg }}>
           <p style={{ margin: 0, flex: "1 1 200px", fontSize: 12.5, color: cover.status === "accepted" ? C.green : C.amber, fontWeight: 700 }}>
-            {cover.status === "accepted" ? `${cover.coverTeacherName} is covering this session` : `${cover.coverTeacherName} has been asked — waiting for an answer`}
+            {cover.status === "accepted" ? `${cover.coverTeacherName} is covering this session` : `${cover.coverTeacherName} has been asked. Waiting for an answer`}
           </p>
           {!past && <button type="button" disabled={cancel.isPending} onClick={cancelCover} style={{ ...button(false, cancel.isPending), color: "#B91C1C" }}>{cancel.isPending ? "Cancelling…" : cover.status === "pending" ? "Withdraw" : "Cancel cover"}</button>}
         </div>
@@ -104,7 +104,7 @@ export function CoverSection({ event, onDone }) {
         <AskForm event={event} onDone={onDone} onCancel={() => setAsking(false)} />
       ) : (
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <p style={{ margin: 0, flex: "1 1 220px", fontSize: 12.5, color: C.muted }}>Can't teach this one? Another educator can take it — they see it on their timetable, take attendance and mark it taught.</p>
+          <p style={{ margin: 0, flex: "1 1 220px", fontSize: 12.5, color: C.muted }}>Can't teach this one? Another educator can take it. They see it on their timetable, take attendance and mark it taught.</p>
           <button type="button" onClick={() => setAsking(true)} style={button(true)}>Ask someone to cover</button>
         </div>
       )}

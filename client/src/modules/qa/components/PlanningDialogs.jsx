@@ -33,7 +33,7 @@ export function HandOverDialog({ visit, onClose }) {
       <label htmlFor="qa-handover" style={label}>Who does it now</label>
       <select id="qa-handover" value={reviewerId} onChange={(e) => setReviewerId(e.target.value)} style={input}>
         <option value="">Choose someone…</option>
-        {options.map((r) => <option key={r.id} value={r.id}>{r.name} — {r.kind === "supervisor" ? "Supervisor" : "Admin"}</option>)}
+        {options.map((r) => <option key={r.id} value={r.id}>{r.name} · {r.kind === "supervisor" ? "Supervisor" : "Admin"}</option>)}
       </select>
     </Modal>
   );
@@ -78,7 +78,7 @@ export function BulkPlanDialog({ educators, mode = "visit", onClose }) {
           {result.results.map((r) => (
             <div key={r.teacherId} style={{ display: "flex", alignItems: "flex-start", gap: 8, fontSize: 13, color: T.ink }}>
               {r.ok ? <FiCheck size={15} color="#2e7db5" style={{ marginTop: 2 }} /> : <FiAlertCircle size={15} color="#B45309" style={{ marginTop: 2 }} />}
-              <span><strong>{r.name}</strong>{r.ok ? "" : <span style={{ color: T.inkMuted }}> — {r.error}</span>}</span>
+              <span><strong>{r.name}</strong>{r.ok ? "" : <span style={{ color: T.inkMuted }}> · {r.error}</span>}</span>
             </div>
           ))}
         </div>
@@ -114,10 +114,10 @@ export function BulkPlanDialog({ educators, mode = "visit", onClose }) {
             <label htmlFor="qa-bulk-reviewer" style={label}>Who does the QA</label>
             <select id="qa-bulk-reviewer" value={form.reviewerId} onChange={(e) => set("reviewerId")(e.target.value)} style={input}>
               <option value="">Each educator&apos;s own supervisor</option>
-              {reviewers.map((r) => <option key={r.id} value={r.id}>{r.name} — {r.kind === "supervisor" ? "Supervisor" : "Admin"}</option>)}
+              {reviewers.map((r) => <option key={r.id} value={r.id}>{r.name} · {r.kind === "supervisor" ? "Supervisor" : "Admin"}</option>)}
             </select>
             {!form.reviewerId && noSupervisor.length > 0 && (
-              <p style={{ ...hint, color: "#7A4F00" }}>{noSupervisor.length === 1 ? `${noSupervisor[0].name} has` : `${noSupervisor.length} of them have`} no supervisor — choose someone, or they&apos;ll be skipped.</p>
+              <p style={{ ...hint, color: "#7A4F00" }}>{noSupervisor.length === 1 ? `${noSupervisor[0].name} has` : `${noSupervisor.length} of them have`} no supervisor. Choose someone, or they&apos;ll be skipped.</p>
             )}
           </div>
         )}
@@ -149,7 +149,7 @@ export function BulkPlanDialog({ educators, mode = "visit", onClose }) {
           <div>
             <label htmlFor="qa-bulk-date" style={label}>Day of the visits</label>
             <input id="qa-bulk-date" type="date" value={form.scheduledDate} onChange={(e) => set("scheduledDate")(e.target.value)} style={{ ...input, width: "auto" }} />
-            <p style={hint}>The same target day for each — move any of them afterwards from the visit&apos;s page.</p>
+            <p style={hint}>The same target day for each. Move any of them afterwards from the visit&apos;s page.</p>
           </div>
         )}
       </div>

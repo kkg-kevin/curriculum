@@ -71,10 +71,10 @@ const ItemsService = {
         const uses = (await CourseInventoryLinkModel.countByInventoryItemId(id))
           + (await AssessmentInventoryLinkModel.countByInventoryItemId(id));
         if (uses > 0) {
-          throw httpError(409, `"${item.name}" is a material on ${uses} course${uses === 1 ? "" : "s"}/project${uses === 1 ? "" : "s"} — remove it there before moving it to Services`);
+          throw httpError(409, `"${item.name}" is a material on ${uses} course${uses === 1 ? "" : "s"}/project${uses === 1 ? "" : "s"}. Remove it there before moving it to Services`);
         }
         if (item.saleStatus === "for_sale") {
-          throw httpError(409, `"${item.name}" is for sale in the website Store — take it off sale before moving it to Services`);
+          throw httpError(409, `"${item.name}" is for sale in the website Store. Take it off sale before moving it to Services`);
         }
         patch = { ...withoutGoodsFields(patch), category: null, image: null, saleStatus: "internal", storeCategory: null };
       } else {

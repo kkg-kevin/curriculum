@@ -146,7 +146,7 @@ async function remove(ctx, id) {
   requireCreator(ctx);
   const c = await loadChallenge(ctx, id);
   const entries = await db("connect_challenge_entries").where({ challengeId: c.id }).count({ n: "*" }).first();
-  if (Number(entries?.n || 0) > 0) throw refuse(409, "Learners have entered this challenge — close it instead of deleting it.");
+  if (Number(entries?.n || 0) > 0) throw refuse(409, "Learners have entered this challenge. Close it instead of deleting it.");
   await db("connect_challenges").where({ id: c.id }).del();
   await S.log(ctx.ownerAdminId, ctx, "challenge_deleted", { targetType: "challenge", targetId: c.id, note: c.title });
   return { deleted: true };
@@ -191,7 +191,7 @@ async function saveEntry(ctx, id, entryId, input) {
   if (!onIt) throw refuse(404, "That entry isn't yours.");
   if (entry.status === "withdrawn") throw refuse(400, "This entry was withdrawn.");
   const open = R.challengeOpen({ ...c, startsOn: dateOnly(c.startsOn), endsOn: dateOnly(c.endsOn) }, kenyaToday());
-  if (!open) throw refuse(400, "This challenge has closed — entries can't be changed now.");
+  if (!open) throw refuse(400, "This challenge has closed. Entries can't be changed now.");
   S.checkLearnerText(ctx, input.title, input.description);
   const patch = { updatedAt: now() };
   if (input.title !== undefined) patch.title = input.title || null;

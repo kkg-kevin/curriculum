@@ -70,7 +70,7 @@ test("refusals are worded for the person registering", () => {
   assert.match(p({ entryType: "group", teamName: "", participants: [kid("A"), kid("B")] })[0], /name/);
   assert.match(p({ entryType: "group", teamName: "X", participants: [kid("A")] })[0], /2 to 4 members/);
   assert.match(p({ entryType: "group", teamName: "X", participants: [kid("A"), kid("B")] }, { t: track({ entry: { individual: true, group: false } }) })[0], /individuals only/);
-  assert.match(p({ entryType: "individual", participants: [kid("Old", "2000-01-01")] }, { t: track({ ageMax: 16 }) })[0], /is 26 — this track is for ages/);
+  assert.match(p({ entryType: "individual", participants: [kid("Old", "2000-01-01")] }, { t: track({ ageMax: 16 }) })[0], /is 26. This track is for ages/);
   assert.match(p({ entryType: "group", teamName: "X", participants: [kid("Sam"), kid("sam")] })[0], /listed twice/);
   assert.match(p({ entryType: "individual", participants: [kid("A")] }, { t: track({ registerUrl: "https://partner.example/form" }) })[0], /its own form/);
   assert.match(R.registrationProblems({ competition: open(), track: null, input: {}, today: TODAY })[0], /isn't part/);

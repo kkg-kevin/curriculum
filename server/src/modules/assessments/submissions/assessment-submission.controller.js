@@ -143,7 +143,7 @@ const openObservation = asyncHandler(async (req, res) => {
   await assertClassAccess(req, cls);
   const assessment = await AssessmentModel.findById(data.assessmentId);
   if (assessment?.type !== "observation") {
-    const err = new Error("Only a Teacher Observation is recorded this way — other assessments are issued");
+    const err = new Error("Only a Teacher Observation is recorded this way. Other assessments are issued");
     err.statusCode = 400;
     throw err;
   }
@@ -346,7 +346,7 @@ const getOrCreateSubmission = asyncHandler(async (req, res) => {
   }
   const assessment = await AssessmentModel.findById(issue.assessmentId);
   if (assessment?.type === "observation") {
-    const err = new Error("Teacher Observation assessments are recorded by your teacher — there's nothing here for you to start.");
+    const err = new Error("Teacher Observation assessments are recorded by your teacher. There's nothing here for you to start.");
     err.statusCode = 403;
     throw err;
   }

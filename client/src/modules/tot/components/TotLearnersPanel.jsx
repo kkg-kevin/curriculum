@@ -15,7 +15,7 @@ const T = { ink: "#111827", muted: "#6B7280", faint: "#9CA3AF", border: "#E5E7EB
 const pill = (bg, color, border) => ({ display: "inline-flex", alignItems: "center", gap: 5, padding: "3px 9px", borderRadius: 999, fontSize: 11.5, fontWeight: 700, background: bg, color, border: `1px solid ${border}`, whiteSpace: "normal", overflowWrap: "anywhere", minWidth: 0, maxWidth: "100%", boxSizing: "border-box" });
 
 const personName = (row) => [row.firstName, row.lastName].filter(Boolean).join(" ");
-const classSummary = (row) => row.classes.map((c) => `${c.curriculumName} · ${c.className} — ${c.hubName}${c.status === "active" ? "" : " · withdrawn"}`).join("; ");
+const classSummary = (row) => row.classes.map((c) => `${c.curriculumName} · ${c.className} · ${c.hubName}${c.status === "active" ? "" : " · withdrawn"}`).join("; ");
 
 function StatusPills({ row }) {
   const educatorStatus = row.educator?.status;
@@ -70,7 +70,7 @@ export default function TotLearnersPanel() {
           <div style={{ width: 56, height: 56, borderRadius: 14, background: T.tint, display: "grid", placeItems: "center", margin: "0 auto 14px", color: T.accent }}><FiBookOpen size={24} /></div>
           <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#374151" }}>{search ? "No TOT learners match this search" : "No TOT learners yet"}</p>
           <p style={{ margin: "6px auto 0", fontSize: 13, color: T.faint, maxWidth: 440, lineHeight: 1.6 }}>
-            {search ? "Try a different name." : "Educators show here once they're in training — enrolled from their educator page (Training (TOT)) or signed up for a TOT bootcamp on the website."}
+            {search ? "Try a different name." : "Educators show here once they're in training. Enrolled from their educator page (Training (TOT)) or signed up for a TOT bootcamp on the website."}
           </p>
         </div>
       ) : view === "list" ? (
@@ -159,7 +159,7 @@ export default function TotLearnersPanel() {
                   <span style={{ fontSize: 12, color: T.faint }}>Not in a TOT class</span>
                 ) : row.classes.map((c) => (
                   <span key={c.classId} style={pill(c.status === "active" ? T.tint : "#F3F4F6", c.status === "active" ? T.accent : T.muted, c.status === "active" ? T.tintBorder : T.border)}>
-                    {c.curriculumName} · {c.className} — {c.hubName}{c.status === "active" ? "" : " · withdrawn"}
+                    {c.curriculumName} · {c.className} · {c.hubName}{c.status === "active" ? "" : " · withdrawn"}
                   </span>
                 ))}
               </div>

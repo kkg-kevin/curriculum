@@ -175,14 +175,14 @@ export default function LogVisitModal({ hubId, learners, spaces, onClose }) {
               {logged.invoicedCount > 0 && (
                 <p style={{ margin: 0, fontSize: 14, color: "#15803D", lineHeight: 1.6, display: "flex", alignItems: "center", gap: 8 }}>
                   ✓ {logged.invoicedCount === logged.count
-                    ? `Billed — invoice${logged.invoicedCount === 1 ? "" : "s"} sent to the guardian.`
-                    : `${logged.invoicedCount} of ${logged.count} billed — invoice${logged.invoicedCount === 1 ? "" : "s"} sent to their guardian.`}
+                    ? `Billed. Invoice${logged.invoicedCount === 1 ? "" : "s"} sent to the guardian.`
+                    : `${logged.invoicedCount} of ${logged.count} billed. Invoice${logged.invoicedCount === 1 ? "" : "s"} sent to their guardian.`}
                 </p>
               )}
 
               {logged.unbilledCount > 0 && (
                 <p style={{ margin: 0, fontSize: 14, color: "#374151", lineHeight: 1.6 }}>
-                  {logged.unbilledCount} visit{logged.unbilledCount === 1 ? "" : "s"} couldn&rsquo;t be billed automatically (no guardian on file yet) — fix that and use <strong>Generate charges</strong> from this hub&rsquo;s finance page once ready.
+                  {logged.unbilledCount} visit{logged.unbilledCount === 1 ? "" : "s"} couldn&rsquo;t be billed automatically (no guardian on file yet). Fix that and use <strong>Generate charges</strong> from this hub&rsquo;s finance page once ready.
                 </p>
               )}
             </div>
@@ -198,7 +198,7 @@ export default function LogVisitModal({ hubId, learners, spaces, onClose }) {
         <div style={{ padding: "20px 24px", background: "linear-gradient(135deg,#1a3550 0%,#25476a 60%,#2e7db5 100%)", display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px" }}>
           <div>
             <h2 style={{ margin: 0, fontSize: "16px", fontWeight: "800", color: "#fff" }}>Log a Visit</h2>
-            <p style={{ margin: "4px 0 0", fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>Record who used a space — we&rsquo;ll bill it automatically right after.</p>
+            <p style={{ margin: "4px 0 0", fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>Record who used a space. We&rsquo;ll bill it automatically right after.</p>
           </div>
           <button type="button" onClick={onClose} style={{ background: "rgba(255,255,255,0.12)", border: "none", color: "#fff", cursor: "pointer", fontSize: "16px", lineHeight: 1, width: "26px", height: "26px", borderRadius: "8px" }}>×</button>
         </div>
@@ -251,7 +251,7 @@ export default function LogVisitModal({ hubId, learners, spaces, onClose }) {
                           space visit being billed. */}
                       {l.className && (
                         <span style={{ display: "block", fontSize: 11, color: "#6B7280", marginTop: 1 }}>
-                          {l.className}{l.courses?.length > 0 ? ` — ${l.courses.map((c) => c.name).join(", ")}` : ""}
+                          {l.className}{l.courses?.length > 0 ? ` · ${l.courses.map((c) => c.name).join(", ")}` : ""}
                         </span>
                       )}
                     </span>
@@ -260,7 +260,7 @@ export default function LogVisitModal({ hubId, learners, spaces, onClose }) {
                         will skip them until this is fixed, so flag it where it can be acted on
                         early rather than as a surprise later. */}
                     {!l.guardianEmail && (
-                      <span style={{ fontSize: 10.5, fontWeight: 700, color: "#B45309", flexShrink: 0, marginTop: 2 }} title="No guardian email on file — they'll be skipped when generating charges until this is added">
+                      <span style={{ fontSize: 10.5, fontWeight: 700, color: "#B45309", flexShrink: 0, marginTop: 2 }} title="No guardian email on file. They'll be skipped when generating charges until this is added">
                         no payer
                       </span>
                     )}
@@ -277,7 +277,7 @@ export default function LogVisitModal({ hubId, learners, spaces, onClose }) {
               <select style={inputStyle} value={spaceId} onChange={(e) => setSpaceId(e.target.value)}>
                 <option value="">Select a space…</option>
                 {spaces.map((s) => (
-                  <option key={s.id} value={s.id}>{s.name} — {s.pricingModel === "free" ? "Free" : `${fmt(s.rate)} ${s.priceUnit}`}</option>
+                  <option key={s.id} value={s.id}>{s.name} · {s.pricingModel === "free" ? "Free" : `${fmt(s.rate)} ${s.priceUnit}`}</option>
                 ))}
               </select>
             ) : (
@@ -286,7 +286,7 @@ export default function LogVisitModal({ hubId, learners, spaces, onClose }) {
               // through. "Change" hands control back to the dropdown for this session.
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "9px 11px", borderRadius: "9px", border: "1.5px solid #E5E7EB", background: "#F9FAFB" }}>
                 <span style={{ fontSize: "13.5px", color: "#111827", fontWeight: 600 }}>
-                  {space?.name} {space && (space.pricingModel === "free" ? "— Free" : `— ${fmt(space.rate)} ${space.priceUnit}`)}
+                  {space?.name} {space && (space.pricingModel === "free" ? "· Free" : `· ${fmt(space.rate)} ${space.priceUnit}`)}
                 </span>
                 <button type="button" onClick={() => setSpaceLocked(false)} style={{ background: "none", border: "none", color: "#25476a", fontSize: "12px", fontWeight: 700, fontFamily: "Inter, sans-serif", cursor: "pointer", flexShrink: 0 }}>
                   Change

@@ -240,7 +240,7 @@ export default function DashboardPage() {
               {assessmentsLoading ? (
                 <p style={{ margin: 0, fontSize: 13, color: T.inkFaint }}>Loading…</p>
               ) : pendingRows.length === 0 ? (
-                <p style={{ margin: 0, fontSize: 13, color: T.inkFaint }}>Nothing pending — you're all caught up.</p>
+                <p style={{ margin: 0, fontSize: 13, color: T.inkFaint }}>Nothing pending. You're all caught up.</p>
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                   {pendingRows.slice(0, 4).map(({ issue, assessment }) => {
@@ -297,7 +297,7 @@ export default function DashboardPage() {
               {assessmentsLoading ? (
                 <p style={{ margin: 0, fontSize: 12.5, color: T.inkFaint }}>Loading…</p>
               ) : recentlyGraded.length === 0 ? (
-                <p style={{ margin: 0, fontSize: 12.5, color: T.inkFaint }}>No feedback yet — graded work will show up here.</p>
+                <p style={{ margin: 0, fontSize: 12.5, color: T.inkFaint }}>No feedback yet. Graded work will show up here.</p>
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   {recentlyGraded.map(({ issue, assessment, submission }) => (

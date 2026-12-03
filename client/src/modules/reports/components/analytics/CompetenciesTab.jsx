@@ -81,7 +81,7 @@ function CompetencyCard({ c, groupLabel, links, filenameBase }) {
 
 export default function CompetenciesTab({ data, links }) {
   const h = data.headline;
-  if (!data.competencies.length) return <Card><Empty>No competency marks in this period — they come from marked work whose questions are linked to indicators. Try a longer period.</Empty></Card>;
+  if (!data.competencies.length) return <Card><Empty>No competency marks in this period. They come from marked work whose questions are linked to indicators. Try a longer period.</Empty></Card>;
   const totalPairs = Object.values(h.levels).reduce((s, n) => s + n, 0);
   const share = (key) => (totalPairs ? Math.round((h.levels[key] / totalPairs) * 100) : 0);
 

@@ -63,7 +63,7 @@ export default function SupervisorPage() {
     onError: (err) => toast.error(err?.response?.data?.message || "Couldn't save"),
   });
   const savePassword = () => update.mutate({ id, password }, {
-    onSuccess: () => { toast.success("Password changed — let them know"); setPassword(null); },
+    onSuccess: () => { toast.success("Password changed. Let them know"); setPassword(null); },
     onError: (err) => toast.error(err?.response?.data?.message || "Couldn't change the password"),
   });
   const saveEducators = (ids, message) => setEducators.mutate({ id, teacherIds: [...ids] }, {
@@ -118,7 +118,7 @@ export default function SupervisorPage() {
           </div>
           {canManage && <button type="button" onClick={() => setAssigning(new Set(current))} style={button("primary")}><FiUserPlus size={14} /> Choose educators</button>}
         </div>
-        {s.educatorList.length === 0 && <p style={{ margin: 0, padding: 18, fontSize: 13, color: T.inkMuted }}>No educators yet — choose the ones they&apos;ll look after.</p>}
+        {s.educatorList.length === 0 && <p style={{ margin: 0, padding: 18, fontSize: 13, color: T.inkMuted }}>No educators yet. Choose the ones they&apos;ll look after.</p>}
         {s.educatorList.map((e) => (
           <div key={e.id} style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", padding: "12px 18px", borderTop: "1px solid #F3F4F6" }}>
             <Avatar name={e.name} photo={e.photo} size={36} />
@@ -153,7 +153,7 @@ export default function SupervisorPage() {
       {password !== null && (
         <Modal title={`New password for ${s.name}`} onClose={() => setPassword(null)} width={460}>
           <input autoFocus type="text" value={password} onChange={(ev) => setPassword(ev.target.value)} placeholder="8 characters or more" style={field} />
-          <p style={{ margin: "8px 0 14px", fontSize: 12, color: T.inkMuted }}>{s.otherRoles.length ? "This is their one sign-in — the password changes for their other roles too." : "Share it with them; they can change it from My Profile."}</p>
+          <p style={{ margin: "8px 0 14px", fontSize: 12, color: T.inkMuted }}>{s.otherRoles.length ? "This is their one sign-in. The password changes for their other roles too." : "Share it with them; they can change it from My Profile."}</p>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
             <button type="button" onClick={() => setPassword(null)} style={button()}>Cancel</button>
             <button type="button" disabled={password.length < 8 || update.isPending} onClick={savePassword} style={button("primary")}>Save password</button>

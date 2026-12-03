@@ -19,7 +19,7 @@ export default function CertificateViewPage() {
     return <div style={{ padding: "60px 20px", textAlign: "center", color: T.inkFaint, fontSize: 14, fontFamily: "Inter, sans-serif" }}>Loading…</div>;
   }
   if (isError || !certificate) {
-    return <div style={{ padding: 40, fontFamily: "Inter, sans-serif", color: "#B91C1C" }}>We couldn't open this certificate. It may have been withdrawn — check your profile for your current certificates.</div>;
+    return <div style={{ padding: 40, fontFamily: "Inter, sans-serif", color: "#B91C1C" }}>We couldn't open this certificate. It may have been withdrawn. Check your profile for your current certificates.</div>;
   }
 
   const { title, partOf, heading } = certificateFields(certificate);

@@ -135,7 +135,7 @@ test("timetable planner: dates stay safe, hubs copy, conflicts are named", { ski
     assert.ok(saturday);
     assert.equal(saturday.courseName, "Python");
     assert.equal(saturday.hubName, hubA.name);
-    assert.equal(saturday.className, "Grade 5 — East");
+    assert.equal(saturday.className, "Grade 5 · East");
   });
 
   await t.test("the same course twice on one day is refused, and an end before a start", async () => {
@@ -182,7 +182,7 @@ test("timetable planner: dates stay safe, hubs copy, conflicts are named", { ski
     await db("teacher_availability_slots").insert({ id: id(), teacherId: amina.id, dayOfWeek: "friday", startTime: "08:00", endTime: "09:00", createdAt: now, updatedAt: now });
     const busy = await Planner.check(req, { classId: classB.id, courseId: other.id, teacherId: amina.id, days: ["saturday"], startTime: "09:30", endTime: "10:30" });
     assert.equal(busy.canSave, false);
-    assert.match(busy.blocks[0].message, /Amina Educator is teaching Grade 5 — East at Alpha/);
+    assert.match(busy.blocks[0].message, /Amina Educator is teaching Grade 5 · East at Alpha/);
     const close = await Planner.check(req, { classId: classB.id, courseId: other.id, teacherId: amina.id, days: ["saturday"], startTime: "10:15", endTime: "11:00" });
     assert.equal(close.canSave, true);
     assert.ok(close.warnings.some((w) => w.type === "travel" && /15 minutes/.test(w.message)), "under 30 minutes between hubs");
@@ -262,7 +262,7 @@ test("timetable planner: dates stay safe, hubs copy, conflicts are named", { ski
   await t.test("a room clash is named, and a hub login sees only its own hub", async () => {
     await TimetableService.createSlot({ classId: classC.id, courseId: other.id, roomId: room.id, teacherId: null, dayOfWeek: "friday", startTime: "11:00", endTime: "12:00" });
     const check = await Planner.check(req, { classId: classA.id, courseId: other.id, teacherId: null, roomId: room.id, days: ["friday"], startTime: "11:30", endTime: "12:30" });
-    assert.ok(check.blocks.some((b) => b.type === "room" && /Grade 5 — North at Beta/.test(b.message)));
+    assert.ok(check.blocks.some((b) => b.type === "room" && /Grade 5 · North at Beta/.test(b.message)));
     const hubReq = { user: { id: owner.id, role: "school" }, ownSchool: hubB };
     const view = await Planner.overview(hubReq);
     assert.deepEqual([...new Set(view.classes.map((c) => c.hubId))], [hubB.id]);

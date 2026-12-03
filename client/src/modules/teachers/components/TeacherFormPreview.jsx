@@ -133,7 +133,7 @@ export default function TeacherFormPreview() {
                 ))}
               </div>
             ) : (
-              <p style={{ margin: 0, fontSize: "13px", color: "#9CA3AF" }}>Unrestricted — can be assigned to any course</p>
+              <p style={{ margin: 0, fontSize: "13px", color: "#9CA3AF" }}>Unrestricted. Can be assigned to any course</p>
             )}
           </div>
 

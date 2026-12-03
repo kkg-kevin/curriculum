@@ -182,8 +182,8 @@ const SessionOccurrenceService = {
   async markTaught(occurrenceId, { actorId, note } = {}) {
     const occ = await SessionOccurrenceModel.findById(occurrenceId);
     if (!occ) notFound("Session occurrence not found");
-    if (occ.date > todayStr()) conflict("This session hasn't happened yet — it can't be marked as taught.");
-    if (occ.status === "cancelled") conflict("This session was cancelled — reopen it before marking it taught.");
+    if (occ.date > todayStr()) conflict("This session hasn't happened yet. It can't be marked as taught.");
+    if (occ.status === "cancelled") conflict("This session was cancelled. Reopen it before marking it taught.");
     return SessionOccurrenceModel.update(occurrenceId, {
       status: "taught",
       taughtAt: occ.taughtAt || new Date(),

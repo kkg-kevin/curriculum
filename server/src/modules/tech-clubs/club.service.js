@@ -109,7 +109,7 @@ async function resolvePackagePrice(ownerAdminId, packageId, requested, hubId, cu
   if (!price) {
     fail(pkg.allowExtraChildren
       ? `${pkg.name} takes up to ${pkg.maxChildren} children`
-      : `${pkg.name} covers ${childrenLabel(pkg.childrenIncluded)} — choose a larger package for more`);
+      : `${pkg.name} covers ${childrenLabel(pkg.childrenIncluded)}. Choose a larger package for more`);
   }
   return { packageId: pkg.id, ...price };
 }
@@ -187,7 +187,7 @@ async function raiseMembershipInvoice(membership, { periodStart, periodEnd, labe
     }, trx);
     await BillingModel.createItem({
       invoiceId: created.id, learnerId: null, courseId: null,
-      description: `${clubName} membership (${childrenLabel(membership.childCount)}) — ${what}`,
+      description: `${clubName} membership (${childrenLabel(membership.childCount)}): ${what}`,
       quantity, unitAmount: money(unitAmount), totalAmount: amount,
       metadata: { clubMembershipId: membership.id, packageId: membership.packageId, childCount: membership.childCount },
     }, trx);
@@ -230,7 +230,7 @@ const ClubService = {
   async deletePackage(ownerAdminId, id) {
     const existing = await ClubPackageModel.findById(id, ownerAdminId);
     if (!existing) fail("Package not found", 404);
-    if (await ClubPackageModel.countMemberships(id)) fail("Families are on this package — archive it instead so it stops being offered", 409);
+    if (await ClubPackageModel.countMemberships(id)) fail("Families are on this package. Archive it instead so it stops being offered", 409);
     await ClubPackageModel.delete(id);
     return { deleted: true };
   },
@@ -287,7 +287,7 @@ const ClubService = {
     if (existing.status === "pending" && updates.status === "active" && existing.signupInvoiceId) {
       const signupInvoice = await db("billing_invoices").where({ id: existing.signupInvoiceId }).first();
       if (signupInvoice && Number(signupInvoice.amountPaid) === 0 && signupInvoice.status !== "cancelled") {
-        fail("This family signed up on the website — use Approve payment to record their payment and activate them");
+        fail("This family signed up on the website. Use Approve payment to record their payment and activate them");
       }
     }
     const wantedPeriod = updates.billingPeriod || null;
@@ -349,7 +349,7 @@ const ClubService = {
     if (!child) fail("This child is not in this membership", 404);
     if (child.status === "active") return child;
     if ((await ClubMembershipModel.countActiveChildren(membershipId, ownerAdminId)) >= membership.childCount) {
-      fail("All the places in this package are filled — change the package or number of children first");
+      fail("All the places in this package are filled. Change the package or number of children first");
     }
     const updated = await ClubMembershipModel.updateChild(child.id, { status: "active" });
     await applyChildLink(membership, updated);

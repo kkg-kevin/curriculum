@@ -80,7 +80,7 @@ function registrationWindow(competition, today = kenyaToday()) {
 function registrationProblems({ competition, track, input, today = kenyaToday() }) {
   const problems = [];
   if (!track) return ["That track isn't part of this competition."];
-  if (track.registerUrl) return ["This track takes registrations on its own form — use its Register Now button."];
+  if (track.registerUrl) return ["This track takes registrations on its own form. Use its Register Now button."];
   const window = registrationWindow(competition, today);
   if (!window.open) return [window.reason];
   const entry = trackEntry(competition, track);
@@ -103,8 +103,8 @@ function registrationProblems({ competition, track, input, today = kenyaToday() 
     const who = people.length > 1 ? `${p.name || `Member ${i + 1}`}` : "The participant";
     const age = ageFrom(p.dateOfBirth, today);
     if (age === null) problems.push(`${who}: enter a real date of birth.`);
-    else if (ageMin != null && age < ageMin) problems.push(`${who} is ${age} — this track is for ages ${ageMin}${ageMax != null ? `–${ageMax}` : "+"}.`);
-    else if (ageMax != null && age > ageMax) problems.push(`${who} is ${age} — this track is for ages ${ageMin != null ? `${ageMin}–` : "up to "}${ageMax}.`);
+    else if (ageMin != null && age < ageMin) problems.push(`${who} is ${age}. This track is for ages ${ageMin}${ageMax != null ? `–${ageMax}` : "+"}.`);
+    else if (ageMax != null && age > ageMax) problems.push(`${who} is ${age}. This track is for ages ${ageMin != null ? `${ageMin}–` : "up to "}${ageMax}.`);
     const key = String(p.name || "").trim().toLowerCase();
     if (key && names.has(key)) problems.push(`${p.name} is listed twice.`);
     names.add(key);

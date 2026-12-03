@@ -7,8 +7,8 @@ const { renderEmail } = require("../../shared/mail/mail.layout");
 const { MAIL_BRAND_NAME } = require("../../config/env");
 
 const ACK_SUBJECT = {
-  enroll: `We got your enrolment interest — ${MAIL_BRAND_NAME}`,
-  contact: `We got your message — ${MAIL_BRAND_NAME}`,
+  enroll: `We got your enrolment interest · ${MAIL_BRAND_NAME}`,
+  contact: `We got your message · ${MAIL_BRAND_NAME}`,
 };
 
 function ackBody(lead) {
@@ -20,7 +20,7 @@ function ackBody(lead) {
     tone: "success", icon: "check", eyebrow: "Enquiry received",
     heading: enroll ? "We got your enrolment interest" : "We got your message",
     greeting: `Hi ${lead.name},`,
-    paragraphs: [body, `— The ${MAIL_BRAND_NAME} team`],
+    paragraphs: [body, `The ${MAIL_BRAND_NAME} team`],
     preview: body,
     footerNote: `You're receiving this email because you contacted ${MAIL_BRAND_NAME} through our website.`,
   });
@@ -55,7 +55,7 @@ async function sendLeadReply(lead, { subject, body }) {
   });
   return sendMail({
     to: lead.email,
-    subject: subject || `Re: your enquiry — ${MAIL_BRAND_NAME}`,
+    subject: subject || `Re: your enquiry: ${MAIL_BRAND_NAME}`,
     text,
     html,
   });

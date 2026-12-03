@@ -29,14 +29,14 @@ test("a percentage of the course's sessions, rounded up", () => {
   assert.equal(requiredCoverage({ advanceCoveragePercent: 25 }, 10), 3);
   const before = figures(2, { advanceCoveragePercent: 25 });
   assert.equal(before.canRequestAdvance, false);
-  assert.match(before.advanceBlocked, /once 3 of this course's 10 sessions are delivered — 1 more to go/);
+  assert.match(before.advanceBlocked, /once 3 of this course's 10 sessions are delivered. 1 more to go/);
   assert.equal(figures(3, { advanceCoveragePercent: 25 }).canRequestAdvance, true);
 });
 
 test("a number of delivered sessions", () => {
   const before = figures(3, { advanceCoverageSessions: 4 });
   assert.equal(before.advanceMinSessions, 4);
-  assert.match(before.advanceBlocked, /once 4 of this course's 10 sessions are delivered — 1 more to go/);
+  assert.match(before.advanceBlocked, /once 4 of this course's 10 sessions are delivered. 1 more to go/);
   assert.equal(figures(4, { advanceCoverageSessions: 4 }).canRequestAdvance, true);
 });
 

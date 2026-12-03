@@ -86,7 +86,7 @@ function NotOnYet({ firstName }) {
         <h1 style={{ margin: "6px 0 8px", fontSize: 28 }}>Learn together. Build together. Innovate together.</h1>
         <p style={{ margin: 0, opacity: 0.92, lineHeight: 1.6 }}>
           Connect is where Digifunzi learners share what they make, ask for help, join communities like Robotics or Python,
-          team up on projects and take on challenges — and it stays yours after your classes and bootcamps end.
+          team up on projects and take on challenges, and it stays yours after your classes and bootcamps end.
         </p>
       </div>
       <div style={{ ...card, marginTop: 14, lineHeight: 1.6 }}>

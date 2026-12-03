@@ -54,7 +54,7 @@ export default function GeneralEventsSection() {
         <div style={{ minWidth: 0 }}>
           <h2 style={{ margin: "0 0 3px", fontSize: 17, fontWeight: 800, color: BRAND.ink }}>General events</h2>
           <p style={{ margin: 0, fontSize: 12.5, color: BRAND.muted, lineHeight: 1.5, maxWidth: 620 }}>
-            Events anyone can come to — a bootcamp showcase, an open day, a talk. They&rsquo;re on the website with a pop-up, everyone signed in sees a pop-up, and every person who registers lands in Enquiries.
+            Events anyone can come to. A bootcamp showcase, an open day, a talk. They&rsquo;re on the website with a pop-up, everyone signed in sees a pop-up, and every person who registers lands in Enquiries.
           </p>
         </div>
         {canCreate && (
@@ -91,7 +91,7 @@ export default function GeneralEventsSection() {
           <div>
             <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: BRAND.inkSoft }}>No general events yet</p>
             <p style={{ margin: "3px 0 0", fontSize: 13, color: BRAND.muted, lineHeight: 1.55 }}>
-              Make one for your next showcase or open day — people register on the website or from the pop-up.
+              Make one for your next showcase or open day. People register on the website or from the pop-up.
             </p>
           </div>
         </div>

@@ -69,7 +69,7 @@ const items = [
 
 async function run() {
   if (!env.PUBLIC_CONTENT_ADMIN_ID) {
-    console.error("PUBLIC_CONTENT_ADMIN_ID is not set in server/.env — cannot seed.");
+    console.error("PUBLIC_CONTENT_ADMIN_ID is not set in server/.env. Cannot seed.");
     process.exitCode = 1;
     return;
   }
@@ -78,7 +78,7 @@ async function run() {
   // (exactly what happened the first time this script ran against a since-removed admin id).
   const owner = await db("users").where({ id: env.PUBLIC_CONTENT_ADMIN_ID, role: "admin" }).first();
   if (!owner) {
-    console.error(`PUBLIC_CONTENT_ADMIN_ID (${env.PUBLIC_CONTENT_ADMIN_ID}) does not match any admin user — cannot seed.`);
+    console.error(`PUBLIC_CONTENT_ADMIN_ID (${env.PUBLIC_CONTENT_ADMIN_ID}) does not match any admin user. Cannot seed.`);
     process.exitCode = 1;
     return;
   }
@@ -90,7 +90,7 @@ async function run() {
     structureType: "structured",
     description:
       "A short, auto-graded diagnostic used to place a learner at the right starting course in a Robotics-style pathway.",
-    instructions: "Answer as many as you can — there is no time limit and no wrong-answer penalty.",
+    instructions: "Answer as many as you can. There is no time limit and no wrong-answer penalty.",
     items,
   });
 

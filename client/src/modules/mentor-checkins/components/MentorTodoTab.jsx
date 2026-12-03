@@ -99,7 +99,7 @@ export default function MentorTodoTab({ todo, isLoading, base, canManage }) {
         </TodoSection>
       )}
       <TodoSection icon={FiEdit3} title="Reports overdue" count={todo.reports.length}
-        hint="Check-ins that have happened with no report yet — grouped by educator. Remind them, or mark one missed if it didn't happen."
+        hint="Check-ins that have happened with no report yet. Grouped by educator. Remind them, or mark one missed if it didn't happen."
         empty="Every check-in that has happened is written up.">
         {byEducator.map(([name, list]) => (
           <div key={name}>

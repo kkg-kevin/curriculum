@@ -126,7 +126,7 @@ export default function ProspectPage() {
           <strong style={{ color: BRAND.goldText, display: "flex", gap: 8, alignItems: "center" }}><FiAlertCircle /> Possible match to decide</strong>
           <span style={{ fontSize: 14, color: BRAND.goldText }}>
             {p.possibleMatch.parent?.name} signed up for {p.possibleMatch.programmeLabel} on {formatDay(p.possibleMatch.at)}
-            {[p.possibleMatch.parent?.phone, p.possibleMatch.parent?.email].filter(Boolean).length ? ` (${[p.possibleMatch.parent?.phone, p.possibleMatch.parent?.email].filter(Boolean).join(" · ")})` : ""} — the same parent name, but a different phone or email.
+            {[p.possibleMatch.parent?.phone, p.possibleMatch.parent?.email].filter(Boolean).length ? ` (${[p.possibleMatch.parent?.phone, p.possibleMatch.parent?.email].filter(Boolean).join(" · ")})` : ""}. The same parent name, but a different phone or email.
           </span>
           <span style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <button type="button" style={primary} disabled={decide.isPending} onClick={async () => { if (await askConfirm(p.team ? { title: "Same family?", message: `${p.parentName} is marked signed up. Nobody earns: they're our team's own family.`, confirmLabel: "Mark signed up" } : { title: "Credit this sign-up?", message: `${p.possibleMatch.parent?.name}'s sign-up becomes ${p.affiliate?.name}'s referral, and they earn when the family pays.`, confirmLabel: "Credit it" })) decide.mutate(true); }}><FiCheck size={14} /> {p.team ? "Same family: mark signed up" : "Same family: credit it"}</button>
@@ -162,7 +162,7 @@ export default function ProspectPage() {
               {p.team ? "Our team (no affiliate earns from this family)" : p.affiliate ? <>{p.affiliate.name} <span style={{ color: BRAND.muted }}>· {p.affiliate.code}</span>{p.affiliate.status !== "active" && <span style={{ ...pill("neutral"), marginLeft: 6 }}>{p.affiliate.status}</span>}</> : "—"}
             </Row>
             <Row icon={FiCalendar} label="Added">{formatDay(p.createdAt)} · {SOURCE[p.source] || "Added"}{p.createdByName ? ` (${p.createdByName})` : ""}</Row>
-            <Row icon={FiClock} label={open ? "Claim ends" : "Claim"}>{open && p.team ? "No end date: the family stays ours until they sign up" : open ? `${formatDay(p.expiresAt)} — ${p.state.daysLeft} ${p.state.daysLeft === 1 ? "day" : "days"} left (claims last ${p.claimDays} days)` : p.closedReason || p.state.label}</Row>
+            <Row icon={FiClock} label={open ? "Claim ends" : "Claim"}>{open && p.team ? "No end date: the family stays ours until they sign up" : open ? `${formatDay(p.expiresAt)} · ${p.state.daysLeft} ${p.state.daysLeft === 1 ? "day" : "days"} left (claims last ${p.claimDays} days)` : p.closedReason || p.state.label}</Row>
             <Row icon={FiMessageSquare} label="Invited">{p.invitedAt ? `${formatDay(p.invitedAt)}${p.inviteCount > 1 ? ` · ${p.inviteCount} times` : ""}` : "Not yet"}</Row>
             <Row icon={FiFlag} label="Status changes">
               {p.stageHistory?.length ? (
@@ -217,7 +217,7 @@ export default function ProspectPage() {
           {keepsDetails && (
             <form onSubmit={(e) => { e.preventDefault(); if (note.trim()) addNote.mutate(); }} style={{ display: "grid", gap: 8 }}>
               <label htmlFor="pr-note" style={{ fontSize: 13, fontWeight: 700, color: BRAND.inkSoft }}>Add a follow-up note</label>
-              <textarea id="pr-note" rows={3} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Called 24 Nov — mum wants weekend classes, will decide after school closes." style={{ ...input, resize: "vertical" }} />
+              <textarea id="pr-note" rows={3} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Called 24 Nov. Mum wants weekend classes, will decide after school closes." style={{ ...input, resize: "vertical" }} />
               <div style={{ display: "flex", gap: 8, justifyContent: "space-between", alignItems: "center", flexWrap: "wrap" }}>
                 <span style={{ fontSize: 12, color: BRAND.muted }}>Only our team sees these notes.</span>
                 <button type="submit" style={{ ...primary, opacity: note.trim() ? 1 : 0.6 }} disabled={!note.trim() || addNote.isPending}>{addNote.isPending ? "Saving…" : "Add note"}</button>

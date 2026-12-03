@@ -23,7 +23,7 @@ function normalizePhone(value) {
   const raw = String(value ?? "").trim();
   if (!raw) return { value: "" };
   if (/^\d+(\.\d+)?e\+?\d+$/i.test(raw)) {
-    return { error: `Guardian phone "${raw}" was turned into a number by Excel — format the column as Text and type the number again` };
+    return { error: `Guardian phone "${raw}" was turned into a number by Excel. Format the column as Text and type the number again` };
   }
   if (/[^\d\s+()\-./]/.test(raw)) return { error: `Guardian phone "${raw}" isn't a phone number` };
   const plus = raw.startsWith("+");
@@ -71,7 +71,7 @@ function parseDateOfBirth(value, today = new Date()) {
     const date = new Date(Date.UTC(1899, 11, 30) + Number(raw) * 86400000);
     out = date.toISOString().slice(0, 10);
   }
-  if (!out) return { error: `Date of birth "${raw}" isn't a date we can read — use YYYY-MM-DD, e.g. 2015-03-12` };
+  if (!out) return { error: `Date of birth "${raw}" isn't a date we can read. Use YYYY-MM-DD, e.g. 2015-03-12` };
   const todayIso = today.toISOString().slice(0, 10);
   if (out > todayIso) return { error: `Date of birth ${out} is in the future` };
   if (out < "1900-01-01") return { error: `Date of birth ${out} is too long ago` };
@@ -110,7 +110,7 @@ function cleanImportRow(raw) {
     if (dob.error) errors.push(dob.error); else row.dateOfBirth = dob.value;
   }
   if (row.guardianEmail) row.guardianEmail = String(row.guardianEmail).toLowerCase();
-  if (isTemplateExample(row)) errors.push("This is the template's example row — delete it before importing");
+  if (isTemplateExample(row)) errors.push("This is the template's example row. Delete it before importing");
   return { row, errors };
 }
 

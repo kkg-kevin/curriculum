@@ -377,19 +377,19 @@ function friendlyDay(day) {
 
 function nextSteps(parts, { open = [], missed = [] } = {}) {
   const steps = [];
-  for (const t of open.slice(0, 2)) steps.push({ kind: "hand_in", text: `Hand in "${t.name}"${t.dueDate ? ` by ${friendlyDay(t.dueDate)}` : ""} — on-time work and marks both count.` });
-  if (missed.length) steps.push({ kind: "catch_up", text: `Ask your educator about ${missed.length === 1 ? `"${missed[0].name}"` : `${missed.length} missed pieces of work`} — catching up lifts your score.` });
+  for (const t of open.slice(0, 2)) steps.push({ kind: "hand_in", text: `Hand in "${t.name}"${t.dueDate ? ` by ${friendlyDay(t.dueDate)}` : ""}. On-time work and marks both count.` });
+  if (missed.length) steps.push({ kind: "catch_up", text: `Ask your educator about ${missed.length === 1 ? `"${missed[0].name}"` : `${missed.length} missed pieces of work`}. Catching up lifts your score.` });
   const weakest = PARTS.filter((p) => parts[p.key] != null && p.key !== "growth").sort((a, b) => parts[a.key] - parts[b.key])[0];
   if (weakest && parts[weakest.key] < 80) {
     const tips = {
       achievement: "Read the feedback on your marked work and practise the parts you found hard.",
-      attendance: "Come to every session — attendance is part of your score.",
-      onTime: "Hand work in before its due date — it counts every time.",
-      competencies: "Practise the skills where your level is lowest — they show on your profile.",
+      attendance: "Come to every session. Attendance is part of your score.",
+      onTime: "Hand work in before its due date. It counts every time.",
+      competencies: "Practise the skills where your level is lowest. They show on your profile.",
     };
     steps.push({ kind: "improve", part: weakest.key, text: tips[weakest.key] });
   }
-  if (!steps.length) steps.push({ kind: "keep_going", text: "Keep doing what you're doing — come to every session and hand work in on time." });
+  if (!steps.length) steps.push({ kind: "keep_going", text: "Keep doing what you're doing. Come to every session and hand work in on time." });
   return steps.slice(0, 3);
 }
 

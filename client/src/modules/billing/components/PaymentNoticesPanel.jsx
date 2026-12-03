@@ -57,7 +57,7 @@ function Actions({ notice }) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 10 }}>
-      {!payable && <div style={{ fontSize: 12, color: "#6B7280" }}>The invoice is {notice.invoice ? notice.invoice.status.replace(/_/g, " ") : "gone"} — there's nothing left to put this on. Reject it if the family needs telling.</div>}
+      {!payable && <div style={{ fontSize: 12, color: "#6B7280" }}>The invoice is {notice.invoice ? notice.invoice.status.replace(/_/g, " ") : "gone"}. There's nothing left to put this on. Reject it if the family needs telling.</div>}
       {payable && <form
         onSubmit={async (e) => {
           e.preventDefault();
@@ -73,7 +73,7 @@ function Actions({ notice }) {
       {!payable && <button type="button" onClick={() => setRejecting((v) => !v)} style={{ ...subtleButton, alignSelf: "flex-start" }}>Reject</button>}
       {rejecting && (
         <form onSubmit={(e) => { e.preventDefault(); if (reason.trim().length >= 3) reject({ id: notice.id, reason: reason.trim() }); }} style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} placeholder="Why — the family sees this, e.g. no payment with this code" aria-label="Reason" style={{ ...inputStyle, width: 340, padding: "8px 10px" }} />
+          <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} placeholder="Why: the family sees this, e.g. no payment with this code" aria-label="Reason" style={{ ...inputStyle, width: 340, padding: "8px 10px" }} />
           <button type="submit" disabled={rejectPending || reason.trim().length < 3} style={{ ...buttonStyle, padding: "8px 12px", background: "#B91C1C" }}>{rejectPending ? "Saving…" : "Reject payment"}</button>
         </form>
       )}

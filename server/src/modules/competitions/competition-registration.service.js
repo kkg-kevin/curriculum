@@ -34,7 +34,7 @@ const parse = (v, fallback) => {
   try { return JSON.parse(v); } catch { return fallback; }
 };
 const shape = (row) => (row ? { ...row, participants: parse(row.participants, []), visitSource: parse(row.visitSource, null), amount: Number(row.amount) } : row);
-const competitionName = (c) => [c.name, c.edition].filter(Boolean).join(" — ");
+const competitionName = (c) => [c.name, c.edition].filter(Boolean).join(" · ");
 
 async function nextInvoiceNumber(trx) {
   const year = new Date().getFullYear();
@@ -53,11 +53,11 @@ async function invoiceHubFor(competition) {
 
 function leadMessage({ competition, registration }) {
   const lines = [
-    `Registered for ${competitionName(competition)} — ${registration.trackName} (${R.ENTRY_LABELS[registration.entryType]}).`,
+    `Registered for ${competitionName(competition)} · ${registration.trackName} (${R.ENTRY_LABELS[registration.entryType]}).`,
     registration.entryType === "group" ? `Team: ${registration.teamName} (${registration.participantCount} members)` : null,
     registration.organisation ? `School / organisation: ${registration.organisation}` : null,
     `${registration.entryType === "group" ? "Members" : "Participant"}: ${registration.participants.map((p) => `${p.name}${ageFrom(p.dateOfBirth) != null ? ` (${ageFrom(p.dateOfBirth)})` : ""}`).join(", ")}`,
-    `Registration ${registration.registrationNumber}${registration.amount > 0 ? ` — fee ${registration.currency} ${registration.amount}` : " — free"}.`,
+    `Registration ${registration.registrationNumber}${registration.amount > 0 ? `, fee ${registration.currency} ${registration.amount}` : ", free"}.`,
   ];
   return lines.filter(Boolean).join("\n");
 }
@@ -87,7 +87,7 @@ const CompetitionRegistrationService = {
     const amount = R.feeFor(entry, input.entryType);
     const currency = entry.currency || "KES";
     const hubId = amount > 0 ? await invoiceHubFor(competition) : null;
-    if (amount > 0 && !hubId) fail(503, "Registration isn't available just now — please contact us to register.");
+    if (amount > 0 && !hubId) fail(503, "Registration isn't available just now. Please contact us to register.");
 
     const participants = input.participants.map((p) => ({ name: p.name.trim(), dateOfBirth: p.dateOfBirth, school: (p.school || "").trim() }));
     const now = new Date();
@@ -118,7 +118,7 @@ const CompetitionRegistrationService = {
         visitSource: visitSource ? toJson(visitSource) : null,
       });
       if (amount > 0) {
-        const label = `${competitionName(competition)} — ${track.name} · ${input.entryType === "group" ? `Team ${input.teamName.trim()} (${participants.length} members)` : `Individual entry: ${participants[0].name}`}`;
+        const label = `${competitionName(competition)} · ${track.name} · ${input.entryType === "group" ? `Team ${input.teamName.trim()} (${participants.length} members)` : `Individual entry: ${participants[0].name}`}`;
         invoice = await BillingModel.createInvoice({
           invoiceNumber: await nextInvoiceNumber(trx),
           issuerType: "platform", issuerHubId: null, payerUserId: null, payerHubId: null,
@@ -162,7 +162,7 @@ const CompetitionRegistrationService = {
     await NotificationService._notify(competition.ownerAdminId, {
       type: "competition_registration",
       title: "New competition registration",
-      message: `${R.entryLabel(registration)} registered for ${name} — ${track.name}${amount > 0 ? ` (${currency} ${amount.toLocaleString("en-KE")} to pay)` : " (free)"}.`,
+      message: `${R.entryLabel(registration)} registered for ${name} · ${track.name}${amount > 0 ? ` (${currency} ${amount.toLocaleString("en-KE")} to pay)` : " (free)"}.`,
       payload: { route: `/competitions/${competition.id}?tab=registrations` },
       dedupeKey: `competition_registration:${registration.id}`,
       ownerAdminId: competition.ownerAdminId,
@@ -238,7 +238,7 @@ const CompetitionRegistrationService = {
       await NotificationService._notify(competition.ownerAdminId, {
         type: "competition_registration_paid",
         title: "Competition entry paid",
-        message: `${R.entryLabel(reg)} paid for ${name} — ${reg.trackName}. Their registration is confirmed.`,
+        message: `${R.entryLabel(reg)} paid for ${name} · ${reg.trackName}. Their registration is confirmed.`,
         payload: { route: `/competitions/${competition.id}?tab=registrations` },
         dedupeKey: `competition_registration_paid:${reg.id}`,
         ownerAdminId: competition.ownerAdminId,

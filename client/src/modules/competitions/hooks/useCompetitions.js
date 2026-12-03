@@ -20,7 +20,7 @@ export function useCancelCompetitionRegistration(id) {
     mutationFn: ({ registrationId, reason }) => competitionApi.cancelRegistration(id, registrationId, reason),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: COMPETITION_KEYS.registrations(id) });
-      toast.success("Registration cancelled — they've been emailed");
+      toast.success("Registration cancelled. They've been emailed");
     },
     onError: (err) => toast.error(err.response?.data?.message || err.message || "Couldn't cancel the registration"),
   });

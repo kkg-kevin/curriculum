@@ -100,7 +100,7 @@ function SubscriptionCard({ sub, plans, focused, onAction, busy }) {
             {/* A long plan name mustn't widen the row past a phone's edge: the dropdown shrinks to fit. */}
             <select value={planId} onChange={(e) => setPlanId(e.target.value)} style={{ ...btn, fontWeight: 600, paddingRight: 8, flex: "0 1 260px", width: 260, minWidth: 0, maxWidth: "100%", textOverflow: "ellipsis" }} aria-label="Change plan">
               <option value="">Change plan…</option>
-              {otherPlans.map((o) => <option key={o.key} value={o.key}>{o.plan.name} — {periodLabel(o.billingPeriod)} · {pricePer(o.amount, o.billingPeriod)}</option>)}
+              {otherPlans.map((o) => <option key={o.key} value={o.key}>{o.plan.name} · {periodLabel(o.billingPeriod)} · {pricePer(o.amount, o.billingPeriod)}</option>)}
             </select>
             {planId && <button type="button" style={btn} disabled={busy} onClick={() => { const [packageId, billingPeriod] = planId.split("|"); onAction("plan", sub, { packageId, billingPeriod }); setPlanId(""); }}><FiRepeat size={13} /> From next period</button>}
           </span>
@@ -135,9 +135,9 @@ export default function PathwaySubscriptionsPage() {
       toast.success({
         invoice: result?.created === false ? "That period is already invoiced" : "Invoice raised and emailed",
         plan: "Plan changes from the next period",
-        paused: "Paused — courses locked, billing stopped",
+        paused: "Paused. Courses locked, billing stopped",
         cancelled: "Subscription cancelled",
-        active: "Switched back on — a new period's invoice is out if one was due",
+        active: "Switched back on. A new period's invoice is out if one was due",
       }[kind]);
     },
     onError: (err) => toast.error(errorOf(err, "Couldn't do that")),
@@ -160,7 +160,7 @@ export default function PathwaySubscriptionsPage() {
           <div style={{ minWidth: 0, maxWidth: 680 }}>
             <h1 style={{ margin: 0, fontSize: 22, fontWeight: 900 }}>Pathway subscriptions</h1>
             <p style={{ margin: "6px 0 0", fontSize: 13, color: "rgba(255,255,255,.8)", lineHeight: 1.6 }}>
-              Families paying for a website pathway every period. Paying opens every stage's courses — self-paced, no class needed; an unpaid period locks them after the grace days, keeping progress, until the family renews.
+              Families paying for a website pathway every period. Paying opens every stage's courses. Self-paced, no class needed; an unpaid period locks them after the grace days, keeping progress, until the family renews.
               Plans are in <Link to="/billing?tab=packages" style={{ color: "#9BD7F2", fontWeight: 700 }}>Billing → Packages</Link>.
             </p>
           </div>
@@ -187,7 +187,7 @@ export default function PathwaySubscriptionsPage() {
       {isLoading ? <p style={{ color: "#6B7280", fontSize: 13 }}>Loading…</p>
         : shown.length === 0
           ? <section style={{ ...card, padding: "28px 20px", textAlign: "center", color: "#6B7280", fontSize: 13 }}>
-              {subs.length === 0 ? "No pathway subscriptions yet. Create a plan in Billing → Packages → Pathways and tick “Show on the website” — families subscribe from the pathway's page." : "No subscriptions match."}
+              {subs.length === 0 ? "No pathway subscriptions yet. Create a plan in Billing → Packages → Pathways and tick “Show on the website”. Families subscribe from the pathway's page." : "No subscriptions match."}
             </section>
           : shown.map((sub) => <SubscriptionCard key={sub.id} sub={sub} plans={plans} focused={sub.id === focusId} onAction={onAction} busy={action.isPending} />)}
     </div>

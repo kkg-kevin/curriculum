@@ -58,7 +58,7 @@ export default function ClaimsReviewPage({ embedded = false }) {
         <div>
           {!embedded && <h1 style={{ margin: 0, fontSize: 26, fontWeight: 900, color: T.ink, letterSpacing: "-0.5px" }}>Educator Claims</h1>}
           <p style={{ margin: embedded ? 0 : "4px 0 0", fontSize: 13.5, color: T.inkMuted }}>
-            Payment requests from educators — approved by their supervisor, then paid by the admin. With no supervisor, the admin approves.
+            Payment requests from educators. Approved by their supervisor, then paid by the admin. With no supervisor, the admin approves.
           </p>
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>

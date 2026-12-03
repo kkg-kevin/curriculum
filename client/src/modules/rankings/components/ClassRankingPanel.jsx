@@ -48,7 +48,7 @@ export default function ClassRankingPanel({ classId }) {
   return (
     <section style={{ ...card, padding: 18, fontFamily: FONT, display: "grid", gap: 12, gridTemplateColumns: "100%" }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "baseline" }}>
-        <h3 style={cardHeading}><FiAward size={13} /> Class ranking{data ? ` — ${data.term.label}` : ""}</h3>
+        <h3 style={cardHeading}><FiAward size={13} /> Class ranking{data ? ` · ${data.term.label}` : ""}</h3>
         {data && <span style={{ fontSize: 12, color: BRAND.muted }}>Class average score {data.averages.score != null ? Math.round(data.averages.score) : "—"}</span>}
       </div>
       {isLoading && <p style={{ margin: 0, fontSize: 13, color: BRAND.muted }}>Working out the ranking…</p>}
@@ -59,7 +59,7 @@ export default function ClassRankingPanel({ classId }) {
             Learning Score out of 100 from this term's work: marked work {data.weights.achievement}%, attendance {data.weights.attendance}%, work on time {data.weights.onTime}%, growth {data.weights.growth}%, competencies {data.weights.competencies}% (a part with nothing yet is left out). A learner is ranked from {data.minMarked} marked pieces; places show once {data.minClass} learners are ranked.
             {" "}Learners and parents see their own place in the top half of the class, a band below it, and others by first name only.
           </p>
-          {!data.ranked && <p style={{ margin: 0, ...pill("waiting"), whiteSpace: "normal", borderRadius: 10, padding: "8px 12px", fontSize: 12.5 }}>Not ranked yet — {data.rankedCount} of {data.minClass} learners needed have {data.minMarked} marked pieces this term.</p>}
+          {!data.ranked && <p style={{ margin: 0, ...pill("waiting"), whiteSpace: "normal", borderRadius: 10, padding: "8px 12px", fontSize: 12.5 }}>Not ranked yet: {data.rankedCount} of {data.minClass} learners needed have {data.minMarked} marked pieces this term.</p>}
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 820 }}>
               <thead>

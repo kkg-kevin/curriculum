@@ -24,7 +24,7 @@ export default function TimetablePage() {
   // in timetable.service.js), each possibly on a different curriculum with its own independent
   // term calendar — this is what lets a break shown in the merged calendar below name which of
   // the learner's hubs it actually belongs to, rather than reading as if it applies to all of them.
-  const classNameById = new Map(enrolledHubs.map((h) => [h.class.id, `${h.class.gradeName}${h.class.streamName ? ` — ${h.class.streamName}` : ""}`]));
+  const classNameById = new Map(enrolledHubs.map((h) => [h.class.id, `${h.class.gradeName}${h.class.streamName ? ` · ${h.class.streamName}` : ""}`]));
   const classIdToHubId = new Map(enrolledHubs.map((h) => [h.class.id, h.id]));
 
   const [calendarRange, setCalendarRange] = useState(null);
@@ -82,7 +82,7 @@ export default function TimetablePage() {
         colorBy={enrolledHubs.length > 1 ? "hub" : "course"}
         resolveClassLabel={(classId) => classNameById.get(classId)}
         onRangeChange={onRangeChange}
-        emptyMessage="Nothing scheduled yet — your school hasn't published a timetable for your class."
+        emptyMessage="Nothing scheduled yet. Your school hasn't published a timetable for your class."
       />
     </div>
   );

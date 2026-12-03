@@ -18,7 +18,7 @@ const btn = { display: "inline-flex", alignItems: "center", gap: 7, padding: "9p
 const primary = { ...btn, background: BRAND.navy, borderColor: BRAND.navy, color: "#fff" };
 const input = { width: "100%", boxSizing: "border-box", padding: "9px 11px", borderRadius: 9, border: `1.5px solid ${BRAND.border}`, fontSize: 13.5, fontFamily: FONT, color: BRAND.ink, background: "#fff" };
 const STATE = { waiting: ["Waiting", "neutral"], available: ["Available", "good"], requested: ["Payout asked", "waiting"], paid: ["Paid", "strong"], cancelled: ["Cancelled", "danger"] };
-const REF_STATUS = { signed_up: ["Signed up — not paid yet", "waiting"], paid: ["Paying", "good"], cancelled: ["Not counted", "neutral"] };
+const REF_STATUS = { signed_up: ["Signed up, not paid yet", "waiting"], paid: ["Paying", "good"], cancelled: ["Not counted", "neutral"] };
 
 // The page fits whatever device it's opened on: class-based rules (global.css's phone rules only
 // rewrite inline grid styles) — figures two across on a phone, the share actions as equal,
@@ -96,16 +96,16 @@ function Stat({ label, value, note }) {
 
 function Share({ affiliate, kind }) {
   const qrRef = useRef(null);
-  const copy = async (text, what) => ((await copyText(text)) ? toast.success(what) : toast.error("Couldn't copy — press and hold to copy it"));
+  const copy = async (text, what) => ((await copyText(text)) ? toast.success(what) : toast.error("Couldn't copy. Press and hold to copy it"));
   const message = kind === "parent"
-    ? `I use Digifunzi for my children's digital skills — have a look: ${affiliate.link}  (or use my code ${affiliate.code} when you sign up)`
-    : `Digifunzi teaches children digital skills — coding, robotics and more. Have a look: ${affiliate.link}  (or use my code ${affiliate.code} when you sign up)`;
+    ? `I use Digifunzi for my children's digital skills. Have a look: ${affiliate.link}  (or use my code ${affiliate.code} when you sign up)`
+    : `Digifunzi teaches children digital skills. Coding, robotics and more. Have a look: ${affiliate.link}  (or use my code ${affiliate.code} when you sign up)`;
   // The device's own share sheet (WhatsApp, SMS, email, Telegram… whatever is on the phone).
   const shareNative = async () => {
     try {
       await navigator.share({ title: "Digifunzi", text: message });
     } catch (err) {
-      if (err?.name !== "AbortError") toast.error("Couldn't open sharing — copy the link instead");
+      if (err?.name !== "AbortError") toast.error("Couldn't open sharing. Copy the link instead");
     }
   };
   // The QR as a picture: shared straight to an app where the phone can share files, else saved.
@@ -170,12 +170,12 @@ function TeamCard({ team, programme }) {
   const share = programme.teamRate != null
     ? `${programme.teamRate}% of what ${programme.teamBasis === "commission" ? "each member earns" : "their families pay"}`
     : "a share of what their families pay";
-  const invite = `Join my Digifunzi affiliate team — earn when families you refer sign up and pay: ${team.recruitLink || ""}`;
+  const invite = `Join my Digifunzi affiliate team. Earn when families you refer sign up and pay: ${team.recruitLink || ""}`;
   return (
     <section style={{ ...card, padding: 18, display: "grid", gap: 12 }}>
       <h2 style={cardHeading}><FiUsers size={13} /> Your team</h2>
       <p style={{ margin: 0, fontSize: 13.5, color: BRAND.inkSoft, lineHeight: 1.55 }}>
-        You earn {share}, on top of what they earn — and you still earn from the families you refer yourself.
+        You earn {share}, on top of what they earn, and you still earn from the families you refer yourself.
         {team.earned > 0 ? <> Your team has earned you <strong>{formatKsh(team.earned)}</strong> so far.</> : null}
       </p>
       {team.recruitLink && (
@@ -217,9 +217,9 @@ function TeamCard({ team, programme }) {
 // below; the months before (as they stood when each ended). Shown once there's a target.
 const hasTarget = (s) => Boolean(s && (s.money?.target != null || s.families?.target != null));
 const PACE_LINE = {
-  met: "You've reached your target this month — well done.",
+  met: "You've reached your target this month. Well done.",
   on_track: "You're on track.",
-  behind: "You're a little behind an even pace — a few more shares this week will help.",
+  behind: "You're a little behind an even pace. A few more shares this week will help.",
 };
 
 function TargetCard({ targets }) {
@@ -242,7 +242,7 @@ function TargetCard({ targets }) {
             <TargetPill state={own.state} />
             <span>{PACE_LINE[own.state] || ""}{own.state !== "met" && toGo(own) ? ` ${toGo(own)}.` : ""}</span>
           </div>
-          {own.onTheWay > 0 && <p style={{ margin: 0, fontSize: 12.5, color: BRAND.muted }}>{own.onTheWay} {own.onTheWay === 1 ? "family has" : "families have"} signed up this month but not paid yet — they count once they pay.</p>}
+          {own.onTheWay > 0 && <p style={{ margin: 0, fontSize: 12.5, color: BRAND.muted }}>{own.onTheWay} {own.onTheWay === 1 ? "family has" : "families have"} signed up this month but not paid yet. They count once they pay.</p>}
         </>
       ) : <p style={{ margin: 0, fontSize: 13.5, color: BRAND.muted }}>No target of your own this month.</p>}
       {hasTarget(team) && (
@@ -271,7 +271,7 @@ function TargetCard({ targets }) {
           ))}
         </div>
       )}
-      <p style={{ margin: 0, fontSize: 12, color: BRAND.muted, lineHeight: 1.5 }}>Money counts every payment the families you referred make in the month; a family counts the month their first invoice is paid in full. The tick on each bar is where an even pace would be today. Targets track progress — your earnings are as before.</p>
+      <p style={{ margin: 0, fontSize: 12, color: BRAND.muted, lineHeight: 1.5 }}>Money counts every payment the families you referred make in the month; a family counts the month their first invoice is paid in full. The tick on each bar is where an even pace would be today. Targets track progress. Your earnings are as before.</p>
     </section>
   );
 }
@@ -289,7 +289,7 @@ function PayoutCard({ data }) {
   });
   const ask = useMutation({
     mutationFn: affiliatesApi.requestPayout,
-    onSuccess: (d) => { qc.setQueryData(["affiliates", "me"], d); toast.success("Payout asked for — our team will pay it"); },
+    onSuccess: (d) => { qc.setQueryData(["affiliates", "me"], d); toast.success("Payout asked for. Our team will pay it"); },
     onError: (err) => toast.error(errorOf(err)),
   });
   const changed = method !== affiliate.payoutMethod || (phone || "") !== (affiliate.payoutPhone || "") || (bank || "") !== (affiliate.payoutDetails || "");
@@ -337,7 +337,7 @@ export default function ReferEarnPage() {
   const { data, isLoading, error } = useQuery({ queryKey: ["affiliates", "me"], queryFn: affiliatesApi.mine });
   const join = useMutation({
     mutationFn: () => affiliatesApi.join(),
-    onSuccess: (d) => { qc.setQueryData(["affiliates", "me"], d); toast.success(d.affiliate?.status === "pending" ? "Thanks — our team will approve you shortly" : "You're in!"); },
+    onSuccess: (d) => { qc.setQueryData(["affiliates", "me"], d); toast.success(d.affiliate?.status === "pending" ? "Thanks. Our team will approve you shortly" : "You're in!"); },
     onError: (err) => toast.error(errorOf(err)),
   });
 
@@ -363,13 +363,13 @@ export default function ReferEarnPage() {
           <h2 style={{ margin: 0, fontSize: 18, fontWeight: 900, color: BRAND.ink }}>How it works</h2>
           <ol style={{ margin: 0, paddingLeft: 20, color: BRAND.inkSoft, fontSize: 14, lineHeight: 1.7 }}>
             <li>Join and get your own link and code.</li>
-            <li>Share them with families — on WhatsApp, at school, anywhere.</li>
+            <li>Share them with families. On WhatsApp, at school, anywhere.</li>
             <li>When a family signs up through you and pays, you earn. {programme.holdDays ? `Each amount can be paid out ${programme.holdDays} days later.` : ""}</li>
           </ol>
           {programme.enabled && programme.selfJoin && data.kind !== "other" ? (
             <div><button type="button" className="re-btn" style={primary} onClick={() => join.mutate()} disabled={join.isPending}>{join.isPending ? "Joining…" : "Join the referral programme"}</button></div>
           ) : (
-            <p style={{ margin: 0, fontSize: 13.5, color: BRAND.muted }}>Joining is by invitation for now — ask our team to add you.</p>
+            <p style={{ margin: 0, fontSize: 13.5, color: BRAND.muted }}>Joining is by invitation for now. Ask our team to add you.</p>
           )}
         </section>
       )}
@@ -377,7 +377,7 @@ export default function ReferEarnPage() {
       {affiliate?.status === "pending" && (
         <section style={{ ...card, padding: 18, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
           <span style={pill("waiting")}>Waiting for approval</span>
-          <span style={{ fontSize: 13.5, color: BRAND.inkSoft }}>Our team will approve you shortly — your link and code ({affiliate.code}) work from then.</span>
+          <span style={{ fontSize: 13.5, color: BRAND.inkSoft }}>Our team will approve you shortly. Your link and code ({affiliate.code}) work from then.</span>
         </section>
       )}
       {affiliate?.status === "suspended" && (
@@ -402,7 +402,7 @@ export default function ReferEarnPage() {
 
           <section style={{ ...card, padding: 18, display: "grid", gap: 10 }}>
             <h2 style={cardHeading}><FiCheckCircle size={13} /> Families you referred</h2>
-            {data.referrals.length === 0 ? <p style={{ margin: 0, fontSize: 13.5, color: BRAND.muted }}>No one yet — share your link to get started.</p> : (
+            {data.referrals.length === 0 ? <p style={{ margin: 0, fontSize: 13.5, color: BRAND.muted }}>No one yet. Share your link to get started.</p> : (
               <div style={{ display: "grid", gap: 8 }}>
                 {data.referrals.map((r) => (
                   <div key={r.id} className="re-row" style={{ padding: "10px 12px", borderRadius: 10, border: `1px solid ${BRAND.line}` }}>

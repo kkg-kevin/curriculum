@@ -349,7 +349,7 @@ const LeadService = {
     // A diagnostic lead has no email (name + phone only) — there's nothing to email a reply to.
     // The Enquiries UI hides the "Reply by email" tab for these, but guard the API too.
     if (!lead.email) {
-      const err = new Error("This enquiry has no email address — add a follow-up note instead, or call them.");
+      const err = new Error("This enquiry has no email address. Add a follow-up note instead, or call them.");
       err.statusCode = 400;
       throw err;
     }

@@ -16,7 +16,7 @@ function notAsParent(req, res, next) {
   return res.status(403).json({
     success: false,
     code: "PARENT_VIEW_ONLY",
-    message: `${name} does this on their own login — parents can follow the work and results but not do it for them.`,
+    message: `${name} does this on their own login. Parents can follow the work and results but not do it for them.`,
   });
 }
 

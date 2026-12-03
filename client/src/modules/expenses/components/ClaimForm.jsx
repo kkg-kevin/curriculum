@@ -82,7 +82,7 @@ function LineCard({ line, index, count, settings, categories, linkTypes, onChang
       </label>
 
       <div style={{ display: "grid", gap: 8, gridTemplateColumns: "100%" }}>
-        <span style={{ fontSize: 12.5, fontWeight: 700, color: BRAND.inkSoft }}>Proof — receipt, M-Pesa message screenshot or PDF <span style={{ fontWeight: 500, color: BRAND.muted }}>(optional)</span></span>
+        <span style={{ fontSize: 12.5, fontWeight: 700, color: BRAND.inkSoft }}>Proof: receipt, M-Pesa message screenshot or PDF <span style={{ fontWeight: 500, color: BRAND.muted }}>(optional)</span></span>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-start" }}>
           {line.files.map((f) => <ProofFile key={f.id} file={f} onRemove={() => onChange((l) => ({ ...l, files: l.files.filter((x) => x.id !== f.id) }))} />)}
           {line.uploading > 0 && <div style={{ width: 92, height: 92, borderRadius: 10, border: `1.5px dashed ${BRAND.border}`, display: "grid", placeItems: "center", fontSize: 11.5, color: BRAND.muted }}>Uploading…</div>}
@@ -95,7 +95,7 @@ function LineCard({ line, index, count, settings, categories, linkTypes, onChang
         </div>
         {noProof && (
           <label style={label}>No receipt? Say why <span style={{ fontWeight: 500, color: BRAND.muted }}>(optional)</span>
-            <input style={input} value={line.noReceiptReason} onChange={(e) => set("noReceiptReason", e.target.value)} placeholder="e.g. Matatu fare — no receipt given" maxLength={500} />
+            <input style={input} value={line.noReceiptReason} onChange={(e) => set("noReceiptReason", e.target.value)} placeholder="e.g. Matatu fare, no receipt given" maxLength={500} />
           </label>
         )}
       </div>
@@ -177,7 +177,7 @@ export default function ClaimForm({ claim, options, onClose, onSaved }) {
           </label>
           <label style={label}>Learning hub or school <span style={{ fontWeight: 500, color: BRAND.muted }}>(if it was for one)</span>
             <select style={input} value={hubId} onChange={(e) => setHubId(e.target.value)}>
-              <option value="">— Not for a particular hub —</option>
+              <option value="">Not for a particular hub</option>
               {hubs.some((h) => h.mine) && <optgroup label="Your hubs">{hubs.filter((h) => h.mine).map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</optgroup>}
               <optgroup label={hubs.some((h) => h.mine) ? "Other hubs" : "Hubs"}>{hubs.filter((h) => !h.mine).map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</optgroup>
             </select>

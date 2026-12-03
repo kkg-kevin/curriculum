@@ -46,7 +46,7 @@ export default function ChildLoginPage() {
             <p style={{ margin: "0 0 6px", fontSize: 13.5, color: T.inkMuted }}>Username</p>
             <p style={{ margin: "0 0 14px", fontSize: 20, fontWeight: 800, color: T.accent, letterSpacing: "0.02em" }}>{login.username}</p>
             <p style={{ margin: 0, fontSize: 13, color: T.inkMuted, lineHeight: 1.55 }}>
-              {child.firstName} signs in at <strong>{signInAt}</strong> with this username and their own password. Their login only ever shows their own work — not yours, and not their brothers&apos; or sisters&apos;.
+              {child.firstName} signs in at <strong>{signInAt}</strong> with this username and their own password. Their login only ever shows their own work, not yours, and not their brothers&apos; or sisters&apos;.
             </p>
           </>
         )}

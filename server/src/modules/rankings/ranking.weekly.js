@@ -17,7 +17,7 @@ function summaryOf(entry, data, standing, movement) {
   const name = entry.firstName || "Your child";
   const place = standing?.exact
     ? `, ${R.ordinal(standing.rank)} of ${standing.rankedCount}${movement > 0 ? ` (up ${movement})` : ""}`
-    : standing ? ` — ${standing.band.toLowerCase()}` : "";
+    : standing ? ` · ${standing.band.toLowerCase()}` : "";
   const step = R.nextSteps(entry.parts, { open: entry.open, missed: entry.missed })[0];
   return `${name} in ${data.className}: Learning Score ${Math.round(entry.score)} out of 100 (${R.levelOf(entry.score).label})${place}. Next step: ${step.text}`;
 }

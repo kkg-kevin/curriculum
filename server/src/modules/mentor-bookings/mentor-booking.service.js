@@ -511,7 +511,7 @@ const MentorBookingService = {
     const busy = await busyFor(teacher.id, learner.id, input.date, input.date);
     const slot = R.freeSlots({ windows, minutes, busy, noticeHours: settings.noticeHours, horizonDays: settings.horizonDays, from: input.date, to: input.date })
       .find((s) => s.startTime === input.startTime);
-    if (!slot) fail("That time isn't free any more — pick another", 409);
+    if (!slot) fail("That time isn't free any more. Pick another", 409);
 
     // Where: online, or a hub's space (its fee, unless the learner already has a desk there).
     let hub = null;
@@ -522,7 +522,7 @@ const MentorBookingService = {
       hub = (await bookableHubs(ownerAdminId)).find((h) => h.id === input.hubId);
       space = hub?.spaces.find((s) => s.id === input.spaceId);
       if (!hub || !space) fail("Choose one of the hub's spaces", 404);
-      if (await spaceFull(hub.id, space.id, slot, R.spaceCapacity(space))) fail(`${space.name} is full at that time — pick another time or space`, 409);
+      if (await spaceFull(hub.id, space.id, slot, R.spaceCapacity(space))) fail(`${space.name} is full at that time. Pick another time or space`, 409);
       const hasDesk = await db("learner_hub_links").where({ learnerId: learner.id, hubId: hub.id, status: "active" }).whereNotNull("spaceId").first("id");
       deskFee = hasDesk ? 0 : R.deskFeeFor(space, minutes);
     }
@@ -595,18 +595,18 @@ const MentorBookingService = {
             learnerId: learner.id, hubId: invoiceHubId, invoiceType: "mentor_booking", status: "issued",
             currency: "KES", subtotal: total, discount: 0, total, amountPaid: 0,
             periodStart: slot.date, periodEnd: slot.date, periodLabel: `Mentor session · ${slot.date} ${slot.startTime}`,
-            issuedAt: now, dueAt: holdExpiresAt, notes: `Pay by ${holdExpiresAt.toISOString().slice(0, 16).replace("T", " ")} UTC to keep this time — after that it's released.`,
+            issuedAt: now, dueAt: holdExpiresAt, notes: `Pay by ${holdExpiresAt.toISOString().slice(0, 16).replace("T", " ")} UTC to keep this time. After that it's released.`,
           }, trx);
           invoiceId = invoice.id;
           await BillingModel.createItem({
             invoiceId, learnerId: learner.id, courseId: course?.id || null,
-            description: `Mentor session with ${fullName(teacher)} — ${minutes} min, ${slot.date} ${slot.startTime}${included ? ` (included in ${allowance.pathwayName})` : ""}`,
+            description: `Mentor session with ${fullName(teacher)} · ${minutes} min, ${slot.date} ${slot.startTime}${included ? ` (included in ${allowance.pathwayName})` : ""}`,
             quantity: 1, unitAmount: mentorFee, totalAmount: mentorFee, metadata: { mentorBookingId: id, line: "mentor" },
           }, trx);
           if (deskFee > 0) {
             await BillingModel.createItem({
               invoiceId, learnerId: learner.id, courseId: null,
-              description: `${space.name} at ${hub.name} — ${minutes} min`,
+              description: `${space.name} at ${hub.name} · ${minutes} min`,
               quantity: 1, unitAmount: deskFee, totalAmount: deskFee, metadata: { mentorBookingId: id, line: "desk", hubId: hub.id, spaceId: space.id },
             }, trx);
           }
@@ -616,7 +616,7 @@ const MentorBookingService = {
         if (help) await trx(H).where({ id: help.id }).update({ status: "booked", bookingId: id, updatedAt: now });
       });
     } catch (err) {
-      if (err.code === "ER_DUP_ENTRY") fail("That time was just taken — pick another", 409);
+      if (err.code === "ER_DUP_ENTRY") fail("That time was just taken. Pick another", 409);
       throw err;
     }
     let booking = shapeRow(await db(B).where({ id }).first());
@@ -711,7 +711,7 @@ const MentorBookingService = {
     const b = await load(ctx, id);
     assertCanReschedule(ctx, b);
     const slot = (await openTimesFor(b, { from: date, to: date })).find((s) => s.startTime === startTime);
-    if (!slot) fail("That time isn't free any more — pick another", 409);
+    if (!slot) fail("That time isn't free any more. Pick another", 409);
     let changed = 0;
     try {
       changed = await db(B).where({ id, status: "confirmed" }).whereNotNull("clashAt").update({
@@ -719,7 +719,7 @@ const MentorBookingService = {
         clashAt: null, clashReason: null, remindedFor: null, updatedAt: new Date(),
       });
     } catch (err) {
-      if (err.code === "ER_DUP_ENTRY") fail("That time was just taken — pick another", 409);
+      if (err.code === "ER_DUP_ENTRY") fail("That time was just taken. Pick another", 409);
       throw err;
     }
     if (!changed) fail("This session no longer needs a new time", 409);
@@ -787,7 +787,7 @@ const MentorBookingService = {
     if (!["completed", "no_show"].includes(outcome)) fail("Say whether the session was held");
     if (!R.canMark(b)) fail(b.status === "confirmed" ? "You can say how it went once it has started" : "This booking can't be marked", 409);
     const text = String(note || "").trim();
-    if (outcome === "completed" && !text) fail("Write a short note for the family — what you covered and what to try next");
+    if (outcome === "completed" && !text) fail("Write a short note for the family. What you covered and what to try next");
     await db(B).where({ id }).update({ status: outcome, mentorNote: text.slice(0, 5000) || null, markedAt: new Date(), markedBy: req.user.id, updatedAt: new Date() });
     if (b.helpRequestId) await db(H).where({ id: b.helpRequestId }).update({ status: "closed", updatedAt: new Date() });
     const fresh = shapeRow(await db(B).where({ id }).first());
@@ -994,7 +994,7 @@ const MentorBookingService = {
       const inv = offsetInvoiceId ? await db("billing_invoices").where({ id: offsetInvoiceId, payerHubId: hubId }).whereIn("status", OPEN_INVOICE).first() : null;
       if (!inv) fail(`Choose one of ${hub.name}'s unpaid invoices for the credit`);
       const due = money(Number(inv.total) - Number(inv.amountPaid));
-      if (amount > due) fail(`The credit (KSh ${amount.toLocaleString("en-KE")}) is more than ${inv.invoiceNumber} still owes (KSh ${due.toLocaleString("en-KE")}) — choose another invoice, or pay it out.`);
+      if (amount > due) fail(`The credit (KSh ${amount.toLocaleString("en-KE")}) is more than ${inv.invoiceNumber} still owes (KSh ${due.toLocaleString("en-KE")}). Choose another invoice, or pay it out.`);
       await require("../billing/billing.service").applyPayment(inv.id, {
         amount, provider: "hub_settlement", paymentMethod: "hub_credit", providerReference: settlementId,
         recordedBy: req.user.id, idempotencyKey: `hub_settlement:${settlementId}`, notes: `Desk fees owed to ${hub.name} from mentor sessions`,

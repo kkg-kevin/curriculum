@@ -375,7 +375,7 @@ function CreateGroupForm({ curriculum, publishedGroup, onSave, onCancel, isPendi
       {periods.length > 0 && (
         <div style={card}>
           <h4 style={{ margin: "0 0 18px", fontSize: "14px", fontWeight: "700", color: "#111827", display: "flex", alignItems: "center", gap: "8px", paddingBottom: "14px", borderBottom: "1px solid #F3F4F6" }}>
-            <span style={badge}>2</span> Period Dates <span style={{ fontSize: "12px", fontWeight: "400", color: "#9CA3AF" }}>— optional, can be set later</span>
+            <span style={badge}>2</span> Period Dates <span style={{ fontSize: "12px", fontWeight: "400", color: "#9CA3AF" }}>(optional, can be set later)</span>
           </h4>
           <PeriodCarousel periods={periods} onChange={setPeriods} errors={errors.periods} />
         </div>
@@ -401,7 +401,7 @@ function EditVersionForm({ curriculum, sourceVersion, group, nextVersionNumber, 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", flexWrap: "wrap" }}>
           <div>
             <h2 style={{ margin: "0 0 3px", fontSize: "18px", fontWeight: "800", color: "#25476a" }}>
-              {group.label} — Version {nextVersionNumber}
+              {group.label} · Version {nextVersionNumber}
             </h2>
             <p style={{ margin: 0, fontSize: "12px", color: "#3B82F6" }}>
               Saves as a draft. The current published version stays live until you publish this.
@@ -442,7 +442,7 @@ function VersionView({ group, version, nextVersionNumber, onEdit, onPublish, isP
         <div style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 16px", backgroundColor: "#fff8e6", border: "1.5px solid #fcd97a", borderRadius: "12px" }}>
           <CheckCircleIcon sx={{ fontSize: 16, color: "#b07800" }} />
           <p style={{ margin: 0, fontSize: "12px", color: "#b07800", fontWeight: "500" }}>
-            This is the <strong>active version</strong> — currently in use for {group.label}.
+            This is the <strong>active version</strong>. Currently in use for {group.label}.
           </p>
         </div>
       )}
@@ -458,7 +458,7 @@ function VersionView({ group, version, nextVersionNumber, onEdit, onPublish, isP
         <div style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 16px", backgroundColor: "#F9FAFB", border: "1.5px solid #E5E7EB", borderRadius: "12px" }}>
           <ScheduleIcon sx={{ fontSize: 16, color: "#6B7280" }} />
           <p style={{ margin: 0, fontSize: "12px", color: "#6B7280", fontWeight: "500" }}>
-            This is a historical version — no longer in use.
+            This is a historical version. No longer in use.
           </p>
         </div>
       )}

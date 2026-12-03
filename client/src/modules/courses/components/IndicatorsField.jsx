@@ -125,7 +125,7 @@ export default function IndicatorsField({ name, label, hint, courseId }) {
       ) : competencies.length === 0 ? (
         <div style={{ padding: "12px 14px", backgroundColor: "#F9FAFB", border: "1.5px dashed #E5E7EB", borderRadius: "10px" }}>
           <p style={{ margin: 0, fontSize: "12.5px", color: "#6B7280" }}>
-            This course has no competencies attached yet — attach one from the course's Competencies tab to make its indicators available here.
+            This course has no competencies attached yet. Attach one from the course's Competencies tab to make its indicators available here.
           </p>
         </div>
       ) : allIndicators.length === 0 ? (

@@ -28,5 +28,5 @@ function useRoleMutation(mutationFn, success, failure) {
 }
 
 export const useCreateRole = () => useRoleMutation(accessApi.createRole, (role) => `Role "${role.name}" created`, "Could not create the role");
-export const useUpdateRole = () => useRoleMutation(({ id, ...data }) => accessApi.updateRole(id, data), "Role updated — staff get the change on their next action", "Could not update the role");
+export const useUpdateRole = () => useRoleMutation(({ id, ...data }) => accessApi.updateRole(id, data), "Role updated. Staff get the change on their next action", "Could not update the role");
 export const useDeleteRole = () => useRoleMutation(accessApi.deleteRole, "Role deleted", "Could not delete the role");

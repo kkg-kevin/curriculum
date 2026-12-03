@@ -34,9 +34,9 @@ export function voice(audience, firstName) {
 
 export function summarySentence(level, v, scope) {
   switch (level.key) {
-    case "strong": return `${v.did} really well in ${scope} — most of the work was right.`;
+    case "strong": return `${v.did} really well in ${scope}. Most of the work was right.`;
     case "track": return `${v.is} on track in ${scope}, with a few things still to firm up.`;
-    case "starting": return `${v.is} getting the hang of ${scope} — a bit more practice will help.`;
+    case "starting": return `${v.is} getting the hang of ${scope}. A bit more practice will help.`;
     default: return `${v.is} just starting out with ${scope}. Practising the points below will help.`;
   }
 }

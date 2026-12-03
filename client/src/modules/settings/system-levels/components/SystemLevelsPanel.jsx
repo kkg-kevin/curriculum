@@ -46,7 +46,7 @@ function LevelTile({ level, index, count, onRename, onMoveUp, onMoveDown, onDele
             type="button"
             className="stg-level-name"
             onClick={() => { setDraft(level.name); setEditing(true); }}
-            title={`${level.name} — click to rename`}
+            title={`${level.name}. Click to rename`}
             aria-label={`Level ${level.sequence}: ${level.name}. Rename`}
           >
             {level.name}
@@ -122,7 +122,7 @@ export default function SystemLevelsPanel() {
           </p>
           {showAbout && (
             <p style={{ margin: "6px 0 0", fontSize: "12px", color: "#6B7280", lineHeight: "1.6", maxWidth: "640px" }}>
-              The same position is recognised across different curricula whatever each one calls it (e.g. &quot;Grade 4&quot; vs &quot;Year 5&quot;) — each curriculum maps its grades onto these on its own Structure page. Click a level&apos;s name to rename it; point at it to move it earlier or later, or delete it.
+              The same position is recognised across different curricula whatever each one calls it (e.g. &quot;Grade 4&quot; vs &quot;Year 5&quot;). Each curriculum maps its grades onto these on its own Structure page. Click a level&apos;s name to rename it; point at it to move it earlier or later, or delete it.
             </p>
           )}
         </div>

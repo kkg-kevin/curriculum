@@ -184,7 +184,7 @@ function HubOverview() {
   if (isError || !analytics) {
     return (
       <div style={{ fontFamily: "Inter, sans-serif", ...cardStyle, padding: "16px 18px", border: "1px solid #FECACA", backgroundColor: "#FEF2F2", color: "#B91C1C", fontSize: 13 }}>
-        Couldn't load analytics — try refreshing the page.
+        Couldn't load analytics. Try refreshing the page.
       </div>
     );
   }
@@ -316,7 +316,7 @@ export default function ReportsPage() {
       level="hub"
       overview={<HubOverview />}
       onCertificates={() => navigate("/school-portal/reports/certificates")}
-      description={`How ${school?.name || "your hub"} is doing — logins, time to task, assessments, competencies and the learners who need help. Pick a tab, then narrow it with the filters.`}
+      description={`How ${school?.name || "your hub"} is doing. Logins, time to task, assessments, competencies and the learners who need help. Pick a tab, then narrow it with the filters.`}
     />
   );
 }

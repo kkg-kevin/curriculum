@@ -17,7 +17,7 @@ const input = { width: "100%", boxSizing: "border-box", padding: "9px 11px", bor
 const label = { display: "grid", gap: 5, fontSize: 12.5, fontWeight: 700, color: BRAND.inkSoft, minWidth: 0 };
 const hint = { margin: 0, fontSize: 12.5, color: BRAND.muted, lineHeight: 1.5 };
 const section = { ...card, padding: 18, display: "grid", gap: 12, gridTemplateColumns: "100%" };
-const NAME_STYLES = [["initial", "First name and initial — \"Amani K.\""], ["first", "First name only — \"Amani\""], ["anonymous", "No names — \"A classmate\""]];
+const NAME_STYLES = [["initial", "First name and initial (\"Amani K.\")"], ["first", "First name only (\"Amani\")"], ["anonymous", "No names (\"A classmate\")"]];
 
 export default function RankingSettingsPanel() {
   const qc = useQueryClient();
@@ -64,7 +64,7 @@ export default function RankingSettingsPanel() {
 
       <section style={section}>
         <h3 style={cardHeading}><FiSliders size={13} /> The Learning Score</h3>
-        <p style={hint}>How much each part counts. They needn&apos;t add up to 100 — each is its share of the total ({totalWeight}). A part with a weight of 0 isn&apos;t counted.</p>
+        <p style={hint}>How much each part counts. They needn&apos;t add up to 100. Each is its share of the total ({totalWeight}). A part with a weight of 0 isn&apos;t counted.</p>
         <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 150px), 1fr))" }}>
           {data.parts.map((p) => (
             <label key={p.key} style={label}>{p.label}
@@ -93,7 +93,7 @@ export default function RankingSettingsPanel() {
             </label>
           ))}
         </div>
-        <p style={hint}>Families only ever see the top three and the learners around their own child — never the bottom of the class.</p>
+        <p style={hint}>Families only ever see the top three and the learners around their own child, never the bottom of the class.</p>
       </section>
 
       <section style={section}>
@@ -134,7 +134,7 @@ export default function RankingSettingsPanel() {
       <section style={{ ...section, background: BRAND.canvas }}>
         <h3 style={cardHeading}><FiAward size={13} /> Badges learners can earn</h3>
         <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 4, fontSize: 13, color: BRAND.inkSoft }}>
-          {data.badges.map((b) => <li key={b.key}><strong>{b.label}</strong> — {b.description}</li>)}
+          {data.badges.map((b) => <li key={b.key}><strong>{b.label}</strong> · {b.description}</li>)}
         </ul>
         <p style={hint}>Each badge is earned once per class per period and announced to the learner and their parent.</p>
       </section>

@@ -89,7 +89,7 @@ const RemovalService = {
         results.push({ key: item.key, label: item.label, ok: true, to: name || null });
       } catch (err) {
         if (!err.statusCode || err.statusCode >= 500) console.error("[removals] transfer failed:", err);
-        results.push({ key: item.key, label: item.label, ok: false, message: err.statusCode && err.statusCode < 500 ? err.message : "Something went wrong handing this over — try again" });
+        results.push({ key: item.key, label: item.label, ok: false, message: err.statusCode && err.statusCode < 500 ? err.message : "Something went wrong handing this over. Try again" });
       }
     }
     return { kind, results, ...(await planFor(K, await K.load(req, id))) };

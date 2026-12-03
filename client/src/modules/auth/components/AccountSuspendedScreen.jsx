@@ -23,7 +23,7 @@ const COPY_BY_REASON = {
     heading: "your account is almost ready",
     badge: "Payment pending",
     intro: "just needs a payment confirmed before you can get started.",
-    dataBody: "Everything is ready and waiting — nothing has been lost.",
+    dataBody: "Everything is ready and waiting. Nothing has been lost.",
     contactTitle: "Complete your payment",
     contactBody: "Your account unlocks automatically as soon as your payment is confirmed. Contact the school if you've already paid and this hasn't updated yet.",
   },
@@ -33,7 +33,7 @@ const COPY_BY_REASON = {
     heading: "your account is paused",
     badge: "Payment overdue",
     intro: "is paused until an overdue payment is made.",
-    dataBody: "Everything is saved — paying switches it straight back on.",
+    dataBody: "Everything is saved. Paying switches it straight back on.",
     contactTitle: "Pay what's overdue",
     contactBody: "Access comes back automatically as soon as the payment is received. Contact the school if you've already paid and this hasn't updated yet.",
   },
@@ -168,14 +168,14 @@ function PendingPaymentPanel({ pendingPayment }) {
           {pendingPayment.kind === "overdue" ? (
             <p style={{ margin: 0, fontSize: 12.5, color: "#374151", lineHeight: 1.55 }}>
               Overdue{pendingPayment.overdueSince ? ` since ${new Date(`${pendingPayment.overdueSince}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : ""} on invoice {pendingPayment.invoiceNumber}.
-              {pendingPayment.payBy ? " Pay it by M-Pesa below and access comes back straight away." : " Pay it to the school — access comes back as soon as it's recorded."}
+              {pendingPayment.payBy ? " Pay it by M-Pesa below and access comes back straight away." : " Pay it to the school. Access comes back as soon as it's recorded."}
             </p>
           ) : pendingPayment.kind === "home_learning" || pendingPayment.kind === "tech_club" ? (
             <p style={{ margin: 0, fontSize: 12.5, color: "#374151", lineHeight: 1.55 }}>
               First month for {pendingPayment.itemName}{pendingPayment.invoiceNumber ? ` (invoice ${pendingPayment.invoiceNumber})` : ""}.
               {pendingPayment.invoiceId
-                ? " Pay by M-Pesa below and your family's logins unlock straight away — or pay in cash to our team and we'll approve it."
-                : " Pay in cash to our team — your family's logins unlock as soon as we approve the payment."}
+                ? " Pay by M-Pesa below and your family's logins unlock straight away, or pay in cash to our team and we'll approve it."
+                : " Pay in cash to our team. Your family's logins unlock as soon as we approve the payment."}
             </p>
           ) : (
             <p style={{ margin: 0, fontSize: 12.5, color: "#374151", lineHeight: 1.55 }}>

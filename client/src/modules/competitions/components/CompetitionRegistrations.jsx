@@ -92,10 +92,10 @@ function RegistrationRow({ reg, onCancel, cancelling }) {
                 {" "}· {money(reg.invoice.amountPaid, reg.currency)} of {money(reg.invoice.total, reg.currency)} paid
               </p>
             ) : (
-              <p style={{ margin: "0 0 4px", fontSize: 13, color: BRAND.muted }}>Free entry — no invoice</p>
+              <p style={{ margin: "0 0 4px", fontSize: 13, color: BRAND.muted }}>Free entry. No invoice</p>
             )}
             {reg.status === "cancelled" ? (
-              <p style={{ margin: "6px 0 0", fontSize: 12.5, color: BRAND.muted }}>Cancelled {day(reg.cancelledAt)}{reg.cancelReason ? ` — ${reg.cancelReason}` : ""}</p>
+              <p style={{ margin: "6px 0 0", fontSize: 12.5, color: BRAND.muted }}>Cancelled {day(reg.cancelledAt)}{reg.cancelReason ? ` · ${reg.cancelReason}` : ""}</p>
             ) : (
               <button type="button" disabled={cancelling} onClick={() => onCancel(reg)} style={{ marginTop: 8, padding: "6px 14px", borderRadius: 999, border: `1.5px solid ${BRAND.dangerBorder}`, background: "#fff", color: BRAND.danger, fontSize: 12, fontWeight: 700, fontFamily: "Inter, sans-serif", cursor: cancelling ? "default" : "pointer" }}>
                 Cancel registration
@@ -137,7 +137,7 @@ export default function CompetitionRegistrations({ competition }) {
     const reason = await askText({
       title: `Cancel ${reg.entryType === "group" ? `Team ${reg.teamName}` : reg.participants[0]?.name}'s registration?`,
       message: reg.invoice && reg.invoice.amountPaid > 0
-        ? "They've paid — the invoice stays as it is; arrange any refund separately. They're emailed that it's cancelled."
+        ? "They've paid. The invoice stays as it is; arrange any refund separately. They're emailed that it's cancelled."
         : "Its unpaid invoice is cancelled too. They're emailed that it's cancelled.",
       label: "Why (included in the email)",
       required: true,

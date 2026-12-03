@@ -37,7 +37,7 @@ function invoiceFor(claim) {
   const rateType = claim.rateType || "session";
   const rate = Number(claim.rate ?? claim.sessionRate) || 0;
   const where = [claim.className, claim.hubName].filter(Boolean).join(" · ");
-  const course = `${claim.courseName}${where ? ` — ${where}` : ""}`;
+  const course = `${claim.courseName}${where ? ` · ${where}` : ""}`;
   const amount = Number(claim.amount) || 0;
   const courseAmount = Number(claim.courseAmount) || 0;
 
@@ -64,7 +64,7 @@ function invoiceFor(claim) {
   }
 
   const notes = [
-    claim.claimNumber ? `Claim ${claim.claimNumber}.` : "Draft — the claim number is given when it is sent.",
+    claim.claimNumber ? `Claim ${claim.claimNumber}.` : "Draft. The claim number is given when it is sent.",
     claim.invoiceFilename ? `eTIMS invoice attached: ${claim.invoiceFilename}.` : "The eTIMS invoice is attached to the claim separately.",
     claim.note ? `Note: ${claim.note}` : null,
   ].filter(Boolean).join(" ");
@@ -72,7 +72,7 @@ function invoiceFor(claim) {
   return {
     invoiceNumber: claim.claimNumber || "DRAFT",
     status: claim.status === "draft" ? "draft" : "issued",
-    invoiceType: claim.type === "advance" ? "educator_claim_—_advance" : "educator_claim_—_full_payment",
+    invoiceType: claim.type === "advance" ? "educator_claim:_advance" : "educator_claim:_full_payment",
     issuedAt: claim.createdAt,
     dueAt: null,
     // A short label only — the meta row has narrow columns; the course is in the line itself.

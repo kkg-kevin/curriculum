@@ -18,7 +18,7 @@ export default function PasswordRevealDialog({ isOpen, password, subjectName, on
       toast.success("Password copied");
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error("Couldn't copy — select and copy manually");
+      toast.error("Couldn't copy. Select and copy manually");
     }
   };
 
@@ -50,7 +50,7 @@ export default function PasswordRevealDialog({ isOpen, password, subjectName, on
           Password set
         </h2>
         <p style={{ margin: "0 0 18px 0", fontSize: "14px", color: "#6B7280", lineHeight: "1.55" }}>
-          {subjectName ? `Share this with ${subjectName} now` : "Copy this now"} — for security it
+          {subjectName ? `Share this with ${subjectName} now` : "Copy this now"}. For security it
           won't be shown again. Coming back to this form later will always show a blank password field.
         </p>
 

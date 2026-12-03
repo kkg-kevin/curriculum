@@ -21,7 +21,7 @@ export default function MeetingActions({ m, canManage = true, only = null }) {
   const [moving, setMoving] = useState(false);
   const remind = useMentorMutation(() => mentorCheckinsApi.remind(m.id), (r) => (r.alreadyToday ? "Already reminded today" : r.who === "educators" ? "The educators have been reminded" : "The parent has been reminded"));
   const missed = useMentorMutation(() => mentorCheckinsApi.setMissed(m.id, true), "Marked missed");
-  const cancel = useMentorMutation(() => mentorCheckinsApi.cancelMeeting(m.id), "Check-in cancelled — the family has been told");
+  const cancel = useMentorMutation(() => mentorCheckinsApi.cancelMeeting(m.id), "Check-in cancelled. The family has been told");
   if (!canManage || m.roundCancelled) return null;
   const show = (key) => !only || only.includes(key);
   const target = reminderFor(m);

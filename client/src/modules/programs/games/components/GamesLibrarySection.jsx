@@ -52,7 +52,7 @@ export default function GamesLibrarySection() {
         <div>
           <h2 style={{ margin: "0 0 3px", fontSize: 17, fontWeight: 800, color: "#111827" }}>Games</h2>
           <p style={{ margin: 0, fontSize: 12.5, color: "#6B7280", lineHeight: 1.5, maxWidth: 560 }}>
-            The games and play that make a bootcamp more than lessons. Describe each one once here, then add it to any bootcamp — families see them on the bootcamp&rsquo;s page on the website.
+            The games and play that make a bootcamp more than lessons. Describe each one once here, then add it to any bootcamp. Families see them on the bootcamp&rsquo;s page on the website.
           </p>
         </div>
         <button

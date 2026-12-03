@@ -49,7 +49,7 @@ const EducatorEnrollmentService = {
     // admin's login is never turned into an educator's from a public form.
     const existingLogin = await parentLoginFor(email, data.password);
     if (existingLogin && ["admin", "curriculumAdmin"].includes(existingLogin.role)) {
-      fail("This email belongs to an administrator account — enrol with another email.", 409);
+      fail("This email belongs to an administrator account. Enrol with another email.", 409);
     }
 
     const price = resolveEffectiveBootcampPrice(bootcamp);
@@ -64,8 +64,8 @@ const EducatorEnrollmentService = {
     const placeHere = existingTrainee ? await db("learner_hub_links").where({ learnerId: existingTrainee.id, hubId: offering.hubId }).first() : null;
     if (placeHere && placeHere.status === "active") {
       fail(placeHere.classId === classId
-        ? "You're already enrolled in this training — sign in and open it as TOT learner."
-        : "You're already training at this hub — contact the hub to change your class.", 409);
+        ? "You're already enrolled in this training. Sign in and open it as TOT learner."
+        : "You're already training at this hub. Contact the hub to change your class.", 409);
     }
     let learner;
     try {
@@ -117,7 +117,7 @@ const EducatorEnrollmentService = {
       learnerName: name,
       interestedIn: "bootcamp",
       referenceId: slugify(bootcamp.name) || "bootcamp",
-      message: [`Educator (training of trainers)`, data.organisation ? `teaches at ${data.organisation}` : null, data.attemptId ? `Diagnostic attempt: ${data.attemptId}` : null].filter(Boolean).join(" — "),
+      message: [`Educator (training of trainers)`, data.organisation ? `teaches at ${data.organisation}` : null, data.attemptId ? `Diagnostic attempt: ${data.attemptId}` : null].filter(Boolean).join(" · "),
       learnerDateOfBirth: data.dateOfBirth || null,
       learnerAge: data.dateOfBirth ? ageFrom(data.dateOfBirth) : null,
       bootcampId: bootcamp.id,

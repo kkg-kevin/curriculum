@@ -172,7 +172,7 @@ function cancelOutcome(b, { by, paid = 0, cancelHours = 24, now = new Date() }) 
   if (!ACTIVE.includes(b.status)) return { allowed: false, reason: "This booking can't be cancelled now" };
   if (b.status === "held") return { allowed: true, refund: 0, keepHubShare: false };
   if (by === "parent" && !b.clashAt && hoursUntil(b, now) < cancelHours) {
-    return { allowed: false, reason: `It starts in less than ${cancelHours} hours, so it can't be cancelled now — it's charged as booked. Ask the team if something has come up.` };
+    return { allowed: false, reason: `It starts in less than ${cancelHours} hours, so it can't be cancelled now. It's charged as booked. Ask the team if something has come up.` };
   }
   return { allowed: true, refund: money(paid), keepHubShare: false };
 }

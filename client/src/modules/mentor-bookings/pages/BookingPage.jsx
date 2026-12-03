@@ -39,7 +39,7 @@ function CancelDialog({ booking, base, onClose }) {
       <p style={{ margin: "0 0 12px", fontSize: 13.5, color: BRAND.inkSoft, lineHeight: 1.6 }}>
         {credits > 0 && paid <= credits ? `The ${credits.toLocaleString("en-KE")} credits it used go straight back to the family's wallet.`
           : booking.status === "held" ? "The time goes back and the invoice is cancelled."
-            : paid > 0 ? `${ksh(paid)} was paid${credits > 0 ? ` (${credits.toLocaleString("en-KE")} of it in credits, which go straight back)` : ""} — it's refunded to the family${booking.clashAt ? " in full" : ""}.` : "The time goes back to the mentor."}
+            : paid > 0 ? `${ksh(paid)} was paid${credits > 0 ? ` (${credits.toLocaleString("en-KE")} of it in credits, which go straight back)` : ""}. It's refunded to the family${booking.clashAt ? " in full" : ""}.` : "The time goes back to the mentor."}
       </p>
       <label htmlFor="bk-reason" style={label}>{family ? "Why? (optional)" : "Why? The family sees this."}</label>
       <textarea id="bk-reason" value={reason} onChange={(e) => setReason(e.target.value)} rows={3} maxLength={500} style={{ ...input, resize: "vertical" }} />
@@ -123,7 +123,7 @@ function MarkDialog({ booking, onClose }) {
           <button key={key} type="button" onClick={() => setOutcome(key)} style={{ padding: "9px 14px", borderRadius: 10, border: `1.5px solid ${outcome === key ? BRAND.navy : BRAND.border}`, background: outcome === key ? BRAND.navy : "#fff", color: outcome === key ? "#fff" : BRAND.inkSoft, fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: FONT }}>{text}</button>
         ))}
       </div>
-      <label htmlFor="bk-note" style={label}>{outcome === "completed" ? "A note for the family — what you covered, and what to try next" : "A note for the family (optional)"}</label>
+      <label htmlFor="bk-note" style={label}>{outcome === "completed" ? "A note for the family. What you covered, and what to try next" : "A note for the family (optional)"}</label>
       <textarea id="bk-note" value={note} onChange={(e) => setNote(e.target.value)} rows={6} maxLength={5000} style={{ ...input, resize: "vertical" }} />
     </Modal>
   );
@@ -236,7 +236,7 @@ export default function BookingPage() {
       )}
       {b.state === "held" && family && (
         <div style={{ ...box, background: BRAND.goldTint, border: `1px solid ${BRAND.goldBorder}`, color: BRAND.goldText, fontSize: 13.5 }}>
-          This time is held for you until {b.holdExpiresAt ? new Date(b.holdExpiresAt).toLocaleString("en-KE", { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "soon"}. Pay to confirm it — after that it&apos;s released.
+          This time is held for you until {b.holdExpiresAt ? new Date(b.holdExpiresAt).toLocaleString("en-KE", { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "soon"}. Pay to confirm it. After that it&apos;s released.
         </div>
       )}
       {b.mode === "online" && live && !b.meetingLink && (family || mentorView) && (
@@ -267,7 +267,7 @@ export default function BookingPage() {
               {!hubView && <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}><span>Mentor session · {lengthLabel(b.minutes)}</span><span>{b.includedInPlan ? "Included in plan" : ksh(b.mentorFee)}</span></div>}
               {b.mode === "hub" && <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}><span>{b.spaceName || "Space"}</span><span>{b.deskFee ? ksh(b.deskFee) : "No charge"}</span></div>}
               {!hubView && <div style={{ display: "flex", justifyContent: "space-between", gap: 10, paddingTop: 7, borderTop: `1px solid ${BRAND.line}`, fontWeight: 900 }}><span>Total</span><span>{ksh(b.total)}</span></div>}
-              {b.hubShare > 0 && <p style={{ margin: "6px 0 0", fontSize: 12.5, color: BRAND.muted }}>{ksh(b.hubShare)} of the space fee is owed to {b.hubName} ({b.deskCollectionPercent}% kept for collecting){b.settlementId ? " — settled." : "."}</p>}
+              {b.hubShare > 0 && <p style={{ margin: "6px 0 0", fontSize: 12.5, color: BRAND.muted }}>{ksh(b.hubShare)} of the space fee is owed to {b.hubName} ({b.deskCollectionPercent}% kept for collecting){b.settlementId ? ", settled." : "."}</p>}
               {b.educatorPay != null && !family && !hubView && <p style={{ margin: "2px 0 0", fontSize: 12.5, color: BRAND.muted }}>Mentor earns {ksh(b.educatorPay)}{b.claimId ? " (claimed)" : ""}.</p>}
               {b.creditsUsed > 0 && <p style={{ margin: "2px 0 0", fontSize: 12.5, color: BRAND.navy, fontWeight: 700 }}>Paid with {b.creditsUsed.toLocaleString("en-KE")} family credits{b.bookedByRole === "child" ? ` · booked by ${b.learner?.name?.split(" ")[0] || "the learner"}` : ""}.</p>}
               {b.invoice && !hubView && !childView && (
@@ -296,7 +296,7 @@ export default function BookingPage() {
                 ? b.cancelReason
                 : <>
                   {{ parent: "By the family", mentor: "By the mentor", staff: "By our team", system: "Not paid in time" }[b.cancelledBy] || "Cancelled"}
-                  {b.cancelReason && b.cancelledBy !== "system" ? ` — "${b.cancelReason}"` : ""}
+                  {b.cancelReason && b.cancelledBy !== "system" ? `: "${b.cancelReason}"` : ""}
                 </>}
             </p>
           </section>

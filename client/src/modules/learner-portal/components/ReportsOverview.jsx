@@ -20,7 +20,7 @@ function ReportRow({ report, navigate, primary }) {
         </div>
         <div style={{ minWidth: 0 }}>
           <p style={{ margin: 0, fontSize: primary ? 14 : 12.5, fontWeight: 700, color: T.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            {primary ? "Final Report" : isModule ? `Module report — ${report.content?.moduleName || "Module"}` : (report.content?.sessionName || "Session")}
+            {primary ? "Final Report" : isModule ? `Module report: ${report.content?.moduleName || "Module"}` : (report.content?.sessionName || "Session")}
           </p>
           <p style={{ margin: 0, fontSize: primary ? 12 : 11.5, color: T.inkMuted }}>
             {report.content?.overall?.totalScore ?? 0}/{report.content?.overall?.maxScore ?? 0} · {report.content?.overall?.percent ?? 0}%
@@ -147,7 +147,7 @@ export default function ReportsOverview({ limit, hubId, staffLearnerId, learner:
   if (isError) {
     return (
       <div style={{ ...cardStyle(), padding: "16px 18px", border: "1px solid #FECACA", backgroundColor: "#FEF2F2", color: "#B91C1C", fontSize: 13 }}>
-        Couldn't load your reports — try refreshing the page.
+        Couldn't load your reports. Try refreshing the page.
       </div>
     );
   }

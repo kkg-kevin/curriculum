@@ -152,8 +152,8 @@ const bulkImportLearners = asyncHandler(async (req, res) => {
       // below, instead of ever reaching bulkImportLearnersSchema and rejecting the whole batch.
       const row = bulkImportRowSchema.parse(cleaned.row);
       const existing = known.find((l) => sameLearner(row, l));
-      if (existing) throw new Error(`Already on record as ${existing.firstName} ${existing.lastName}${existing.registrationNumber ? ` (${existing.registrationNumber})` : ""} — not added again`);
-      if (seenInFile.some((r) => sameLearner(row, r))) throw new Error("The same learner is on an earlier row of this file — not added twice");
+      if (existing) throw new Error(`Already on record as ${existing.firstName} ${existing.lastName}${existing.registrationNumber ? ` (${existing.registrationNumber})` : ""}, not added again`);
+      if (seenInFile.some((r) => sameLearner(row, r))) throw new Error("The same learner is on an earlier row of this file, not added twice");
       seenInFile.push(row);
 
       let parentLogin = null;
@@ -392,7 +392,7 @@ const updateLearner = asyncHandler(async (req, res) => {
     // An educator learning (TOT) signs in as the educator: their learning record gets no username
     // or password of its own.
     if (req.user.learningAsEducator && (learnerPassword || "username" in data)) {
-      throw Object.assign(new Error("You sign in as an educator — your learning has no separate login"), { statusCode: 400 });
+      throw Object.assign(new Error("You sign in as an educator. Your learning has no separate login"), { statusCode: 400 });
     }
   }
   // The day an age is given is the day it changes — re-saving the same age keeps its day.
@@ -497,7 +497,7 @@ const enrollLearnerHub = asyncHandler(async (req, res) => {
   const spaceOnly = active && !data.classId && data.spaceId !== undefined;
   if (existing && !spaceOnly) {
     if (active && !data.classId) {
-      return res.status(409).json({ success: false, code: "ALREADY_AT_HUB", message: "They're already at this hub — choose the class to move them into" });
+      return res.status(409).json({ success: false, code: "ALREADY_AT_HUB", message: "They're already at this hub. Choose the class to move them into" });
     }
     const hub = await LearningHubModel.findById(data.hubId);
     // A hub's own login acts within its owner's workspace (its own hub only — checked above).

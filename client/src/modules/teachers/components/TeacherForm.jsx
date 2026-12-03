@@ -106,7 +106,7 @@ export default function TeacherForm() {
             <PortalPasswordField
               name="password"
               label="Portal Password"
-              hint="Optional — sets up or resets this tech educator's portal login. Leave blank to make no change."
+              hint="Optional: sets up or resets this tech educator's portal login. Leave blank to make no change."
             />
           </CollapsibleFormSection>
         </div>
@@ -176,7 +176,7 @@ export default function TeacherForm() {
                       })}
                     </div>
                     {errors?.payRateTypes?.message && <p role="alert" style={{ margin: "6px 0 0", fontSize: "12px", color: "#EF4444" }}>{errors.payRateTypes.message}</p>}
-                    <p style={{ margin: "6px 0 0", fontSize: "11.5px", color: "#9CA3AF" }}>More than one is fine — the educator chooses which one each time they claim for a course.</p>
+                    <p style={{ margin: "6px 0 0", fontSize: "11.5px", color: "#9CA3AF" }}>More than one is fine. The educator chooses which one each time they claim for a course.</p>
                   </fieldset>
                 );
               }}
@@ -189,14 +189,14 @@ export default function TeacherForm() {
         <div style={{ padding: "20px 24px", borderBottom: "1px solid #F3F4F6" }}>
           <h3 style={{ margin: "0 0 4px", fontSize: "14px", fontWeight: "700", color: "#111827" }}>Supervisor</h3>
           <p style={{ margin: "0 0 16px", fontSize: "12px", color: "#9CA3AF" }}>
-            Who approves this educator's payment claims before the admin pays them, and does their QA visits. Optional — with no supervisor, claims go straight to the admin and admins do the QA visits.
+            Who approves this educator's payment claims before the admin pays them, and does their QA visits. Optional. With no supervisor, claims go straight to the admin and admins do the QA visits.
           </p>
           <div style={{ maxWidth: "360px" }}>
-            <Field label="Supervisor" hint={supervisors.length === 0 ? "No supervisor accounts yet — create them under Settings → People & sharing → Supervisors." : undefined}>
+            <Field label="Supervisor" hint={supervisors.length === 0 ? "No supervisor accounts yet. Create them under Settings → People & sharing → Supervisors." : undefined}>
               <select {...register("supervisorId", { setValueAs: (value) => value || null })} style={selectStyle(false)}>
                 <option value="">No supervisor</option>
                 {supervisors.map((supervisor) => (
-                  <option key={supervisor.id} value={supervisor.id}>{supervisor.name} — {supervisor.email}</option>
+                  <option key={supervisor.id} value={supervisor.id}>{supervisor.name} · {supervisor.email}</option>
                 ))}
               </select>
             </Field>

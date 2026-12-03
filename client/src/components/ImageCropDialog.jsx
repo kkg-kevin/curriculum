@@ -205,7 +205,7 @@ export default function ImageCropDialog({ file, aspect = 1, variant = "website",
       <div role="dialog" aria-modal="true" aria-label={heading} style={{ background: "#fff", borderRadius: 16, padding: 24, width: Math.max(frameW, 440) + 48, maxWidth: "calc(100vw - 16px)", maxHeight: "calc(100vh - 16px)", overflowY: "auto", boxSizing: "border-box", fontFamily: "Inter, sans-serif", boxShadow: "0 20px 60px rgba(0,0,0,0.25)" }}>
         <h2 style={{ margin: "0 0 4px", fontSize: 17, fontWeight: 700, color: "#111827" }}>{heading}</h2>
         <p style={{ margin: "0 0 14px", fontSize: 13, color: "#6B7280" }}>
-          {avatar ? "Drag to position, zoom to resize. The circle is how it shows across the app." : "Drag to position it and zoom to frame it — this is the shape the website shows."}
+          {avatar ? "Drag to position, zoom to resize. The circle is how it shows across the app." : "Drag to position it and zoom to frame it. This is the shape the website shows."}
         </p>
 
         <div

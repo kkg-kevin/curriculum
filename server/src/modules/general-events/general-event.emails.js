@@ -39,8 +39,8 @@ function ticketOf(event, reg) {
     admits: Number(reg.partySize) || 1,
     qrUrl: online ? null : qrUrl(reg),
     note: online
-      ? "Your ticket code — the join link is below and on your ticket page."
-      : "Show this QR code at the entrance — or just tell us your ticket code.",
+      ? "Your ticket code. The join link is below and on your ticket page."
+      : "Show this QR code at the entrance, or just tell us your ticket code.",
   };
 }
 
@@ -82,7 +82,7 @@ module.exports = {
       paragraphs: [
         waiting
           ? "The event is full right now. If a place frees up we'll give it to you in the order people joined the list, and email you straight away."
-          : again ? "You're already registered — here are your details again." : `Thanks for registering. We've kept ${Number(reg.partySize) === 1 ? "a place" : `${reg.partySize} places`} for you.`,
+          : again ? "You're already registered. Here are your details again." : `Thanks for registering. We've kept ${Number(reg.partySize) === 1 ? "a place" : `${reg.partySize} places`} for you.`,
       ],
       ticket: ticketOf(event, reg),
       rows: detailRows(event, reg, { hubName, withLink: !waiting }),
@@ -99,9 +99,9 @@ module.exports = {
       template: "general_event_promoted",
       dedupeKey: `event_promoted:${reg.id}:${reg.promotedAt ? new Date(reg.promotedAt).getTime() : ""}`,
       tone: "celebrate", icon: "star", eyebrow: R.KINDS[event.kind] || "Event",
-      heading: "Good news — you have a place",
+      heading: "Good news. You have a place",
       highlight: { label: event.title, value: R.describeWhen(event) },
-      paragraphs: ["Someone couldn't make it, so the place is yours. Here's your ticket — just bring it along."],
+      paragraphs: ["Someone couldn't make it, so the place is yours. Here's your ticket. Just bring it along."],
       ticket: ticketOf(event, reg),
       rows: detailRows(event, reg, { hubName, withLink: true }),
     });
@@ -133,7 +133,7 @@ module.exports = {
       heading: "This event has been cancelled",
       highlight: { label: event.title, value: R.describeWhen(event) },
       paragraphs: [
-        reason ? `From our team: ${reason}` : "We're sorry — we've had to cancel this event.",
+        reason ? `From our team: ${reason}` : "We're sorry. We've had to cancel this event.",
         "We'll let you know about the next one.",
       ],
       button: siteUrl("/events") ? { label: "See our events", url: siteUrl("/events") } : null,
@@ -147,7 +147,7 @@ module.exports = {
       dedupeKey: `event_you_cancelled:${reg.id}:${reg.cancelledAt ? new Date(reg.cancelledAt).getTime() : ""}`,
       tone: "info", icon: "check", eyebrow: R.KINDS[event.kind] || "Event",
       heading: "Your registration is cancelled",
-      paragraphs: [`Thanks for letting us know — we've given your place for ${event.title} to someone else. Changed your mind? Register again on the event's page while places last.`],
+      paragraphs: [`Thanks for letting us know. We've given your place for ${event.title} to someone else. Changed your mind? Register again on the event's page while places last.`],
       button: eventUrl(event) ? { label: "Open the event", url: eventUrl(event) } : null,
     });
   },
@@ -174,7 +174,7 @@ module.exports = {
       tone: "celebrate", icon: "star", eyebrow: "You're invited",
       heading: event.title,
       highlight: { label: R.KINDS[event.kind] || "Event", value: R.describeWhen(event) },
-      paragraphs: [event.tagline || "Come and see what our learners have been making.", "It's free — register so we can keep a place for you (and anyone coming with you)."],
+      paragraphs: [event.tagline || "Come and see what our learners have been making.", "It's free. Register so we can keep a place for you (and anyone coming with you)."],
       rows: detailRows(event, null, { hubName }),
       button: url ? { label: "Register now", url: `${url}?invited=1` } : undefined,
     });

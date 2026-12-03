@@ -45,7 +45,7 @@ export default function CoverSessionPage() {
       <Link to="/teacher-portal/covers" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 700, color: BRAND.mid, textDecoration: "none", alignSelf: "flex-start" }}><FiArrowLeft size={14} /> Covers</Link>
       <div style={{ background: HERO_GRADIENT, borderRadius: 20, padding: "22px 26px", color: "#fff" }}>
         <p style={{ margin: 0, fontSize: 11.5, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "#9BD7F2" }}>Covering{cover.originalTeacherName ? ` for ${cover.originalTeacherName}` : ""}</p>
-        <h1 style={{ margin: "6px 0 4px", fontSize: 22, fontWeight: 900 }}>{cover.courseName}{cover.sessionTitle ? ` — ${cover.sessionTitle}` : ""}</h1>
+        <h1 style={{ margin: "6px 0 4px", fontSize: 22, fontWeight: 900 }}>{cover.courseName}{cover.sessionTitle ? ` · ${cover.sessionTitle}` : ""}</h1>
         <p style={{ margin: 0, fontSize: 13.5, color: "rgba(255,255,255,0.85)" }}>{whenLabel(cover)} · {cover.className}{cover.hubName ? `, ${cover.hubName}` : ""}</p>
       </div>
 

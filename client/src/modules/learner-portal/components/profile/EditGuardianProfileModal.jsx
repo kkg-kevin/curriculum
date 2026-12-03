@@ -137,7 +137,7 @@ export default function EditGuardianProfileModal({ learner, isSaving, onSave, on
             </div>
             {errors.password
               ? <p style={{ margin: "6px 0 0", fontSize: 12, color: "#ef4444" }}>{errors.password}</p>
-              : <p style={{ margin: "6px 0 0", fontSize: 12, color: T.inkMuted }}>Optional — resets your own guardian portal password. Leave blank to make no change.</p>}
+              : <p style={{ margin: "6px 0 0", fontSize: 12, color: T.inkMuted }}>Optional: resets your own guardian portal password. Leave blank to make no change.</p>}
           </div>
 
           <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 8 }}>

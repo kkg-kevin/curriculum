@@ -212,7 +212,7 @@ export default function ProgramsListPage() {
               Events
             </h1>
             <p style={{ margin: 0, fontSize: 13, color: "rgba(255,255,255,0.72)", lineHeight: 1.5, maxWidth: 560 }}>
-              General events anyone can come to, competitions and bootcamps — their dates, their registration windows, and the hubs that run them — plus the games that come with a bootcamp.
+              General events anyone can come to, competitions and bootcamps (their dates, their registration windows and the hubs that run them), plus the games that come with a bootcamp.
             </p>
           </div>
           <div style={{ display: "flex", gap: 10, flexShrink: 0, flexWrap: "wrap" }}>
@@ -278,7 +278,7 @@ export default function ProgramsListPage() {
             <div>
               <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: "#374151" }}>No competitions yet</p>
               <p style={{ margin: "3px 0 0", fontSize: 13, color: "#6B7280", lineHeight: 1.55 }}>
-                Create one — an edition with its tracks and a registration window.{" "}
+                Create one. An edition with its tracks and a registration window.{" "}
                 <button type="button" onClick={() => navigate("/events/competitions/create")} style={{ background: "none", border: "none", color: "#25476a", fontWeight: 600, cursor: "pointer", fontSize: 13, fontFamily: "Inter, sans-serif", padding: 0 }}>+ New Competition</button>
               </p>
             </div>
@@ -294,7 +294,7 @@ export default function ProgramsListPage() {
               totalCount={competitions.length}
             />
             {visibleCompetitions.length === 0 ? (
-              <p style={{ margin: 0, fontSize: 13, color: "#9CA3AF", padding: "8px 2px" }}>No published competitions — turn off "Published only" to see drafts.</p>
+              <p style={{ margin: 0, fontSize: 13, color: "#9CA3AF", padding: "8px 2px" }}>No published competitions. Turn off "Published only" to see drafts.</p>
             ) : (
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 14 }}>
                 {visibleCompetitions.map((c) => (
@@ -336,7 +336,7 @@ export default function ProgramsListPage() {
             <div>
               <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: "#374151" }}>No bootcamps yet</p>
               <p style={{ margin: "3px 0 0", fontSize: 13, color: "#6B7280", lineHeight: 1.55 }}>
-                Create one — a sellable listing for the public website.{" "}
+                Create one. A sellable listing for the public website.{" "}
                 <button type="button" onClick={() => navigate("/events/bootcamps/create")} style={{ background: "none", border: "none", color: "#25476a", fontWeight: 600, cursor: "pointer", fontSize: 13, fontFamily: "Inter, sans-serif", padding: 0 }}>+ New Bootcamp</button>
               </p>
             </div>
@@ -360,8 +360,8 @@ export default function ProgramsListPage() {
             {visibleBootcamps.length === 0 ? (
               <p style={{ margin: 0, fontSize: 13, color: "#9CA3AF", padding: "8px 2px" }}>
                 {bootcampAudience === "educators" && !bootcampPublishedOnly
-                  ? "No TOT bootcamps yet — set a bootcamp's \"Who it's for\" to Educators (TOT)."
-                  : bootcampPublishedOnly ? "No published bootcamps here — turn off \"Published only\" to see drafts." : "No bootcamps here."}
+                  ? "No TOT bootcamps yet. Set a bootcamp's \"Who it's for\" to Educators (TOT)."
+                  : bootcampPublishedOnly ? "No published bootcamps here. Turn off \"Published only\" to see drafts." : "No bootcamps here."}
               </p>
             ) : (
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 14 }}>

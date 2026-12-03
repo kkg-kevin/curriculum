@@ -33,7 +33,7 @@ export default function FeedbackSettingsPanel() {
     <SettingsPage title="Parent feedback" description="Parents review the educators teaching their children (and TOT learners their trainers). Educators see only an anonymous summary once 3 families have reviewed them; a conduct concern goes to you and their supervisor at once.">
       <SettingsSection
         title="Reviews"
-        description="Parents can review a mentor once their child has attended a few sessions — and are asked twice: a check-in while the course runs, and when its final report is published."
+        description="Parents can review a mentor once their child has attended a few sessions, and are asked twice: a check-in while the course runs, and when its final report is published."
         footer={(
           <button type="button" className="ci-btn" disabled={!valid || save.isPending} onClick={() => save.mutate({ ...form, aspects: form.aspects.filter((a) => a.label.trim()) })} style={btn("primary", { disabled: !valid || save.isPending })}>
             {save.isPending ? "Saving…" : "Save"}

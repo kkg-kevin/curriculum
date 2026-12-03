@@ -45,7 +45,7 @@ export default function ForgotPasswordPage() {
           </div>
           <h2 style={{ margin: "0 0 8px", fontSize: "20px", fontWeight: "700", color: "#111827" }}>Check your email</h2>
           <p style={{ margin: 0, fontSize: "13.5px", color: "#6B7280", lineHeight: 1.6 }}>
-            If <strong style={{ color: "#374151" }}>{sentFor}</strong> belongs to an account, we've emailed a link to reset its password. It can take a few minutes to arrive — check your spam folder too.
+            If <strong style={{ color: "#374151" }}>{sentFor}</strong> belongs to an account, we've emailed a link to reset its password. It can take a few minutes to arrive. Check your spam folder too.
           </p>
           <p style={{ margin: "12px 0 0", fontSize: "12.5px", color: "#9CA3AF", lineHeight: 1.6 }}>
             For a learner who signs in with a username, the link goes to their parent or guardian's email. No email on file? Ask your school administrator to reset the password.

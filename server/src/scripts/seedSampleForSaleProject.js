@@ -74,7 +74,7 @@ const milestones = [
 
 async function run() {
   if (!env.PUBLIC_CONTENT_ADMIN_ID) {
-    console.error("PUBLIC_CONTENT_ADMIN_ID is not set in server/.env — cannot seed.");
+    console.error("PUBLIC_CONTENT_ADMIN_ID is not set in server/.env. Cannot seed.");
     process.exitCode = 1;
     return;
   }
@@ -84,7 +84,7 @@ async function run() {
     .first();
   if (!owner) {
     console.error(
-      `PUBLIC_CONTENT_ADMIN_ID (${env.PUBLIC_CONTENT_ADMIN_ID}) does not match any admin user — cannot seed.`,
+      `PUBLIC_CONTENT_ADMIN_ID (${env.PUBLIC_CONTENT_ADMIN_ID}) does not match any admin user. Cannot seed.`,
     );
     process.exitCode = 1;
     return;
@@ -94,7 +94,7 @@ async function run() {
     .where({ ownerAdminId: env.PUBLIC_CONTENT_ADMIN_ID, type: "project", name: PROJECT_NAME })
     .first();
   if (existing) {
-    console.log(`A project named "${PROJECT_NAME}" already exists (${existing.id}) — nothing to do.`);
+    console.log(`A project named "${PROJECT_NAME}" already exists (${existing.id}). Nothing to do.`);
     console.log(`saleStatus: ${existing.saleStatus}`);
     process.exit(0);
   }
@@ -146,7 +146,7 @@ async function run() {
     await AssessmentInventoryLinkModel.link(record.id, kit.id, 1);
     console.log(`Linked inventory: "${kit.name}" ×1`);
   } else {
-    console.log('No "Quarky" inventory item found — skipped the "what you\'ll need" link.');
+    console.log('No "Quarky" inventory item found. Skipped the "what you\'ll need" link.');
   }
 
   console.log(

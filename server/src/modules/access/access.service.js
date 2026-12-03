@@ -11,8 +11,8 @@ const EDIT = ["view", "create", "edit"];
 // Starter roles for an admin who has none yet (existing admins got them from the
 // 20260930090000 migration). Ordinary roles — editable and deletable.
 const STARTER_ROLES = [
-  { name: "Editor — all modules", description: "View, add and edit in every teaching and workspace module. No deleting, no billing.", permissions: grant(LEGACY_MODULE_KEYS, EDIT) },
-  { name: "Viewer — read only", description: "Can look at everything in the teaching and workspace modules but can't change anything.", permissions: grant(LEGACY_MODULE_KEYS, ["view"]) },
+  { name: "Editor (all modules)", description: "View, add and edit in every teaching and workspace module. No deleting, no billing.", permissions: grant(LEGACY_MODULE_KEYS, EDIT) },
+  { name: "Viewer (read only)", description: "Can look at everything in the teaching and workspace modules but can't change anything.", permissions: grant(LEGACY_MODULE_KEYS, ["view"]) },
   {
     name: "Finance",
     description: "Invoices, payments and hub revenue, with read-only access to learners, hubs and Home Learning.",
@@ -94,7 +94,7 @@ const AccessService = {
     const role = await AccessRoleModel.findOwned(id, ownerAdminId);
     if (!role) fail("Role not found", 404);
     const inUse = (await AccessRoleModel.countStaff([id])).get(id) || 0;
-    if (inUse) fail(`${inUse} staff ${inUse === 1 ? "member has" : "members have"} this role — give them another role first`, 409);
+    if (inUse) fail(`${inUse} staff ${inUse === 1 ? "member has" : "members have"} this role. Give them another role first`, 409);
     await AccessRoleModel.delete(id);
     return { message: "Role deleted" };
   },

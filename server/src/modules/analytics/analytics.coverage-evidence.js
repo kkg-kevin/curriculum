@@ -24,8 +24,8 @@ const chosenOf = (issue) => {
 };
 
 const REASONS = {
-  ambiguous: (r) => `More than one evidence type has this type (${r.candidates.join(", ")}) — choose one`,
-  tag_not_here: () => "Its evidence type isn't in this curriculum — choose another",
+  ambiguous: (r) => `More than one evidence type has this type (${r.candidates.join(", ")}). Choose one`,
+  tag_not_here: () => "Its evidence type isn't in this curriculum. Choose another",
 };
 
 // cellsByClass: Map classId → [{ courseId, courseName }]. Returns

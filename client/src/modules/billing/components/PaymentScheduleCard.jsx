@@ -202,7 +202,7 @@ export default function PaymentScheduleCard({ invoice, canManage, isAdmin, onPay
           </table>
         </div>
       ) : (
-        !editing && <p style={{ margin: "10px 0 0", fontSize: 12.5, color: "#6B7280" }}>Due in one amount{invoice.dueAt ? ` by ${formatDate(invoice.dueAt)}` : ""}. Split it into payments to give the payer a plan — they're reminded before each one, and payments count towards the earliest first.</p>
+        !editing && <p style={{ margin: "10px 0 0", fontSize: 12.5, color: "#6B7280" }}>Due in one amount{invoice.dueAt ? ` by ${formatDate(invoice.dueAt)}` : ""}. Split it into payments to give the payer a plan. They're reminded before each one, and payments count towards the earliest first.</p>
       )}
 
       {plan.next && !editing && (

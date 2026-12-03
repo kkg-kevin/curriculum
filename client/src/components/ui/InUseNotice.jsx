@@ -32,7 +32,7 @@ export default function InUseNotice() {
       <div role="alertdialog" aria-modal="true" aria-labelledby="in-use-title" style={{ background: "#fff", borderRadius: 16, boxShadow: "0 20px 60px rgba(0,0,0,0.18)", padding: "24px 24px 20px", maxWidth: 460, width: "calc(100% - 32px)", fontFamily: "Inter, sans-serif" }}>
         <h2 id="in-use-title" style={{ margin: "0 0 12px", fontSize: 17, fontWeight: 700, color: "#111827" }}>It&apos;s still in use</h2>
         {notice.usage?.usages?.length
-          ? <UsageList usage={notice.usage} intro="Nothing was deleted — it's still used by:" />
+          ? <UsageList usage={notice.usage} intro="Nothing was deleted. It's still used by:" />
           : <p style={{ margin: 0, fontSize: 14, color: "#6B7280", lineHeight: 1.55 }}>{notice.message}</p>}
         <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 18 }}>
           <button type="button" onClick={() => setNotice(null)} style={{ padding: "9px 18px", backgroundColor: "#25476a", color: "#fff", border: "none", borderRadius: 10, fontSize: 14, fontWeight: 600, fontFamily: "Inter, sans-serif", cursor: "pointer" }}>

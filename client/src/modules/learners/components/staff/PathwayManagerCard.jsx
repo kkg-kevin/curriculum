@@ -17,9 +17,9 @@ const ACCENT = "#25476a";
 // learner record — see maybeAutoIssueDiagnostic's comment in learner.service.js.
 // `stageSource` — who set the stage (learner_hub_links.stageSource): "age" | "diagnostic" | "staff".
 const STAGE_SOURCE = {
-  age: "Worked out from their age — moves if the date of birth or age is corrected",
-  diagnostic: "Set by their diagnostic — stays when the age changes",
-  staff: "Chosen by hand — stays when the age changes (choose “Not set” to place by age again)",
+  age: "Worked out from their age. Moves if the date of birth or age is corrected",
+  diagnostic: "Set by their diagnostic. Stays when the age changes",
+  staff: "Chosen by hand. Stays when the age changes (choose “Not set” to place by age again)",
 };
 
 // A pathway's courses in order, shown when its row is opened: the learner's current course
@@ -83,14 +83,14 @@ export default function PathwayManagerCard({ learnerId, hubId, currentStageId, s
   // A pathway is one row per stage, so each option names its stage too.
   const addable = areas
     .filter((a) => !onIds.has(a.id))
-    .map((a) => ({ ...a, label: `${a.name} — ${stageNameById.get(a.ageCategoryId) || "No stage yet"}`, empty: (a.courses || []).length === 0 }))
+    .map((a) => ({ ...a, label: `${a.name} · ${stageNameById.get(a.ageCategoryId) || "No stage yet"}`, empty: (a.courses || []).length === 0 }))
     .sort((a, b) => a.label.localeCompare(b.label));
 
   return (
     <div style={{ backgroundColor: "#ffffff", borderRadius: 16, padding: "24px 28px", boxShadow: "0 1px 4px rgba(0,0,0,0.06)" }}>
       <h3 style={{ margin: "0 0 4px", fontSize: 14, fontWeight: 600, color: "#38aae1", textTransform: "uppercase", letterSpacing: "0.05em" }}>Pathways</h3>
       <p style={{ margin: "0 0 16px", fontSize: 12, color: "#9CA3AF" }}>
-        The pathway for this learner's stage is assigned automatically. Add others by hand — they start at the first course, and its courses appear in the learner's My Courses.
+        The pathway for this learner's stage is assigned automatically. Add others by hand. They start at the first course, and its courses appear in the learner's My Courses.
       </p>
 
       {stages.length > 0 && (
@@ -113,7 +113,7 @@ export default function PathwayManagerCard({ learnerId, hubId, currentStageId, s
 
       {journey.length === 0 ? (
         <p style={{ margin: "0 0 4px", fontSize: 13, color: "#9CA3AF" }}>
-          Not on any pathway yet — set a Developmental Stage for the automatic one, or add one below.
+          Not on any pathway yet. Set a Developmental Stage for the automatic one, or add one below.
         </p>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>

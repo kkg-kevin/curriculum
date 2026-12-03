@@ -60,7 +60,7 @@ function DetailsCard({ affiliate }) {
       <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
         <FiMail size={15} color={BRAND.muted} style={{ marginTop: 2, flexShrink: 0 }} />
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 12.5, fontWeight: 700, color: BRAND.inkSoft }}>Email — you sign in with this</div>
+          <div style={{ fontSize: 12.5, fontWeight: 700, color: BRAND.inkSoft }}>Email: you sign in with this</div>
           <div style={{ fontSize: 14, color: BRAND.ink, overflowWrap: "anywhere" }}>{affiliate.email || "—"}</div>
           <div style={{ fontSize: 12, color: BRAND.muted, marginTop: 2 }}>To change it, ask our team.</div>
         </div>

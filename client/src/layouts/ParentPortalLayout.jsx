@@ -56,7 +56,7 @@ export default function ParentPortalLayout() {
         <Header isMobile={isMobile} onMenuClick={() => setSidebarOpen(true)} photo={user?.photo} />
         <main style={{ flex: 1, padding: isMobile ? "20px 16px 28px" : "28px 32px", minWidth: 0, overflowX: "hidden" }}>
           {isError ? (
-            <p style={{ fontFamily: "Inter, sans-serif", color: "#B91C1C", fontSize: 14 }}>Couldn&apos;t load your family — try refreshing the page.</p>
+            <p style={{ fontFamily: "Inter, sans-serif", color: "#B91C1C", fontSize: 14 }}>Couldn&apos;t load your family. Try refreshing the page.</p>
           ) : (
             <Outlet context={{ overview, children, overviewLoading: isLoading, isMobile }} />
           )}

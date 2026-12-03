@@ -522,7 +522,7 @@ export default function CurriculumStructurePage() {
                 <span style={stepBadge}>3</span>
                 Grade Classes
                 <span style={{ fontSize: "12px", fontWeight: "400", color: "#9CA3AF" }}>
-                  — applied to all {cycleModel === "semesters" ? "semesters" : "periods"}
+                  (applied to all {cycleModel === "semesters" ? "semesters" : "periods"})
                 </span>
               </h4>
               {!editingClasses && (

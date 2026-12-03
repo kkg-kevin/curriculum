@@ -79,7 +79,7 @@ function LearnerSnapshot({ m, viewer }) {
         {sn.openFollowups > 0 && (
           <div style={{ display: "flex", gap: 8, alignItems: "flex-start", padding: "8px 10px", borderRadius: 10, background: "#FFF5E1", border: "1px solid #FDD89A", fontSize: 12.5, color: "#7A4F00" }}>
             <FiAlertCircle size={14} style={{ flexShrink: 0, marginTop: 2 }} />
-            <span>{sn.openFollowups} open follow-up{sn.openFollowups === 1 ? "" : "s"} — worth raising today.{viewer === "manager" && learner ? <> <Link to={`/learners/${learner.id}?tab=Follow-ups`} style={{ color: "#7A4F00", fontWeight: 700 }}>See them</Link></> : null}</span>
+            <span>{sn.openFollowups} open follow-up{sn.openFollowups === 1 ? "" : "s"}. Worth raising today.{viewer === "manager" && learner ? <> <Link to={`/learners/${learner.id}?tab=Follow-ups`} style={{ color: "#7A4F00", fontWeight: 700 }}>See them</Link></> : null}</span>
           </div>
         )}
       </section>
@@ -131,10 +131,10 @@ export default function MeetingPage() {
 
   useEffect(() => { if (m && !editing) setForm(toForm(m)); }, [m, editing]);
 
-  const confirm = useMentorMutation(() => mentorCheckinsApi.confirm(id), "Thanks — your time is confirmed");
-  const approve = useMentorMutation(() => mentorCheckinsApi.approve(id, { comment: note.trim() || null }), "Thank you — the report is approved");
+  const confirm = useMentorMutation(() => mentorCheckinsApi.confirm(id), "Thanks. Your time is confirmed");
+  const approve = useMentorMutation(() => mentorCheckinsApi.approve(id, { comment: note.trim() || null }), "Thank you. The report is approved");
   const missed = useMentorMutation((value) => mentorCheckinsApi.setMissed(id, value), (r) => (r.state === "missed" ? "Marked missed" : "Back to be written up"));
-  const cancel = useMentorMutation(() => mentorCheckinsApi.cancelMeeting(id), "Check-in cancelled — the family has been told");
+  const cancel = useMentorMutation(() => mentorCheckinsApi.cancelMeeting(id), "Check-in cancelled. The family has been told");
   const remind = useMentorMutation(() => mentorCheckinsApi.remind(id), (r) => (r.alreadyToday ? "Already reminded today" : r.who === "educators" ? "The educators have been reminded" : "The parent has been reminded"));
   const save = useMentorMutation((body) => mentorCheckinsApi.saveReport(id, body), () => (m?.reportSubmittedAt ? "Report updated" : "Report sent to the parent"), { toastErrors: false });
 
@@ -168,7 +168,7 @@ export default function MeetingPage() {
     const missing = REPORT_PARTS.filter((p) => isEmptyHtml(form[p.key])).map((p) => `"${p.label}"`);
     const issues = [];
     if (unanswered.length) issues.push(`Answer ${unanswered.length === 1 ? "1 item" : `${unanswered.length} items`} of the template (or mark them not applicable).`);
-    if (missing.length) issues.push(`Write ${missing.join(" and ")} — write "None" if there's nothing to say.`);
+    if (missing.length) issues.push(`Write ${missing.join(" and ")}. Write "None" if there's nothing to say.`);
     if (issues.length) { setProblems(issues); return; }
     setProblems([]);
     save.mutate(form, { onSuccess: () => setEditing(false), onError: (err) => setProblems(err?.errors?.length ? err.errors.map((e) => e.message) : [err?.message || "The report couldn't be sent"]) });
@@ -232,9 +232,9 @@ export default function MeetingPage() {
           {m.state === "upcoming" && (
             <p style={{ ...hint, fontSize: 13 }}>
               {asParent
-                ? "After the check-in, the mentor writes it up here for you to read and approve — even if you meet before the planned day."
+                ? "After the check-in, the mentor writes it up here for you to read and approve. Even if you meet before the planned day."
                 : early && can.canWriteReport
-                  ? `Planned for ${formatDate(m.date)}. Met the family already (they came in early)? Write it up now — they can read and approve it straight away.`
+                  ? `Planned for ${formatDate(m.date)}. Met the family already (they came in early)? Write it up now. They can read and approve it straight away.`
                   : `Planned for ${formatDate(m.date)}.`}
             </p>
           )}
@@ -289,7 +289,7 @@ export default function MeetingPage() {
               <label htmlFor="mc-note" style={{ ...label, margin: 0 }}>Anything to add? <span style={{ fontWeight: 500, color: T.inkFaint }}>(optional)</span></label>
               <textarea id="mc-note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={2000} style={{ ...input, resize: "vertical" }} placeholder="A note for the mentor" />
               <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                <button type="button" className="ci-btn" disabled={approve.isPending} onClick={() => approve.mutate()} style={btn("primary", { disabled: approve.isPending })}><FiThumbsUp size={14} /> {approve.isPending ? "Approving…" : "I've read it — approve"}</button>
+                <button type="button" className="ci-btn" disabled={approve.isPending} onClick={() => approve.mutate()} style={btn("primary", { disabled: approve.isPending })}><FiThumbsUp size={14} /> {approve.isPending ? "Approving…" : "I've read it. Approve"}</button>
               </div>
             </div>
           )}

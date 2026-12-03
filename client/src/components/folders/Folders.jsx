@@ -141,7 +141,7 @@ export function FolderDialog({ folder, noun, onSave, onClose, saving }) {
           <input autoFocus maxLength={120} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Robotics, Grade 4, Holiday camps" style={inputStyle} />
         </label>
         <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600, color: "#374151" }}>
-          Description <span style={{ fontWeight: 400, color: "#9CA3AF", marginTop: -4 }}>Optional — what the {noun.many} in this folder have in common</span>
+          Description <span style={{ fontWeight: 400, color: "#9CA3AF", marginTop: -4 }}>Optional: what the {noun.many} in this folder have in common</span>
           <textarea maxLength={2000} rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={noun.example || `e.g. The ${noun.many} for Grade 4 robotics`} style={{ ...inputStyle, resize: "vertical", minHeight: 76 }} />
         </label>
         <div style={{ display: "grid", gap: 6 }}>

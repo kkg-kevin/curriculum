@@ -41,7 +41,7 @@ export default function ReportEditorPage({ backTo = "/teacher-portal/reports" })
   // Separated from the not-found case below — a failed request otherwise reads as "this report
   // doesn't exist", sending a teacher looking for a data problem instead of retrying.
   if (isError) {
-    return <div style={{ padding: "40px", fontFamily: "Inter, sans-serif", color: "#B91C1C" }}>Couldn't load this report — try refreshing the page.</div>;
+    return <div style={{ padding: "40px", fontFamily: "Inter, sans-serif", color: "#B91C1C" }}>Couldn't load this report. Try refreshing the page.</div>;
   }
   if (!report) {
     return <div style={{ padding: "40px", fontFamily: "Inter, sans-serif", color: "#EF4444" }}>Report not found.</div>;
@@ -59,7 +59,7 @@ export default function ReportEditorPage({ backTo = "/teacher-portal/reports" })
     if (earnsCertificate) {
       const ok = await askConfirm({
         title: "Withdraw this report to draft?",
-        message: `The learner and their family stop seeing it.${certificate?.status === "issued" ? ` ${what[0].toUpperCase()}${what.slice(1)} (${certificate.certificateNumber}) is revoked — it can be generated again on Course Reports and keeps its number.` : ""}`,
+        message: `The learner and their family stop seeing it.${certificate?.status === "issued" ? ` ${what[0].toUpperCase()}${what.slice(1)} (${certificate.certificateNumber}) is revoked. It can be generated again on Course Reports and keeps its number.` : ""}`,
         confirmLabel: "Withdraw",
         tone: "danger",
       });
@@ -89,20 +89,20 @@ export default function ReportEditorPage({ backTo = "/teacher-portal/reports" })
           </h1>
           <p style={{ margin: "0 0 6px", fontSize: 13, fontWeight: 600, color: "rgba(255,255,255,0.9)" }}>
             {report.sessionId
-              ? `Session Report — ${content.sessionName || "Session"}`
+              ? `Session Report: ${content.sessionName || "Session"}`
               : report.moduleId
-                ? `Module Report — ${content.moduleName || "Module"} · ${content.courseName || course?.name || "Course"}`
+                ? `Module Report: ${content.moduleName || "Module"} · ${content.courseName || course?.name || "Course"}`
                 : (content.courseName || course?.name || "Course report")}
           </p>
           <p style={{ margin: 0, fontSize: 13, color: "rgba(255,255,255,0.72)" }}>
-            {overall.totalScore}/{overall.maxScore} overall · {overall.percent}% · {isPublished ? "Published" : "Draft — not yet visible to the learner"}
+            {overall.totalScore}/{overall.maxScore} overall · {overall.percent}% · {isPublished ? "Published" : "Draft. Not yet visible to the learner"}
           </p>
         </div>
       </div>
 
       {!isPublished && (
         <div style={{ padding: "12px 18px", backgroundColor: "#FFFBEB", border: "1.5px solid #FDE68A", borderRadius: 12, fontSize: 12.5, color: "#92400E", fontWeight: 600 }}>
-          This is still a draft — the learner and guardian can't see it until you publish it below.
+          This is still a draft. The learner and guardian can't see it until you publish it below.
         </div>
       )}
 
@@ -121,7 +121,7 @@ export default function ReportEditorPage({ backTo = "/teacher-portal/reports" })
               <p style={{ margin: 0, fontSize: 13.5, color: report.homeNote ? T.ink : T.inkFaint, fontStyle: report.homeNote ? "normal" : "italic", whiteSpace: "pre-line" }}>
                 {report.homeNote || "No note added."}
               </p>
-              <p style={{ margin: "8px 0 0", fontSize: 11, color: T.inkFaint }}>Locked — withdraw to draft to change this.</p>
+              <p style={{ margin: "8px 0 0", fontSize: 11, color: T.inkFaint }}>Locked. Withdraw to draft to change this.</p>
             </div>
           ) : (
             <>
@@ -136,7 +136,7 @@ export default function ReportEditorPage({ backTo = "/teacher-portal/reports" })
                 value={homeNote}
                 onChange={(e) => setHomeNote(e.target.value)}
                 maxLength={2000}
-                placeholder="One or two things the family can do at home — e.g. “Ask Ama to explain her game to you and spot one bug together.”"
+                placeholder="One or two things the family can do at home, e.g. “Ask Ama to explain her game to you and spot one bug together.”"
                 style={{ ...fieldStyle, width: "100%", minHeight: 70, resize: "vertical" }}
               />
               <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 8 }}>

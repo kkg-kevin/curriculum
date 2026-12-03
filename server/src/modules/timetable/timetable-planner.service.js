@@ -16,7 +16,7 @@ const Timetable = () => require("./timetable.service");
 const Clashes = () => require("../mentor-bookings/mentor-booking.clashes");
 const fail = (message, statusCode = 400, extra = {}) => { throw Object.assign(new Error(message), { statusCode, ...extra }); };
 const fullName = (p) => [p?.firstName, p?.lastName].filter(Boolean).join(" ").trim();
-const classLabel = (c) => `${c.gradeName}${c.streamName ? ` — ${c.streamName}` : ""}`;
+const classLabel = (c) => `${c.gradeName}${c.streamName ? ` · ${c.streamName}` : ""}`;
 const hhmm = (t) => String(t || "").slice(0, 5);
 const parseJson = (v) => { if (typeof v !== "string") return v; try { return JSON.parse(v); } catch { return null; } };
 const dayName = (d) => d.charAt(0).toUpperCase() + d.slice(1);

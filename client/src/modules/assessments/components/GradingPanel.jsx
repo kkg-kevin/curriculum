@@ -337,7 +337,7 @@ function ObservationRow({ index, indicator, feedback, indicatorNameById, onChang
       <textarea
         value={feedback.comment || ""}
         onChange={(e) => onChange({ ...feedback, comment: e.target.value })}
-        placeholder="What you saw (optional) — the learner reads this beside this item"
+        placeholder="What you saw (optional). The learner reads this beside this item"
         maxLength={2000}
         rows={2}
         style={{ marginLeft: 20, padding: "8px 10px", borderRadius: 8, border: `1px solid ${T.border}`, fontSize: 12.5, fontFamily: "Inter, sans-serif", resize: "vertical", minHeight: 40 }}
@@ -514,7 +514,7 @@ function GradingPanelFor({ assessment, submission, onSave, isSaving }) {
         <textarea
           value={overallFeedback}
           onChange={(e) => setOverallFeedback(e.target.value)}
-          placeholder={isObservation ? "What you saw — the learner reads this as your feedback…" : "A note for the learner about their work overall…"}
+          placeholder={isObservation ? "What you saw. The learner reads this as your feedback…" : "A note for the learner about their work overall…"}
           style={{ ...fieldStyle, width: "100%", minHeight: 80, resize: "vertical" }}
         />
       </div>

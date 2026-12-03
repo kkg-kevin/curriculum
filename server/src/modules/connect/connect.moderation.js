@@ -62,7 +62,7 @@ async function report(ctx, { targetType, targetId, reason, note }) {
   if (ctx.kind === "parent") throw refuse(403, "Parents report from their child's Connect page.");
   const target = await targetOf(ctx, targetType, targetId);
   if (!target) throw refuse(404, "We couldn't find what you're reporting.");
-  if (ctx.member && target.memberId === ctx.member.id) throw refuse(400, "That's your own — you can delete it instead.");
+  if (ctx.member && target.memberId === ctx.member.id) throw refuse(400, "That's your own. You can delete it instead.");
   const existing = await db("connect_reports").where({ reporterUserId: ctx.userId, targetType, targetId, status: "open" }).first("id");
   if (existing) return { reported: true };
   const day = new Date(Date.now() - 24 * 60 * 60 * 1000);

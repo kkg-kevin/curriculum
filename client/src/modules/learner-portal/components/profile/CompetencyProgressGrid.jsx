@@ -33,7 +33,7 @@ export default function CompetencyProgressGrid({ competencies, isLoading, learne
       {isLoading ? (
         <p style={{ margin: 0, fontSize: 13, color: T.inkFaint, textAlign: "center", padding: "20px 0" }}>Loading…</p>
       ) : items.length === 0 ? (
-        <EmptyState icon={FiTrendingUp}>No skills to show yet — they appear once your curriculum adds them.</EmptyState>
+        <EmptyState icon={FiTrendingUp}>No skills to show yet. They appear once your curriculum adds them.</EmptyState>
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 12 }}>
           {items.map((c, i) => {

@@ -191,7 +191,7 @@ export default function RequestPaymentModal({ course, onClose }) {
       {closedReason && (
         <p style={{ display: "flex", alignItems: "flex-start", gap: 6, margin: "8px 2px 0", fontSize: 12.5, color: T.inkMuted, lineHeight: 1.45 }}>
           <FiInfo size={13} style={{ flexShrink: 0, marginTop: 2 }} />
-          {type === "full" ? "Advance isn't available." : "Full payment isn't available yet."} {closedReason.replace(/\s*—.*$/, "").replace(/\.?$/, ".")}
+          {type === "full" ? "Advance isn't available." : "Full payment isn't available yet."} {closedReason.replace(/\.\s.*$/, "").replace(/\.?$/, ".")}
         </p>
       )}
 

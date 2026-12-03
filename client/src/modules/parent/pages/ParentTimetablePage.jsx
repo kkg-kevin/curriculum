@@ -46,7 +46,7 @@ export default function ParentTimetablePage() {
       <div>
         <h1 style={{ margin: "0 0 4px", fontSize: 22, fontWeight: 900, color: T.ink }}>Family timetable</h1>
         <p style={{ margin: 0, fontSize: 13, color: T.inkMuted }}>
-          {children.length > 1 ? "Every child's sessions in one place — each one says whose it is." : "Your child's sessions."}
+          {children.length > 1 ? "Every child's sessions in one place. Each one says whose it is." : "Your child's sessions."}
         </p>
       </div>
 
@@ -72,7 +72,7 @@ export default function ParentTimetablePage() {
         resolveTeacherLabel={children.length > 1 ? (e) => (e.learnerIds || []).map((id) => nameOfChild.get(id)).filter(Boolean).join(" & ") : undefined}
         resolveClassLabel={(classId) => (namesByClass.get(classId) || []).join(" & ") || undefined}
         onRangeChange={onRangeChange}
-        emptyMessage="Nothing scheduled yet — the hub hasn't published a timetable for your children's classes."
+        emptyMessage="Nothing scheduled yet. The hub hasn't published a timetable for your children's classes."
       />
     </div>
   );

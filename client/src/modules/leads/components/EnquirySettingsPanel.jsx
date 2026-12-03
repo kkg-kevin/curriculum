@@ -53,12 +53,12 @@ export default function EnquirySettingsPanel() {
   );
   const submit = async (e) => {
     e.preventDefault();
-    if (form.anonymiseOn && !data.anonymiseOn && !(await askConfirm({ title: "Switch on removing personal details?", message: `Closed enquiries untouched for ${form.anonymiseMonths} months will lose their name, email, phone, child's name, message and replies — for good.`, confirmLabel: "Switch it on", tone: "danger" }))) return;
+    if (form.anonymiseOn && !data.anonymiseOn && !(await askConfirm({ title: "Switch on removing personal details?", message: `Closed enquiries untouched for ${form.anonymiseMonths} months will lose their name, email, phone, child's name, message and replies, for good.`, confirmLabel: "Switch it on", tone: "danger" }))) return;
     save.mutate(Object.fromEntries(keys.map((k) => [k, typeof form[k] === "boolean" ? form[k] : Number(form[k])])));
   };
 
   return (
-    <SettingsLayoutPage title="Enquiries" description="Keeping the Enquiries list tidy — checked once a day. No enquiry is ever deleted.">
+    <SettingsLayoutPage title="Enquiries" description="Keeping the Enquiries list tidy. Checked once a day. No enquiry is ever deleted.">
       <SettingsSection
         as="form"
         onSubmit={submit}
@@ -90,7 +90,7 @@ export default function EnquirySettingsPanel() {
           </Row>
           <Row
             title="Remove personal details from old closed enquiries"
-            description="For data protection: a Closed enquiry untouched for this long loses its name, email, phone, child's name, message and replies. What's left still counts in your figures (where it came from, what they were interested in, dates, paid or not). Sign-ups and bootcamp enrolments always keep their details. This can't be undone — check the period with whoever handles data protection."
+            description="For data protection: a Closed enquiry untouched for this long loses its name, email, phone, child's name, message and replies. What's left still counts in your figures (where it came from, what they were interested in, dates, paid or not). Sign-ups and bootcamp enrolments always keep their details. This can't be undone. Check the period with whoever handles data protection."
             on={form.anonymiseOn}
             onToggle={set("anonymiseOn")}
           >

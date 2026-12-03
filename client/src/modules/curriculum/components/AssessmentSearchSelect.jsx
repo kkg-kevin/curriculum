@@ -67,7 +67,7 @@ export default function AssessmentSearchSelect({ assessments, value, onChange, n
         style={{ width: "100%", display: "flex", alignItems: "center", gap: "8px", textAlign: "left", color: selected ? "#111827" : "#6B7280" }}
       >
         <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-          {selected ? selected.name : value ? "Assessment no longer available" : "— None —"}
+          {selected ? selected.name : value ? "Assessment no longer available" : "None"}
         </span>
         <FiChevronDown size={14} style={{ flexShrink: 0, color: "#9CA3AF" }} />
       </button>
@@ -118,7 +118,7 @@ export default function AssessmentSearchSelect({ assessments, value, onChange, n
                   }}
                 >
                   <span style={{ fontSize: "12.5px", fontWeight: isSelected ? 700 : 600, color: a ? "#374151" : "#6B7280", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    {a ? a.name : "— None —"}
+                    {a ? a.name : "None"}
                   </span>
                   {a && (
                     <span style={{ fontSize: "11px", color: extra ? "#B45309" : "#9CA3AF" }}>

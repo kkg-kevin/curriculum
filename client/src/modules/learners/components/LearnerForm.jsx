@@ -98,7 +98,7 @@ export default function LearnerForm() {
                 control={control}
                 render={({ field }) => (
                   <select {...field} style={selectStyle(!!errors?.gender)}>
-                    <option value="">— Select gender —</option>
+                    <option value="">Select gender</option>
                     <option value="female">Female</option>
                     <option value="male">Male</option>
                   </select>
@@ -121,7 +121,7 @@ export default function LearnerForm() {
           )}
           <Field label="Nationality" error={errors?.nationality?.message}>
             <select {...register("nationality")} style={selectStyle(!!errors?.nationality)}>
-              <option value="">— Select nationality —</option>
+              <option value="">Select nationality</option>
               {NATIONALITIES.map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
           </Field>
@@ -155,7 +155,7 @@ export default function LearnerForm() {
             <PortalPasswordField
               name="password"
               label="Guardian Portal Password"
-              hint="Optional — sets up or resets this learner's guardian portal login. Leave blank to make no change."
+              hint="Optional: sets up or resets this learner's guardian portal login. Leave blank to make no change."
             />
           </CollapsibleFormSection>
         </div>
@@ -182,7 +182,7 @@ export default function LearnerForm() {
           <PortalPasswordField
             name="learnerPassword"
             label="Learner Portal Password"
-            hint="Optional — sets up or resets the learner's OWN separate login (not the guardian's). Requires a username. Leave blank to make no change."
+            hint="Optional: sets up or resets the learner's OWN separate login (not the guardian's). Requires a username. Leave blank to make no change."
           />
         </CollapsibleFormSection>
       </div>

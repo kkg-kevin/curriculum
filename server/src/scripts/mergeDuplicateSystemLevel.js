@@ -51,7 +51,7 @@ async function main() {
   });
 
   if (affected.length === 0) {
-    console.log("\nNothing references the duplicate — safe to delete it directly via the System Levels UI.");
+    console.log("\nNothing references the duplicate. Safe to delete it directly via the System Levels UI.");
     process.exit(0);
   }
 
@@ -70,7 +70,7 @@ async function main() {
 
   await SystemLevelModel.delete(duplicateId);
   console.log(`\nDeleted duplicate level "${duplicate.name}" (${duplicateId}).`);
-  console.log("Merge complete — the unique-name migration can now be applied safely.");
+  console.log("Merge complete. The unique-name migration can now be applied safely.");
 }
 
 main()

@@ -48,7 +48,7 @@ api.interceptors.response.use(
     const message =
       error.response?.data?.message
       || (error.code === "ECONNABORTED" ? "Digifunzi is taking too long to answer. Check your connection and try again."
-        : !answered ? "We couldn't reach Digifunzi from this network. Check your internet connection and try again — if it keeps happening, try another network (or mobile data) and let us know which network you were on."
+        : !answered ? "We couldn't reach Digifunzi from this network. Check your internet connection and try again. If it keeps happening, try another network (or mobile data) and let us know which network you were on."
           : blockedOnTheWay ? `This network's connection to Digifunzi was blocked before it reached us (error ${error.response.status}). Try another network (or mobile data), and let us know which network you were on so we can fix it.`
             : null)
       || error.message || "Something went wrong";

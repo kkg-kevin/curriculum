@@ -126,7 +126,7 @@ export default function PathwayTemplatesPanel() {
         <h2 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: "#0F2645" }}>Pathways</h2>
         <p style={{ margin: "3px 0 0", fontSize: 12, color: "#9CA3AF", lineHeight: 1.5 }}>
           {inUseCount} in use in your curricula, {pathways.length - inUseCount} not in use. To add, change or remove a pathway, open the curriculum
-          (Competency Framework → Pathways) — changes made there show here straight away. How each one is sold on the website — shown or not, its hubs and plans — is in Billing → Packages → Pathway plans.
+          (Competency Framework → Pathways). Changes made there show here straight away. How each one is sold on the website (shown or not, its hubs and plans) is in Billing → Packages → Pathway plans.
         </p>
       </div>
 

@@ -491,7 +491,7 @@ const TimetableService = {
     const placed = eventLists.flat();
     const courseIds = [...new Set(placed.map((e) => e.courseId))];
     const courseNames = new Map(courseIds.length ? (await db("courses").whereIn("id", courseIds).select("id", "name")).map((c) => [c.id, c.name]) : []);
-    const className = cls ? `${cls.gradeName}${cls.streamName ? ` — ${cls.streamName}` : ""}` : "";
+    const className = cls ? `${cls.gradeName}${cls.streamName ? ` · ${cls.streamName}` : ""}` : "";
     // Sessions someone else has been asked to cover, or is covering (modules/session-covers/).
     const covers = await require("../session-covers/session-cover.service").labelsForClass(classId, from, to).catch(() => new Map());
     const events = placed.map((e) => {
@@ -657,7 +657,7 @@ const TimetableService = {
     if (mode === "merge") {
       const courseSessions = await SessionModel.findByCourseId(courseId);
       const isLast = courseSessions[courseSessions.length - 1]?.id === sessionId;
-      if (isLast) conflictError("This is the final session in the course — there's no next session to merge it with. Use \"Move all future sessions forward\" instead.");
+      if (isLast) conflictError("This is the final session in the course. There's no next session to merge it with. Use \"Move all future sessions forward\" instead.");
     }
     // "move" snapshots the origin slot's own time/room/teacher onto the skip row rather than
     // re-deriving them at calendar-read time — the target date may not match any of the course's

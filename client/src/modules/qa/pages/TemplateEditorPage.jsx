@@ -128,7 +128,7 @@ export default function TemplateEditorPage({ source: sourceName = "qa" }) {
           )}
           {readOnly && <button type="button" className="ci-btn" onClick={() => navigate(`${base}/templates/new?from=${id}`)} style={btn("secondary", { size: "sm" })}>Copy to change it</button>}
         </div>
-        {readOnly && <p style={{ ...hint, marginTop: -6 }}>Made by someone else — only they (or an admin) can change it. Copy it to make your own version.</p>}
+        {readOnly && <p style={{ ...hint, marginTop: -6 }}>Made by someone else, only they (or an admin) can change it. Copy it to make your own version.</p>}
         <div>
           <label htmlFor="qa-t-name" style={label}>Name</label>
           <input id="qa-t-name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} disabled={readOnly} placeholder={words.namePlaceholder} style={input} maxLength={150} />

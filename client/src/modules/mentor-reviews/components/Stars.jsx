@@ -22,8 +22,8 @@ export function StarInput({ value, onChange, label, size = 30, name }) {
     <div role="radiogroup" aria-label={label} style={{ display: "inline-flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
       <span style={{ display: "inline-flex", gap: 2 }} onMouseLeave={() => setHover(0)}>
         {[1, 2, 3, 4, 5].map((n) => (
-          <label key={n} onMouseEnter={() => setHover(n)} style={{ cursor: "pointer", padding: 2, borderRadius: 6 }} title={`${n} — ${WORDS[n]}`}>
-            <input type="radio" name={name || label} value={n} checked={value === n} onChange={() => onChange(n)} aria-label={`${n} star${n === 1 ? "" : "s"} — ${WORDS[n]}`}
+          <label key={n} onMouseEnter={() => setHover(n)} style={{ cursor: "pointer", padding: 2, borderRadius: 6 }} title={`${n} · ${WORDS[n]}`}>
+            <input type="radio" name={name || label} value={n} checked={value === n} onChange={() => onChange(n)} aria-label={`${n} star${n === 1 ? "" : "s"} · ${WORDS[n]}`}
               style={{ position: "absolute", opacity: 0, width: 1, height: 1 }} />
             <Star filled={n <= shown} size={size} />
           </label>

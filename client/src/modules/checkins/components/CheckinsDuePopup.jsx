@@ -157,7 +157,7 @@ export default function CheckinsDuePopup() {
               <p style={{ margin: "6px 0 0", fontSize: 13, color: "rgba(255,255,255,0.8)", lineHeight: 1.5 }}>
                 {toWrite.length
                   ? "Once a check-in has happened, share how it went. It only takes three parts:"
-                  : "You've been asked to take part. Here's when — and the link to join an online one. The report comes to you afterwards."}
+                  : "You've been asked to take part. Here's when, and the link to join an online one. The report comes to you afterwards."}
               </p>
               {mode === "teacher" && toWrite.length > 0 && (
                 <p style={{ margin: "6px 0 0", fontSize: 12, color: "rgba(255,255,255,0.7)", lineHeight: 1.5 }}>
@@ -219,7 +219,7 @@ export default function CheckinsDuePopup() {
           })}
           {extra > 0 && (
             <button type="button" onClick={() => open(base)} style={{ alignSelf: "center", border: "none", background: "none", color: "#2e7db5", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: font, padding: "2px 0 4px" }}>
-              + {extra} more waiting — see them all
+              + {extra} more waiting. See them all
             </button>
           )}
         </div>

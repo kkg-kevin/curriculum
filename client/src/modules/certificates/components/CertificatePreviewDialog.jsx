@@ -55,7 +55,7 @@ export default function CertificatePreviewDialog({ certificateId, onClose }) {
         {isError && <p style={{ margin: "40px 0", textAlign: "center", fontSize: 13, color: "#B91C1C" }}>Couldn't load this certificate.</p>}
         {c?.status === "revoked" && (
           <div style={{ marginBottom: 12, padding: "10px 14px", borderRadius: 10, backgroundColor: "#FEF2F2", border: "1px solid #FECACA", fontSize: 12.5, color: "#991B1B", fontWeight: 600 }}>
-            Revoked{c.revokeReason ? ` — ${c.revokeReason}` : ""}. Its verification link says it is no longer valid.
+            Revoked{c.revokeReason ? ` · ${c.revokeReason}` : ""}. Its verification link says it is no longer valid.
           </div>
         )}
         {certificate && <CertificateViewer certificate={certificate} actions={c?.status === "issued"} />}

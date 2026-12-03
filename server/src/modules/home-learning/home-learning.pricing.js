@@ -93,7 +93,7 @@ function resolvePricing(input) {
     }
     prices.push({ billingPeriod: p.billingPeriod, amount, extraChildAmount: extra });
   }
-  if (!prices.length) return { error: "Offer the package for at least one period — weekly, monthly, every 3 months or yearly" };
+  if (!prices.length) return { error: "Offer the package for at least one period. Weekly, monthly, every 3 months or yearly" };
   prices.sort((a, b) => ORDER.indexOf(a.billingPeriod) - ORDER.indexOf(b.billingPeriod));
   const main = prices.find((p) => p.billingPeriod === input.defaultPeriod) || prices.find((p) => p.billingPeriod === "monthly") || prices[0];
   return { periodPrices: prices, amount: main.amount, billingPeriod: main.billingPeriod, extraChildAmount: extras ? main.extraChildAmount : null };

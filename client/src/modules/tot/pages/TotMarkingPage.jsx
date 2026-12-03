@@ -30,11 +30,11 @@ export default function TotMarkingPage() {
   return (
     <div style={{ fontFamily: "Inter, sans-serif", display: "flex", flexDirection: "column", gap: 16 }}>
       <div style={{ background: "linear-gradient(135deg, #1a3550 0%, #25476a 40%, #2e7db5 75%, #38aae1 100%)", borderRadius: 20, padding: "24px 28px" }}>
-        <h1 style={{ margin: "0 0 6px", fontSize: 24, fontWeight: 900, color: "#fff", letterSpacing: "-0.4px" }}>Educator training — work to mark</h1>
+        <h1 style={{ margin: "0 0 6px", fontSize: 24, fontWeight: 900, color: "#fff", letterSpacing: "-0.4px" }}>Educator training. Work to mark</h1>
         <p style={{ margin: 0, fontSize: 13, color: "rgba(255,255,255,0.78)", lineHeight: 1.5, maxWidth: 660 }}>
           {isSupervisor
-            ? "Work your educators have handed in on their TOT courses. Mark it and give feedback — they see it as soon as you save."
-            : "TOT work from educators who have no supervisor — the admin marks it. Give an educator a supervisor (on the educator form) and their work goes to them instead."}
+            ? "Work your educators have handed in on their TOT courses. Mark it and give feedback. They see it as soon as you save."
+            : "TOT work from educators who have no supervisor. The admin marks it. Give an educator a supervisor (on the educator form) and their work goes to them instead."}
         </p>
       </div>
 
@@ -70,7 +70,7 @@ export default function TotMarkingPage() {
 
       {open && (
         <DiagnosticGradingModal
-          title={`${open.assessment.name} — ${open.educator?.name || `${open.learner.firstName} ${open.learner.lastName}`}`}
+          title={`${open.assessment.name} · ${open.educator?.name || `${open.learner.firstName} ${open.learner.lastName}`}`}
           assessment={open.assessment}
           submission={open.submission}
           isSaving={isPending}

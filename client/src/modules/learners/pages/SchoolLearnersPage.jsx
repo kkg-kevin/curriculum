@@ -121,8 +121,8 @@ function AddExistingLearnerPanel({ schoolId, classes, spaces, isNonSchoolHub, on
             <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "#111827" }}>{selected.firstName} {selected.lastName}</p>
             <p style={{ margin: 0, fontSize: 11.5, color: "#9CA3AF" }}>
               {activeHere
-                ? `Already at this hub${here.className ? ` in ${here.className}` : ""} — pick the class to move them into`
-                : here ? "They were at this hub before — enrolling again takes up their old place"
+                ? `Already at this hub${here.className ? ` in ${here.className}` : ""}. Pick the class to move them into`
+                : here ? "They were at this hub before. Enrolling again takes up their old place"
                 : selected.hubCount > 0 ? `Already enrolled at ${selected.hubCount} other hub${selected.hubCount === 1 ? "" : "s"}` : "Not enrolled anywhere yet"}
             </p>
           </div>
@@ -133,12 +133,12 @@ function AddExistingLearnerPanel({ schoolId, classes, spaces, isNonSchoolHub, on
           )}
           {!pickClass ? (
             <select value={spaceId} onChange={(e) => setSpaceId(e.target.value)} style={{ ...selectStyle, minWidth: 160 }}>
-              <option value="">— No space yet —</option>
-              {spaces.map((s) => <option key={s.id} value={s.id}>{s.name}{s.pricingModel !== "free" ? ` — KES ${s.rate} ${s.priceUnit}` : " — Free"}</option>)}
+              <option value="">No space yet</option>
+              {spaces.map((s) => <option key={s.id} value={s.id}>{s.name}{s.pricingModel !== "free" ? ` · KES ${s.rate} ${s.priceUnit}` : " · Free"}</option>)}
             </select>
           ) : (
             <select value={classId} onChange={(e) => setClassId(e.target.value)} style={{ ...selectStyle, minWidth: 160 }}>
-              <option value="">{activeHere ? "Choose the new class…" : "— No class yet —"}</option>
+              <option value="">{activeHere ? "Choose the new class…" : "No class yet"}</option>
               {(here ? classChoices : classes).map((c) => <option key={c.id} value={c.id}>{formatClassName(c)}</option>)}
             </select>
           )}

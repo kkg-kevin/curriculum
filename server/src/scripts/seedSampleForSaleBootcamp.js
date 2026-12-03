@@ -20,7 +20,7 @@ const BOOTCAMP_NAME = "Robot Builders Holiday Bootcamp";
 
 async function run() {
   if (!env.PUBLIC_CONTENT_ADMIN_ID) {
-    console.error("PUBLIC_CONTENT_ADMIN_ID is not set in server/.env — cannot seed.");
+    console.error("PUBLIC_CONTENT_ADMIN_ID is not set in server/.env. Cannot seed.");
     process.exitCode = 1;
     return;
   }
@@ -30,7 +30,7 @@ async function run() {
     .first();
   if (!owner) {
     console.error(
-      `PUBLIC_CONTENT_ADMIN_ID (${env.PUBLIC_CONTENT_ADMIN_ID}) does not match any admin user — cannot seed.`,
+      `PUBLIC_CONTENT_ADMIN_ID (${env.PUBLIC_CONTENT_ADMIN_ID}) does not match any admin user. Cannot seed.`,
     );
     process.exitCode = 1;
     return;
@@ -43,7 +43,7 @@ async function run() {
     .where({ ownerAdminId: env.PUBLIC_CONTENT_ADMIN_ID, name: BOOTCAMP_NAME })
     .first();
   if (existingCurriculum || existingBootcamp) {
-    console.log(`"${BOOTCAMP_NAME}" already exists — nothing to do.`);
+    console.log(`"${BOOTCAMP_NAME}" already exists. Nothing to do.`);
     if (existingCurriculum) console.log(`curriculum: ${existingCurriculum.id}`);
     if (existingBootcamp) console.log(`bootcamp: ${existingBootcamp.id} (saleStatus: ${existingBootcamp.saleStatus})`);
     process.exit(0);
@@ -55,7 +55,7 @@ async function run() {
     code: "RB-HOLIDAY",
     description:
       "One intensive week of hands-on robotics. Learners start with a bare Quarky board and " +
-      "finish with a robot they built, coded and can drive around an obstacle course — with a " +
+      "finish with a robot they built, coded and can drive around an obstacle course, with a " +
       "showcase for families on the last afternoon. No prior coding needed.",
     status: "active",
     academicCycleModel: "terms",

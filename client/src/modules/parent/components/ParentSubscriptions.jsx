@@ -11,8 +11,8 @@ import { formatDay, pricePer } from "../../../utils/billingPeriods";
 // period's invoice from today and opens it to pay). Hidden when they have none.
 const LOOK = {
   pending: { text: "Waiting for the first payment", bg: "#FFFBEB", color: "#B45309" },
-  active: { text: "Active — renews automatically", bg: "#ECFDF5", color: "#047857" },
-  paused: { text: "Paused — courses locked", bg: "#F3F4F6", color: "#4B5563" },
+  active: { text: "Active. Renews automatically", bg: "#ECFDF5", color: "#047857" },
+  paused: { text: "Paused. Courses locked", bg: "#F3F4F6", color: "#4B5563" },
   cancelled: { text: "Ended", bg: "#F3F4F6", color: "#6B7280" },
 };
 
@@ -26,11 +26,11 @@ export default function ParentSubscriptions() {
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ["pathway-subscriptions"] });
       if (result?.invoice?.id) {
-        toast.success("Renewal invoice ready — pay it to open the courses again");
+        toast.success("Renewal invoice ready. Pay it to open the courses again");
         navigate(`/parent/invoices/${result.invoice.id}`);
       }
     },
-    onError: (err) => toast.error(err?.response?.data?.message || "Couldn't renew — please contact us"),
+    onError: (err) => toast.error(err?.response?.data?.message || "Couldn't renew. Please contact us"),
   });
   if (!subs.length) return null;
 
@@ -53,7 +53,7 @@ export default function ParentSubscriptions() {
                 </p>
                 <p style={{ margin: "3px 0 0", fontSize: 12.5, color: sub.accessOpen ? "#047857" : "#B45309", display: "inline-flex", alignItems: "center", gap: 5, fontWeight: 600 }}>
                   {sub.accessOpen ? <FiUnlock size={12} /> : <FiLock size={12} />}
-                  {sub.accessOpen ? `Courses open until ${formatDay(sub.accessUntil)}` : sub.status === "pending" ? "Courses open once the first payment is in" : "Courses locked — progress is kept"}
+                  {sub.accessOpen ? `Courses open until ${formatDay(sub.accessUntil)}` : sub.status === "pending" ? "Courses open once the first payment is in" : "Courses locked. Progress is kept"}
                 </p>
               </div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

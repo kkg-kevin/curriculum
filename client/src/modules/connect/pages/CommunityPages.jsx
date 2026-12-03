@@ -35,7 +35,7 @@ export function CommunitiesPage() {
       ) : (
         <Empty icon="users" title={all ? "No communities match" : "You haven't joined a community yet"}
           action={!all && <button type="button" style={btn("primary")} onClick={() => setParams({ all: "1" })}>Find communities</button>}>
-          {all ? "Try another word." : "Communities are groups for things you love — Python, robots, games and more. Anyone from any class can join."}
+          {all ? "Try another word." : "Communities are groups for things you love. Python, robots, games and more. Anyone from any class can join."}
         </Empty>
       )}
     </div>
@@ -99,7 +99,7 @@ export function CommunityPage() {
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {d.members.map((m) => <Link key={m.id} to={`${base}/people/${m.id}`} title={m.displayName}><MemberAvatar card={m} size={38} /></Link>)}
           </div>
-          {!d.members.length && <p style={{ color: C.muted, margin: 0 }}>No members yet — be the first!</p>}
+          {!d.members.length && <p style={{ color: C.muted, margin: 0 }}>No members yet. Be the first!</p>}
         </section>
       </aside>
     </div>

@@ -154,7 +154,7 @@ export default function MpesaPayDialog({ open, onClose, amountDue, currency = "K
               {paid
                 ? `${formatMoney(request.amount, currency)} paid${request.receiptNumber ? ` · M-Pesa ${request.receiptNumber}` : ""}.`
                 : stillWaiting
-                  ? "If you entered your PIN, the payment will show on the invoice once M-Pesa confirms it — usually within a few minutes. There's no need to pay again."
+                  ? "If you entered your PIN, the payment will show on the invoice once M-Pesa confirms it, usually within a few minutes. There's no need to pay again."
                   : request?.message || "M-Pesa didn't complete the payment."}
             </p>
             <div style={{ display: "flex", gap: 8, marginTop: 6 }}>

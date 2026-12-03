@@ -130,22 +130,22 @@ async function sessionDateOnTimetable(classId, courseId, sessionId, today) {
 // A class's round, drawn and published like one set up by hand.
 async function setUpClassRound(rule, people, win, today) {
   const { busyFor, publishRound } = S();
-  if (!people.educators.length) return { problem: `${people.className} has no educators — give the course an educator on the class` };
+  if (!people.educators.length) return { problem: `${people.className} has no educators. Give the course an educator on the class` };
   if (!people.families.length) {
     return { problem: people.withoutLogin.length ? `None of ${people.className}'s parents can sign in (${plural(people.withoutLogin.length, "learner")} without a parent login)` : `${people.className} has no learners` };
   }
-  if (rule.format === "online" && !rule.meetingLink) return { problem: "The rule is online but has no link to join — add one to the rule" };
+  if (rule.format === "online" && !rule.meetingLink) return { problem: "The rule is online but has no link to join. Add one to the rule" };
   const settings = await settingsOf(rule, win);
   const slots = R.buildSlots(settings, { earliest: R.firstAllowedDate(today) });
   if (!slots.length) return { problem: `The rule's days and hours give no times between ${shortDay(win.windowStart)} and ${shortDay(win.windowEnd)}` };
   const busy = await busyFor(people.educators.map((e) => e.id), slots[0].date, slots[slots.length - 1].date, { classId: people.cls.id });
   const draw = R.assignTimes(people.families.map((f) => ({ parentUserId: f.parentUserId })), slots, busy, { spread: settings.spread, randomInt: (n) => crypto.randomInt(n) });
-  if (!draw.meetings.length) return { problem: `No free times between ${shortDay(win.windowStart)} and ${shortDay(win.windowEnd)} — the educators are busy then. Widen the rule's days or hours.` };
+  if (!draw.meetings.length) return { problem: `No free times between ${shortDay(win.windowStart)} and ${shortDay(win.windowEnd)}. The educators are busy then. Widen the rule's days or hours.` };
   const familyOf = new Map(people.families.map((f) => [f.parentUserId, f]));
   const rows = draw.meetings.map((m) => ({ family: familyOf.get(m.parentUserId), slot: { date: m.date, startTime: m.startTime, endTime: m.endTime }, key: R.slotKey(m.date, m.startTime) }));
   const { roundId, round } = await publishRound({ ownerAdminId: rule.ownerAdminId, people, settings, rows, ruleId: rule.id });
   const notes = [];
-  if (draw.short) notes.push(`${plural(draw.short, "family", "families")} got no time — not enough free times`);
+  if (draw.short) notes.push(`${plural(draw.short, "family", "families")} got no time, not enough free times`);
   if (people.withoutLogin.length) notes.push(`${plural(people.withoutLogin.length, "learner")} left out (no parent login)`);
   return { roundId, round, count: rows.length, note: notes.join(" · ") || null };
 }
@@ -193,7 +193,7 @@ async function runClassRule(rule, trig, outline, today, stats) {
       continue;
     }
     const win = R.autoWindow(triggerDate, rule, today);
-    if (win.skip) { await settle(target, { state: "skipped", triggerDate, note: `The class reached it on ${shortDay(triggerDate)} — too long ago to set check-ins up` }); continue; }
+    if (win.skip) { await settle(target, { state: "skipped", triggerDate, note: `The class reached it on ${shortDay(triggerDate)}. Too long ago to set check-ins up` }); continue; }
     // Check-ins set up for the class recently — by hand or another rule — cover it.
     const recent = await db(ROUNDS).where({ classId, status: "published" })
       .where((w) => w.whereNull("ruleId").orWhereNot({ ruleId: rule.id }))
@@ -216,7 +216,7 @@ async function runClassRule(rule, trig, outline, today, stats) {
       }
     } catch (err) {
       console.error(`[mentor-checkins] automatic round for ${classId}:`, err.message);
-      await settle(target, { state: "problem", triggerDate, note: err.statusCode && err.statusCode < 500 ? err.message : "Something went wrong setting them up — it will be tried again" }, { rule, className: people.className });
+      await settle(target, { state: "problem", triggerDate, note: err.statusCode && err.statusCode < 500 ? err.message : "Something went wrong setting them up. It will be tried again" }, { rule, className: people.className });
       stats.problems += 1;
     }
   }
@@ -246,10 +246,10 @@ async function rollingRound(rule, people, win, classTarget) {
 
 async function addFamilyCheckin(rule, people, family, learnerId, reachedOn, today, classTarget) {
   const { MEETINGS, busyFor, learnerNames, userNames, educatorUserIds, shapeMeeting, isDuplicate } = S();
-  if (!people.educators.length) return { problem: `${people.className} has no educators — give the course an educator on the class` };
-  if (rule.format === "online" && !rule.meetingLink) return { problem: "The rule is online but has no link to join — add one to the rule" };
+  if (!people.educators.length) return { problem: `${people.className} has no educators. Give the course an educator on the class` };
+  if (rule.format === "online" && !rule.meetingLink) return { problem: "The rule is online but has no link to join. Add one to the rule" };
   const win = R.autoWindow(reachedOn, rule, today);
-  if (win.skip) return { skipped: `Reached it on ${shortDay(reachedOn)} — too long ago to set a check-in up` };
+  if (win.skip) return { skipped: `Reached it on ${shortDay(reachedOn)}. Too long ago to set a check-in up` };
   const round = await rollingRound(rule, people, win, classTarget);
 
   // A brother or sister already has a check-in coming in this round: they share it.
@@ -284,7 +284,7 @@ async function addFamilyCheckin(rule, people, family, learnerId, reachedOn, toda
     await Notify.autoMeeting(round, meeting, await educatorUserIds(people.educators.map((e) => e.id)), { parentName: parents.get(family.parentUserId), childNames, className: people.className });
     return { roundId: round.id, meetingId: meeting.id };
   }
-  return { problem: `No free time between ${shortDay(win.windowStart)} and ${shortDay(win.windowEnd)} — the educators are busy then. Widen the rule's days or hours.` };
+  return { problem: `No free time between ${shortDay(win.windowStart)} and ${shortDay(win.windowEnd)}. The educators are busy then. Widen the rule's days or hours.` };
 }
 
 async function runLearnerRule(rule, trig, outline, today, stats) {
@@ -314,7 +314,7 @@ async function runLearnerRule(rule, trig, outline, today, stats) {
       if (!family) {
         const left = people.withoutLogin.find((l) => l.id === r.learnerId);
         await settle(target, left
-          ? { state: "problem", triggerDate: reachedOn, note: `${left.name}: ${left.reason.toLowerCase()} — no check-in can be booked` }
+          ? { state: "problem", triggerDate: reachedOn, note: `${left.name}: ${left.reason.toLowerCase()}. No check-in can be booked` }
           : { state: "skipped", triggerDate: reachedOn, note: "No longer in the class" }, { rule, className: people.className, problemTitle: `A parent check-in in ${people.className} couldn't be booked` });
         if (left) stats.problems += 1;
         continue;
@@ -341,7 +341,7 @@ async function runLearnerRule(rule, trig, outline, today, stats) {
         }
       } catch (err) {
         console.error(`[mentor-checkins] automatic check-in for ${r.learnerId}:`, err.message);
-        await settle(target, { state: "problem", triggerDate: reachedOn, note: "Something went wrong booking it — it will be tried again" }, { rule, className: people.className });
+        await settle(target, { state: "problem", triggerDate: reachedOn, note: "Something went wrong booking it. It will be tried again" }, { rule, className: people.className });
         stats.problems += 1;
       }
     }
@@ -406,17 +406,17 @@ async function loadRule(ctx, id) {
 async function checkRule(ctx, body, before = null) {
   const course = await db("courses").where({ id: body.courseId }).first("id", "name");
   if (!course) fail("Choose a course");
-  if (before && before.courseId !== body.courseId) fail("A rule stays with its course — make a new rule for another course", 409);
-  if (before && before.trigger !== body.trigger) fail("A rule keeps its trigger — make a new rule to trigger it the other way", 409);
+  if (before && before.courseId !== body.courseId) fail("A rule stays with its course. Make a new rule for another course", 409);
+  if (before && before.trigger !== body.trigger) fail("A rule keeps its trigger. Make a new rule to trigger it the other way", 409);
   const outline = await courseOutline(body.courseId);
   if (!outline.length) fail(`${course.name} has no sessions yet`);
   if (body.point === "session" && !outline.some((s) => s.id === body.sessionId)) fail("Choose one of the course's sessions");
-  if (body.format === "online" && !body.meetingLink) fail("Add the link to join — the families and educators get it with their reminders");
+  if (body.format === "online" && !body.meetingLink) fail("Add the link to join. The families and educators get it with their reminders");
   if (R.toMinutes(body.dayEnd) - R.toMinutes(body.dayStart) < body.minutes) fail("The hours are shorter than one check-in");
   if (body.templateId) {
     const t = await db(S().TEMPLATES).where({ id: body.templateId }).first("ownerAdminId", "status", "name");
     if (!t || t.ownerAdminId !== ctx.ownerAdminId) fail("Template not found", 404);
-    if (t.status !== "active" && body.templateId !== before?.templateId) fail(`"${t.name}" is archived — choose another template`, 409);
+    if (t.status !== "active" && body.templateId !== before?.templateId) fail(`"${t.name}" is archived. Choose another template`, 409);
   }
 }
 
@@ -463,7 +463,7 @@ async function listRules(req) {
     }
     out.push({
       id: rule.id, courseId: rule.courseId, courseName: courseName.get(rule.courseId) || "Course", trigger: rule.trigger, point: rule.point, sessionId: rule.sessionId,
-      triggerLabel: triggerLabel(rule, trig, outline), problem: trig ? null : "The chosen session is no longer in the course — choose another",
+      triggerLabel: triggerLabel(rule, trig, outline), problem: trig ? null : "The chosen session is no longer in the course. Choose another",
       offsetDays: rule.offsetDays, windowDays: rule.windowDays, days: rule.days, dayStart: rule.dayStart, dayEnd: rule.dayEnd, minutes: rule.minutes, gapMinutes: rule.gapMinutes,
       spread: rule.spread, format: rule.format, meetingLink: rule.meetingLink, location: rule.location, templateId: rule.templateId, templateName: templateName.get(rule.templateId) || null,
       skipRecentDays: rule.skipRecentDays, status: rule.status, activeFrom: rule.activeFrom, createdAt: rule.createdAt,

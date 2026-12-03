@@ -18,7 +18,7 @@ export default function MyFeedbackPage() {
       <div style={{ background: "linear-gradient(135deg, #1a3550 0%, #25476a 45%, #2e7db5 100%)", borderRadius: 20, padding: "24px 28px", color: "#fff" }}>
         <h1 style={{ margin: "0 0 6px", fontSize: 23, fontWeight: 900, display: "flex", alignItems: "center", gap: 10 }}><FiHeart /> Parent feedback</h1>
         <p style={{ margin: 0, fontSize: 13.5, color: "rgba(255,255,255,0.8)", maxWidth: 640, lineHeight: 1.6 }}>
-          What families say about your teaching. <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "#BFE3F7", fontWeight: 600 }}><FiLock size={12} /> Always anonymous — no names, and only once at least 3 families have reviewed you.</span>
+          What families say about your teaching. <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "#BFE3F7", fontWeight: 600 }}><FiLock size={12} /> Always anonymous. No names, and only once at least 3 families have reviewed you.</span>
         </p>
       </div>
 

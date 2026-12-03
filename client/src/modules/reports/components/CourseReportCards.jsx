@@ -116,7 +116,7 @@ function CertificateSection({ cls, course, rows, moduleId = null, name, window: 
   const generateAll = async () => {
     const ok = await askConfirm({
       title: `Generate ${plural(missing.length, "certificate")}?`,
-      message: `Every learner here without one gets their ${what} — ${course.name}${moduleId ? `, ${name}` : ""} — and their family is told. You can revoke one later.`,
+      message: `Every learner here without one gets their ${what} · ${course.name}${moduleId ? `, ${name}` : ""}, and their family is told. You can revoke one later.`,
       confirmLabel: `Generate ${missing.length}`,
     });
     if (ok) run();
@@ -125,7 +125,7 @@ function CertificateSection({ cls, course, rows, moduleId = null, name, window: 
     const cert = certOf(row);
     const reason = await askText({
       title: `Revoke ${row.learner.firstName}'s certificate?`,
-      message: `${cert.certificateNumber} (${what}) stops being valid — its verify link says so. You can generate it again later; it keeps its number.`,
+      message: `${cert.certificateNumber} (${what}) stops being valid. Its verify link says so. You can generate it again later; it keeps its number.`,
       label: "Why",
       placeholder: "e.g. issued to the wrong learner",
       confirmLabel: "Revoke",
@@ -138,7 +138,7 @@ function CertificateSection({ cls, course, rows, moduleId = null, name, window: 
   return (
     <>
       <div style={sectionHead}>
-        <p style={sectionLabel}>{moduleId ? `Module certificate — ${name}` : `Course certificate — ${course.name}`}</p>
+        <p style={sectionLabel}>{moduleId ? `Module certificate: ${name}` : `Course certificate: ${course.name}`}</p>
         {open && missing.length > 0 && (
           <button type="button" disabled={generate.isPending} onClick={generateAll} style={pillButton("#059669", "#fff", "none", generate.isPending)}>
             {busyFor(null) ? "Generating…" : `Generate certificates for all (${missing.length})`}
@@ -161,7 +161,7 @@ function CertificateSection({ cls, course, rows, moduleId = null, name, window: 
                 {cert?.status === "issued"
                   ? `Certificate ${cert.certificateNumber} issued`
                   : cert?.status === "revoked"
-                    ? `Certificate ${cert.certificateNumber} revoked${cert.revokeReason ? ` — ${cert.revokeReason}` : ""}`
+                    ? `Certificate ${cert.certificateNumber} revoked${cert.revokeReason ? ` · ${cert.revokeReason}` : ""}`
                     : "No certificate yet"}
               </p>
             </div>
@@ -174,7 +174,7 @@ function CertificateSection({ cls, course, rows, moduleId = null, name, window: 
             {cert?.status === "issued" ? (
               <button type="button" disabled={revoke.isPending} onClick={() => revokeOne(row)} style={pillButton("#fff", "#B91C1C", "1.5px solid #FECACA", revoke.isPending)}>Revoke</button>
             ) : (
-              <button type="button" disabled={!open || generate.isPending} onClick={() => run(ids)} title={open ? `Generate ${row.learner.firstName}'s ${what} — the family is told` : "Opens at this session"}
+              <button type="button" disabled={!open || generate.isPending} onClick={() => run(ids)} title={open ? `Generate ${row.learner.firstName}'s ${what}. The family is told` : "Opens at this session"}
                 style={pillButton(open ? "#059669" : "#F3F4F6", open ? "#fff" : T.inkFaint, "none", generate.isPending)}>
                 {busyFor(ids) ? "Generating…" : cert?.status === "revoked" ? "Generate again" : "Generate certificate"}
               </button>
@@ -244,7 +244,7 @@ export function CourseReportCard({ cls, course, rows, reportPath, showClass = tr
   const courseHere = Boolean(activeSession) && scopes.course?.lastSessionId === activeSession.sessionId;
   const assessedHere = rows.some((r) => (r.sessions || []).find((s) => s.sessionId === activeSession?.sessionId)?.requiredCount > 0);
   // Numbers restart in each module: "Module 2 · Session 1 of 12".
-  const label = (s, i) => `${s?.moduleName ? `${s.moduleName} · ` : ""}Session ${s?.sessionNumber ?? i + 1}${s?.sessionCount ? ` of ${s.sessionCount}` : ""}${s?.sessionTitle ? ` — ${s.sessionTitle}` : ""}`;
+  const label = (s, i) => `${s?.moduleName ? `${s.moduleName} · ` : ""}Session ${s?.sessionNumber ?? i + 1}${s?.sessionCount ? ` of ${s.sessionCount}` : ""}${s?.sessionTitle ? ` · ${s.sessionTitle}` : ""}`;
 
   return (
     <div style={{ ...cardStyle, overflow: "hidden" }}>
@@ -261,7 +261,7 @@ export function CourseReportCard({ cls, course, rows, reportPath, showClass = tr
       {missingCount > 0 && (
         <div style={{ padding: "8px 20px", backgroundColor: "#FFFBEB", borderBottom: "1px solid #FDE68A", fontSize: 11.5, color: "#B45309", fontWeight: 600 }}>
           {requiredCount === 0
-            ? `All ${plural(attachedCount, "assessment")} attached to this course have been deleted — there's nothing left to report on.`
+            ? `All ${plural(attachedCount, "assessment")} attached to this course have been deleted. There's nothing left to report on.`
             : `${missingCount} of ${plural(attachedCount, "attached assessment")} ${missingCount === 1 ? "has" : "have"} been deleted and ${missingCount === 1 ? "is" : "are"} left out.`}
         </div>
       )}
@@ -274,7 +274,7 @@ export function CourseReportCard({ cls, course, rows, reportPath, showClass = tr
             ? rows.map((row) => (
               <SessionLearnerRow key={row.learner.id} learner={row.learner} movedOn={row.movedOn} session={row.sessions?.find((s) => s.sessionId === activeSession?.sessionId)} reportPath={reportPath} navigate={navigate} />
             ))
-            : <p style={{ margin: 0, padding: "12px 20px", fontSize: 12.5, color: T.inkFaint }}>No assessments in this session — nothing to report.</p>}
+            : <p style={{ margin: 0, padding: "12px 20px", fontSize: 12.5, color: T.inkFaint }}>No assessments in this session. Nothing to report.</p>}
         </>
       )}
 
