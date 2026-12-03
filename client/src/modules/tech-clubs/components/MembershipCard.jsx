@@ -9,8 +9,8 @@ import { outlookLine, periodHow, pricePer } from "../../../utils/billingPeriods"
 import { HistoryButton } from "../../activity/components/RecordStamp";
 
 import { askConfirm } from "../../../components/ui/AskDialog";
-// One family's membership of one club — the club counterpart of Home Learning's HouseholdCard,
-// with the same look. Children are placed in one of the club's classes instead of getting their
+// One family's membership of one club (its page, /tech-clubs/:id) — the club counterpart of
+// Home Learning's HouseholdCard, with the same look. Children are placed in one of the club's classes instead of getting their
 // own curriculum and grade.
 
 const INVOICE_STATUS_COLORS = { paid: "#047857", partially_paid: "#C2410C", overdue: "#B91C1C", issued: "#1D4ED8" };
@@ -209,13 +209,13 @@ function EditForm({ membership, packages, onSave, onCancel, saving }) {
   </form>;
 }
 
-export default function MembershipCard({ membership, focused, cardRef, classes, packages, canBill, canApprove, canDecline, actions, pending }) {
+export default function MembershipCard({ membership, classes, packages, canBill, canApprove, canDecline, actions, pending }) {
   const [editing, setEditing] = useState(false);
   const children = membership.children || [];
   const activeCount = children.filter((c) => c.status === "active").length;
   const status = HOUSEHOLD_STATUS[membership.status] || HOUSEHOLD_STATUS.pending;
 
-  return <article ref={cardRef} style={{ ...panelStyle, padding: 0, overflow: "hidden", ...(focused ? { borderColor: "#2E7DB5", boxShadow: "0 0 0 3px rgba(46,125,181,.18)" } : {}) }}>
+  return <article style={{ ...panelStyle, padding: 0, overflow: "hidden" }}>
     <header style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "16px 22px", background: "#F8FAFC", borderBottom: "1px solid #EEF1F5", borderLeft: `4px solid ${status.color}` }}>
       <Initials name={membership.guardianName} size={46} />
       <div style={{ flex: "1 1 240px", minWidth: 0 }}>

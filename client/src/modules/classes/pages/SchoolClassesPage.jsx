@@ -6,7 +6,9 @@ import { useAuth } from "../../../context/AuthContext";
 import { useLearningHubQuery as useSchoolQuery } from "../../learning-hubs/hooks/useLearningHub";
 import { useCurriculumQuery } from "../../curriculum/hooks/useCurriculum";
 import { classApi } from "../services/classApi";
-import { ClassCard } from "../components/ClassCard";
+import { ClassCard, ClassListRow, ClassTableRow, classTableColumns } from "../components/ClassCard";
+import { PeopleList, PeopleTable, ViewSwitcher, useViewMode } from "../../../components/ui/PeopleViews";
+import { formatClassName } from "../utils/classDisplay";
 import { GradeGroupCard } from "../components/GradeGroupCard";
 import SetUpYearPanel from "../components/SetUpYearPanel";
 import { classCreatePath } from "../../../routes/portalPaths";
@@ -25,6 +27,8 @@ export default function SchoolClassesPage() {
   const backLabel = user?.role === "school" ? "Dashboard" : "Classes";
   const [statusFilter, setStatusFilter] = useState("");
   const [searchParams] = useSearchParams();
+  // Cards / List / Table, remembered per page in this browser (like the learner list).
+  const [view, setView] = useViewMode("classes");
 
   const [setupOpen, setSetupOpen] = useState(() => searchParams.get("setup") === "1");
 
@@ -48,6 +52,11 @@ export default function SchoolClassesPage() {
       return acc;
     }, {})
   );
+
+  // List and table show every class on its own row (streams too), in name order.
+  const flatClasses = [...classes].sort((a, b) =>
+    formatClassName(a).localeCompare(formatClassName(b), undefined, { numeric: true, sensitivity: "base" })
+    || String(b.academicYear || "").localeCompare(String(a.academicYear || "")));
 
   // Fetched directly by id (not the full curricula list — a school/teacher account can only
   // ever read its own curriculum, not enumerate every curriculum in the system).
@@ -135,7 +144,7 @@ export default function SchoolClassesPage() {
       </div>
 
       {/* Filter bar */}
-      <div style={{ backgroundColor: "#ffffff", borderRadius: 12, padding: "12px 16px", boxShadow: "0 1px 3px rgba(0,0,0,0.06)", display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
+      <div style={{ backgroundColor: "#ffffff", borderRadius: 12, padding: "12px 16px", boxShadow: "0 1px 3px rgba(0,0,0,0.06)", display: "flex", alignItems: "center", gap: 10, marginBottom: 20, flexWrap: "wrap" }}>
         <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} style={selectStyle}>
           <option value="">All Statuses</option>
           <option value="active">Active</option>
@@ -150,6 +159,7 @@ export default function SchoolClassesPage() {
         <span style={{ marginLeft: "auto", fontSize: 13, color: "#9CA3AF" }}>
           {classesLoading ? "Loading…" : `${classes.length} class${classes.length !== 1 ? "es" : ""}`}
         </span>
+        <ViewSwitcher value={view} onChange={setView} />
       </div>
 
       {/* Class cards */}
@@ -184,6 +194,16 @@ export default function SchoolClassesPage() {
             : <button type="button" onClick={() => setSetupOpen(true)} style={{ padding: "10px 24px", backgroundColor: ACCENT, color: "#ffffff", border: "none", borderRadius: 10, fontSize: 14, fontWeight: 600, fontFamily: "Inter, sans-serif", cursor: "pointer" }}>Set Up Year</button>
           }
         </div>
+      ) : view === "list" ? (
+        <PeopleList>
+          {flatClasses.map((cls) => <ClassListRow key={cls.id} cls={cls} />)}
+        </PeopleList>
+      ) : view === "table" ? (
+        <PeopleTable
+          columns={classTableColumns()}
+          rows={flatClasses}
+          renderRow={(cls) => <ClassTableRow key={cls.id} cls={cls} />}
+        />
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 16 }}>
           {groups.map((group) => group.length > 1

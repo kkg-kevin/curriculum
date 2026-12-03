@@ -258,6 +258,8 @@ export function useGradeSubmission() {
     onSuccess: (submission) => {
       qc.setQueryData(KEYS.submission(submission.id), submission);
       qc.invalidateQueries({ queryKey: ["assessment-issues"] });
+      // The educator dashboard's "to mark" count and the sidebar's.
+      qc.invalidateQueries({ queryKey: ["teacher-dashboard"] });
       // AssessmentsPage.jsx's "Needs Grading" queue (both the plain and diagnostic variants) is
       // keyed ["assessment-submissions", "needs-grading"/"diagnostics-needing-grading", classId]
       // — a different top-level prefix from "assessment-issues" above, so without this a just-

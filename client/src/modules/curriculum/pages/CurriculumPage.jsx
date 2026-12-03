@@ -4,7 +4,8 @@ import { useCurriculaQuery, useMyCurriculumQuery } from "../hooks/useCurriculum"
 import { useDispatch, useSelector } from "react-redux";
 import { setFilter, clearFilters } from "../../../store/curriculumSlice";
 import { FRAMEWORKS } from "../schemas/curriculum.schema";
-import CurriculumCard from "../components/CurriculumCard";
+import CurriculumCard, { CurriculumListRow, CurriculumTableRow, curriculumTableColumns } from "../components/CurriculumCard";
+import { PeopleList, PeopleTable, ViewSwitcher, useViewMode } from "../../../components/ui/PeopleViews";
 import { useAuth } from "../../../context/AuthContext";
 
 /* ── Empty state ──────────────────────────────────────────────────────── */
@@ -96,6 +97,8 @@ export default function CurriculumPage() {
   const filters   = useSelector((state) => state.curriculum.filters);
   const { data, isLoading, isError, error } = useCurriculaQuery();
   const { data: myCurriculum, isLoading: myLoading, isError: myError } = useMyCurriculumQuery(isCurriculumAdmin);
+  // Cards / List / Table, remembered per page in this browser (like the learner list).
+  const [view, setView] = useViewMode("curriculum");
 
   // A curriculumAdmin only ever has the one curriculum they're assigned to — skip the list
   // entirely (they have no use for "all curricula") and land straight on it.
@@ -325,6 +328,7 @@ export default function CurriculumPage() {
         <span style={{ marginLeft: "auto", fontSize: "13px", color: "#9CA3AF" }}>
           {isLoading ? "Loading..." : `${curricula.length} result${curricula.length !== 1 ? "s" : ""}`}
         </span>
+        <ViewSwitcher value={view} onChange={setView} />
       </div>
 
       {/* ── Content ─────────────────────────────────────────────────── */}
@@ -386,6 +390,18 @@ export default function CurriculumPage() {
           hasFilters={hasFilters}
           onClearFilters={() => dispatch(clearFilters())}
           onCreateNew={() => navigate("/curriculum/create")}
+        />
+      ) : view === "list" ? (
+        <PeopleList>
+          {curricula.map((curriculum) => (
+            <CurriculumListRow key={curriculum.id} curriculum={curriculum} />
+          ))}
+        </PeopleList>
+      ) : view === "table" ? (
+        <PeopleTable
+          columns={curriculumTableColumns()}
+          rows={curricula}
+          renderRow={(curriculum) => <CurriculumTableRow key={curriculum.id} curriculum={curriculum} />}
         />
       ) : (
         <div

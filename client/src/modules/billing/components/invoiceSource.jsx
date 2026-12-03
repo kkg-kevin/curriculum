@@ -26,7 +26,7 @@ export function sourcePath(ref, role) {
     return {
       bootcamp: `/events/bootcamps/${ref.id}/view`,
       household: `/home-learning/${ref.id}`,
-      club_membership: `/tech-clubs?membership=${ref.id}`,
+      club_membership: `/tech-clubs/${ref.id}`,
       pathway_subscription: `/pathway-subscriptions?subscription=${ref.id}`,
       hub: `/learning-hubs/${ref.id}/view`,
       customer: `/billing/customers/${ref.id}`,
