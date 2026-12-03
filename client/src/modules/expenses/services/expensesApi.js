@@ -60,7 +60,7 @@ export const STATUS = {
 // expenses; an educator's own claim just names it).
 export const LINK_PATHS = {
   household: (id) => `/home-learning/${id}`,
-  club: (id) => `/tech-clubs?membership=${id}`,
+  club: (id) => `/tech-clubs/${id}`,
   lead: (id) => `/enquiries?lead=${id}`,
   class: (id) => `/classes/${id}/view`,
   hub: (id) => `/learning-hubs/${id}/view`,

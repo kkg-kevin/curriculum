@@ -8,6 +8,7 @@ import { AddItemsDialog, FolderDialog, FolderTile, MoveToFolderDialog, NewFolder
 import ConfirmDialog from "../../curriculum/components/ConfirmDialog";
 import { useDraftsQuery, useDeleteDraft, DRAFT_ENDPOINTS } from "../../../hooks/useDrafts";
 import DraftCard from "../../../components/ui/DraftCard";
+import { PeopleList, PeopleTable, ViewSwitcher, cellStyle, mutedText, useViewMode } from "../../../components/ui/PeopleViews";
 
 const STATUS_BADGE = {
   draft:    { bg: "#fff8e6", color: "#b8860b", border: "#fcd97a", label: "Draft" },
@@ -70,18 +71,20 @@ function MenuButton({ icon, label, onClick, danger = false }) {
 }
 
 // `onMove` opens "Move to folder"; `folderName` (search results only) names the folder it's in.
-function CourseCard({ course, onMove, folderName }) {
+// The ⋮ menu and its delete check, the same in every look (card, list row, table row).
+// `onBusy(true)` while the course is being deleted or copied, so the look can fade.
+function CourseActions({ course, onMove, onBusy, triggerStyle }) {
   const navigate = useNavigate();
   const { mutate: deleteCourse, isPending: isDeleting } = useDeleteCourse();
   const { mutate: updateCourse } = useUpdateCourse();
   const { mutate: duplicateCourse, isPending: isDuplicating } = useDuplicateCourse();
-  const isBusy = isDeleting || isDuplicating;
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuPos, setMenuPos] = useState({ top: 0, right: 0 });
-  const [hovered, setHovered] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const triggerRef = useRef(null);
   const dropdownRef = useRef(null);
+  const busy = isDeleting || isDuplicating;
+  useEffect(() => { onBusy?.(busy); }, [busy, onBusy]);
 
   const openMenu = () => {
     const rect = triggerRef.current.getBoundingClientRect();
@@ -98,67 +101,18 @@ function CourseCard({ course, onMove, folderName }) {
     return () => document.removeEventListener("mousedown", onMouseDown);
   }, [menuOpen]);
 
-  const sessionCount = course.sessionCount ?? 0;
-
   return (
-    <div
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onClick={() => navigate(`/courses/${course.id}/view`)}
-      style={{
-        backgroundColor: "#ffffff", borderRadius: "16px", cursor: "pointer",
-        boxShadow: hovered ? "0 8px 24px rgba(37,71,106,0.12), 0 2px 6px rgba(0,0,0,0.05)" : "0 1px 4px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.03)",
-        display: "flex", flexDirection: "column", overflow: "hidden",
-        transition: "box-shadow 0.2s, transform 0.2s, opacity 0.2s",
-        transform: hovered ? "translateY(-2px)" : "translateY(0)",
-        opacity: isBusy ? 0.5 : 1, pointerEvents: isBusy ? "none" : "auto",
-      }}
-    >
-      <div style={{ position: "relative", height: "140px", flexShrink: 0 }}>
-        {course.coverImage ? (
-          <img src={course.coverImage} alt={course.name} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-        ) : (
-          <div style={{ width: "100%", height: "100%", background: "linear-gradient(135deg, #1a3550, #25476a)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff" }}>
-            <FiBookOpen size={32} strokeWidth={1.8} />
-          </div>
-        )}
-        <div style={{ position: "absolute", top: "10px", left: "10px" }}>
-          <StatusBadge status={course.status} />
-        </div>
-        <button
-          ref={triggerRef}
-          type="button"
-          onClick={(e) => { e.stopPropagation(); menuOpen ? setMenuOpen(false) : openMenu(); }}
-          title="More options"
-          style={{ position: "absolute", top: "10px", right: "10px", width: "30px", height: "30px", display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.9)", border: "none", borderRadius: "8px", cursor: "pointer", color: "#25476a" }}
-        >
-          <FiMoreVertical size={14} strokeWidth={2} />
-        </button>
-      </div>
-
-      <div style={{ padding: "16px 18px", display: "flex", flexDirection: "column", gap: "8px", flex: 1 }}>
-        <h3 style={{ margin: 0, fontSize: "15px", fontWeight: "700", color: "#111827", overflow: "hidden", textOverflow: "ellipsis", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>
-          {course.name}
-        </h3>
-
-        <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", color: "#38aae1", fontWeight: "600" }}>
-          <FiBookOpen size={13} strokeWidth={2} />
-          {sessionCount} lesson{sessionCount !== 1 ? "s" : ""}
-          {course.code && <span style={{ color: "#9CA3AF", fontWeight: "500" }}>· {course.code}</span>}
-        </div>
-        {folderName && (
-          <div style={{ display: "flex", alignItems: "center", gap: "5px", fontSize: "11.5px", color: "#6B7280" }}>
-            <FiFolder size={12} /> {folderName}
-          </div>
-        )}
-
-        <p style={{
-          margin: 0, fontSize: "13px", color: "#6B7280", lineHeight: "1.6",
-          display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden",
-        }}>
-          {stripHtml(course.description) || <span style={{ fontStyle: "italic", color: "#D1D5DB" }}>No description added</span>}
-        </p>
-      </div>
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        onClick={(e) => { e.stopPropagation(); menuOpen ? setMenuOpen(false) : openMenu(); }}
+        title="More options"
+        aria-label={`More options for ${course.name}`}
+        style={{ width: "30px", height: "30px", display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: menuOpen ? "#F0F7FF" : "transparent", border: "none", borderRadius: "8px", cursor: "pointer", color: "#25476a", flexShrink: 0, ...triggerStyle }}
+      >
+        <FiMoreVertical size={14} strokeWidth={2} />
+      </button>
 
       {menuOpen && createPortal(
         <div
@@ -210,7 +164,149 @@ function CourseCard({ course, onMove, folderName }) {
         onAlternative={course.status !== "archived" ? () => { setConfirmOpen(false); updateCourse({ id: course.id, data: { status: "archived" } }); } : undefined}
         onCancel={() => setConfirmOpen(false)}
       />
+    </>
+  );
+}
+
+function lessonsLabel(course) {
+  const n = course.sessionCount ?? 0;
+  return `${n} lesson${n !== 1 ? "s" : ""}`;
+}
+
+function CourseThumb({ course, size = 44 }) {
+  return course.coverImage ? (
+    <img src={course.coverImage} alt="" style={{ width: size, height: size, borderRadius: 10, objectFit: "cover", flexShrink: 0, display: "block" }} />
+  ) : (
+    <div style={{ width: size, height: size, borderRadius: 10, background: "linear-gradient(135deg, #1a3550, #25476a)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", flexShrink: 0 }}>
+      <FiBookOpen size={Math.round(size * 0.42)} strokeWidth={1.8} />
     </div>
+  );
+}
+
+function CourseCard({ course, onMove, folderName }) {
+  const navigate = useNavigate();
+  const [hovered, setHovered] = useState(false);
+  const [isBusy, setBusy] = useState(false);
+
+  return (
+    <div
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onClick={() => navigate(`/courses/${course.id}/view`)}
+      style={{
+        backgroundColor: "#ffffff", borderRadius: "16px", cursor: "pointer",
+        boxShadow: hovered ? "0 8px 24px rgba(37,71,106,0.12), 0 2px 6px rgba(0,0,0,0.05)" : "0 1px 4px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.03)",
+        display: "flex", flexDirection: "column", overflow: "hidden",
+        transition: "box-shadow 0.2s, transform 0.2s, opacity 0.2s",
+        transform: hovered ? "translateY(-2px)" : "translateY(0)",
+        opacity: isBusy ? 0.5 : 1, pointerEvents: isBusy ? "none" : "auto",
+      }}
+    >
+      <div style={{ position: "relative", height: "140px", flexShrink: 0 }}>
+        {course.coverImage ? (
+          <img src={course.coverImage} alt={course.name} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+        ) : (
+          <div style={{ width: "100%", height: "100%", background: "linear-gradient(135deg, #1a3550, #25476a)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff" }}>
+            <FiBookOpen size={32} strokeWidth={1.8} />
+          </div>
+        )}
+        <div style={{ position: "absolute", top: "10px", left: "10px" }}>
+          <StatusBadge status={course.status} />
+        </div>
+        <CourseActions
+          course={course} onMove={onMove} onBusy={setBusy}
+          triggerStyle={{ position: "absolute", top: "10px", right: "10px", backgroundColor: "rgba(255,255,255,0.9)" }}
+        />
+      </div>
+
+      <div style={{ padding: "16px 18px", display: "flex", flexDirection: "column", gap: "8px", flex: 1 }}>
+        <h3 style={{ margin: 0, fontSize: "15px", fontWeight: "700", color: "#111827", overflow: "hidden", textOverflow: "ellipsis", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>
+          {course.name}
+        </h3>
+
+        <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", color: "#38aae1", fontWeight: "600" }}>
+          <FiBookOpen size={13} strokeWidth={2} />
+          {lessonsLabel(course)}
+          {course.code && <span style={{ color: "#9CA3AF", fontWeight: "500" }}>· {course.code}</span>}
+        </div>
+        {folderName && (
+          <div style={{ display: "flex", alignItems: "center", gap: "5px", fontSize: "11.5px", color: "#6B7280" }}>
+            <FiFolder size={12} /> {folderName}
+          </div>
+        )}
+
+        <p style={{
+          margin: 0, fontSize: "13px", color: "#6B7280", lineHeight: "1.6",
+          display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden",
+        }}>
+          {stripHtml(course.description) || <span style={{ fontStyle: "italic", color: "#D1D5DB" }}>No description added</span>}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// List view: one row per course.
+function CourseListRow({ course, onMove, folderName }) {
+  const navigate = useNavigate();
+  const [hovered, setHovered] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const description = stripHtml(course.description);
+  return (
+    <div
+      onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
+      onClick={() => navigate(`/courses/${course.id}/view`)}
+      style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "12px 16px", borderBottom: "1px solid #F3F4F6", backgroundColor: hovered ? "#FAFCFE" : "#fff", cursor: "pointer", opacity: busy ? 0.5 : 1, pointerEvents: busy ? "none" : "auto" }}
+    >
+      <CourseThumb course={course} />
+      <div style={{ flex: "2 1 220px", minWidth: 0 }}>
+        <div style={{ fontSize: 14, fontWeight: 700, color: hovered ? "#25476a" : "#111827", overflowWrap: "anywhere" }}>{course.name}</div>
+        <div style={{ fontSize: 12, color: "#6B7280", marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          {description || <span style={{ fontStyle: "italic", color: "#D1D5DB" }}>No description added</span>}
+        </div>
+      </div>
+      <div style={{ flex: "1 1 160px", minWidth: 0, fontSize: 12.5, color: "#6B7280", display: "flex", flexDirection: "column", gap: 2 }}>
+        <span style={{ color: "#38aae1", fontWeight: 600 }}>{lessonsLabel(course)}{course.code ? <span style={{ color: "#9CA3AF", fontWeight: 500 }}> · {course.code}</span> : null}</span>
+        {folderName && <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><FiFolder size={12} /> {folderName}</span>}
+      </div>
+      <StatusBadge status={course.status} />
+      <CourseActions course={course} onMove={onMove} onBusy={setBusy} />
+    </div>
+  );
+}
+
+function courseTableColumns() {
+  return [
+    { key: "name", label: "Course", sortValue: (c) => (c.name || "").toLowerCase() },
+    { key: "code", label: "Code", sortValue: (c) => c.code || "" },
+    { key: "lessons", label: "Lessons", sortValue: (c) => c.sessionCount ?? 0, align: "right" },
+    { key: "folder", label: "Folder" },
+    { key: "status", label: "Status", sortValue: (c) => (STATUS_BADGE[c.status] || STATUS_BADGE.active).label },
+    { key: "added", label: "Added", sortValue: (c) => (c.createdAt ? new Date(c.createdAt).getTime() : null) },
+    { key: "actions", label: "", width: 44 },
+  ];
+}
+
+function CourseTableRow({ course, onMove, folderName }) {
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const dash = <span style={mutedText}>—</span>;
+  return (
+    <tr style={{ opacity: busy ? 0.5 : 1 }}>
+      <td style={{ ...cellStyle, minWidth: 220 }}>
+        <button type="button" onClick={() => navigate(`/courses/${course.id}/view`)}
+          style={{ all: "unset", cursor: "pointer", display: "flex", alignItems: "center", gap: 10 }}>
+          <CourseThumb course={course} size={34} />
+          <span style={{ fontWeight: 700, color: "#111827", overflowWrap: "anywhere" }}>{course.name}</span>
+        </button>
+      </td>
+      <td style={{ ...cellStyle, whiteSpace: "nowrap" }}>{course.code || dash}</td>
+      <td style={{ ...cellStyle, textAlign: "right" }}>{course.sessionCount ?? 0}</td>
+      <td style={cellStyle}>{folderName || dash}</td>
+      <td style={cellStyle}><StatusBadge status={course.status} /></td>
+      <td style={{ ...cellStyle, whiteSpace: "nowrap" }}>{course.createdAt ? new Date(course.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : dash}</td>
+      <td style={{ ...cellStyle, width: 44 }}><CourseActions course={course} onMove={onMove} onBusy={setBusy} /></td>
+    </tr>
   );
 }
 
@@ -287,6 +383,8 @@ export default function CoursesPage() {
   const [searchFocused, setSearchFocused] = useState(false);
   const [sortBy, setSortBy] = useState("recent");
   const [statusFilter, setStatusFilter] = useState("");
+  // Cards / List / Table, remembered per page in this browser (like the learner list).
+  const [view, setView] = useViewMode("courses");
   const searchInputRef = useRef(null);
   const courses = data?.data || [];
   const folders = Array.isArray(folderRows) ? folderRows : [];
@@ -363,13 +461,11 @@ export default function CoursesPage() {
   const draftCount = `${drafts.length} unsaved draft${drafts.length !== 1 ? "s" : ""}`;
 
   const clearSearch = () => { setSearch(""); searchInputRef.current?.focus(); };
+  const onMoveCourse = (c) => setDialog({ kind: "move", course: c });
+  // Inside a search the folder is worth showing; the table always has a Folder column.
+  const folderNameOf = (course, always = false) => ((always || query) && course.folderId ? folderById.get(course.folderId)?.name : undefined);
   const courseCards = (list) => list.map((course) => (
-    <CourseCard
-      key={course.id}
-      course={course}
-      onMove={(c) => setDialog({ kind: "move", course: c })}
-      folderName={query && course.folderId ? folderById.get(course.folderId)?.name : undefined}
-    />
+    <CourseCard key={course.id} course={course} onMove={onMoveCourse} folderName={folderNameOf(course)} />
   ));
   const gridStyle = { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: "16px" };
   const outlineBtn = { display: "inline-flex", alignItems: "center", gap: "6px", padding: "9px 14px", backgroundColor: "#fff", color: "#25476a", border: "1.5px solid #D6E4EF", borderRadius: "10px", fontSize: "13px", fontWeight: "600", fontFamily: "Inter, sans-serif", cursor: "pointer" };
@@ -454,6 +550,7 @@ export default function CoursesPage() {
             <option key={opt.value} value={opt.value}>{opt.label}</option>
           ))}
         </select>
+        <ViewSwitcher value={view} onChange={setView} />
       </div>
 
       {/* Inside a folder: where you are, and what you can do with the folder. */}
@@ -556,12 +653,38 @@ export default function CoursesPage() {
           {showFolders && folders.length > 0 && visibleCourses.length > 0 && (
             <h2 style={{ margin: "0 0 12px", fontSize: "14px", fontWeight: "700", color: "#374151" }}>Not in a folder</h2>
           )}
-          <div style={gridStyle}>
-            {visibleDrafts.map((draft) => (
-              <CourseDraftCard key={draft.id} draft={draft} onDelete={deleteDraft} />
-            ))}
-            {courseCards(visibleCourses)}
-          </div>
+          {view === "cards" ? (
+            <div style={gridStyle}>
+              {visibleDrafts.map((draft) => (
+                <CourseDraftCard key={draft.id} draft={draft} onDelete={deleteDraft} />
+              ))}
+              {courseCards(visibleCourses)}
+            </div>
+          ) : (
+            <>
+              {/* Unsaved drafts stay as tiles above the list or table. */}
+              {visibleDrafts.length > 0 && (
+                <div style={{ ...gridStyle, marginBottom: visibleCourses.length ? "16px" : 0 }}>
+                  {visibleDrafts.map((draft) => (
+                    <CourseDraftCard key={draft.id} draft={draft} onDelete={deleteDraft} />
+                  ))}
+                </div>
+              )}
+              {visibleCourses.length > 0 && (view === "list" ? (
+                <PeopleList>
+                  {visibleCourses.map((course) => (
+                    <CourseListRow key={course.id} course={course} onMove={onMoveCourse} folderName={folderNameOf(course)} />
+                  ))}
+                </PeopleList>
+              ) : (
+                <PeopleTable
+                  columns={courseTableColumns()}
+                  rows={visibleCourses}
+                  renderRow={(course) => <CourseTableRow key={course.id} course={course} onMove={onMoveCourse} folderName={folderNameOf(course, true)} />}
+                />
+              ))}
+            </>
+          )}
         </>
       )}
 

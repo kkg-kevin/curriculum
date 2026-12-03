@@ -70,6 +70,7 @@ const totRoutes = require("./modules/tot/tot.routes");
 const qaRoutes = require("./modules/qa/qa.routes");
 const mentorCheckinRoutes = require("./modules/mentor-checkins/mentor-checkin.routes");
 const sessionCoverRoutes = require("./modules/session-covers/session-cover.routes");
+const teacherDashboardRoutes = require("./modules/teacher-dashboard/teacher-dashboard.routes");
 const mentorBookingRoutes = require("./modules/mentor-bookings/mentor-booking.routes");
 const familyCreditRoutes = require("./modules/family-credits/credit.routes");
 const dashboardRoutes = require("./modules/dashboard/dashboard.routes");
@@ -427,6 +428,8 @@ app.use("/api/mentor-checkins", protect, attachOwnRecords, mentorCheckinRoutes);
 // Session covers (19 Nov 2026): one educator teaches one session of another's class — asked from
 // the calendar, accepted by the cover educator. See modules/session-covers/.
 app.use("/api/covers", protect, attachOwnRecords, sessionCoverRoutes);
+// The educator dashboard's summary: today, what needs them, their classes (3 Dec 2026).
+app.use("/api/teacher-portal/dashboard", protect, attachOwnRecords, teacherDashboardRoutes);
 // Mentor bookings (11 Nov 2026): a parent books a mentor for a child stuck on a session — pay
 // first, online or at a hub's space; partner hubs' desk fees settled from their statement. See
 // modules/mentor-bookings/ (mentor-booking.service.js for who sees what).

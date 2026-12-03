@@ -38,7 +38,7 @@ export default function ClassRunBadge({ cls, onDark = false, showDates = true, s
         ...style,
       }}
     >
-      <Icon size={11} /> {look.label}{showDates ? ` · ${runDates(run)}` : ""}
+      <Icon size={11} /> {look.label}{showDates && runDates(run) ? ` · ${runDates(run)}` : ""}
     </span>
   );
 }

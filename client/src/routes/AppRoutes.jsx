@@ -196,6 +196,7 @@ const HomeLearningTimetablePage = lazyPage(() => import("../modules/home-learnin
 const HouseholdPage = lazyPage(() => import("../modules/home-learning/pages/HouseholdPage"));
 const NewHouseholdPage = lazyPage(() => import("../modules/home-learning/pages/NewHouseholdPage"));
 const TechClubsPage = lazyPage(() => import("../modules/tech-clubs/pages/TechClubsPage"));
+const TechClubMembershipPage = lazyPage(() => import("../modules/tech-clubs/pages/MembershipPage"));
 const PathwaySubscriptionsPage = lazyPage(() => import("../modules/pathway-subscriptions/pages/PathwaySubscriptionsPage"));
 const AffiliatesPage = lazyPage(() => import("../modules/affiliates/pages/AffiliatesPage"));
 // One prospect's page — details and the team's follow-up (modules/affiliates).
@@ -391,6 +392,7 @@ export default function AppRoutes() {
         <Route path="home-learning/new" element={<NewHouseholdPage />} />
         <Route path="home-learning/:id" element={<HouseholdPage />} />
         <Route path="tech-clubs" element={<TechClubsPage />} />
+        <Route path="tech-clubs/:id" element={<TechClubMembershipPage />} />
         <Route path="pathway-subscriptions" element={<PathwaySubscriptionsPage />} />
         {/* Affiliate marketing — affiliates, referrals, commissions, payouts (modules/affiliates). */}
         <Route path="affiliates" element={<AffiliatesPage />} />

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { cellStyle, mutedText } from "../../../components/ui/PeopleViews";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { useDeleteCurriculum, useDuplicateCurriculum } from "../hooks/useCurriculum";
@@ -169,28 +170,116 @@ function KebabMenu({ curriculum, navigate, onDuplicate, onDelete }) {
   );
 }
 
-export default function CurriculumCard({ curriculum }) {
-  const navigate = useNavigate();
-  const { mutate: deleteCurriculum, isPending: isDeleting } = useDeleteCurriculum();
-  const { mutate: duplicateCurriculum, isPending: isDuplicating } = useDuplicateCurriculum();
-  const [hovered, setHovered]     = useState(false);
-  const [confirmOpen, setConfirm] = useState(false);
-
+// What every look of a curriculum shows: its status, cycle, counts and how far its set-up has got.
+function curriculumFacts(curriculum) {
   const periodCount  = curriculum.periods?.length  || 0;
   const classCount   = curriculum.classes?.length   || 0;
   const rawStatus    = curriculum.effectiveStatus || curriculum.status || "draft";
   const sc           = STATUS_COLORS[rawStatus] || STATUS_COLORS.draft;
   const cycle        = CYCLE_LABELS[curriculum.academicCycleModel] || curriculum.academicCycleModel || "—";
   const academicYear = curriculum.publishedAcademicYear || null;
-
   const pct = (curriculum.curriculumType ? 25 : 0) + (periodCount > 0 ? 25 : 0) + (classCount > 0 ? 25 : 0) + (academicYear ? 25 : 0);
-
   const missingItems = [
     !curriculum.curriculumType && "type",
     periodCount === 0          && "periods",
     classCount  === 0          && "classes",
     !academicYear              && "academic year",
   ].filter(Boolean);
+  const setupLine = pct === 100 ? "Setup complete" : missingItems.length ? `Missing: ${missingItems.join(", ")}` : "Setup in progress";
+  return { periodCount, classCount, rawStatus, sc, cycle, academicYear, pct, setupLine };
+}
+
+function StatusPill({ sc }) {
+  return (
+    <span style={{ padding: "2px 9px", borderRadius: "20px", fontSize: "10px", fontWeight: "700", letterSpacing: "0.04em", backgroundColor: sc.bg, color: sc.color, border: `1px solid ${sc.border}`, whiteSpace: "nowrap" }}>
+      {sc.label}
+    </span>
+  );
+}
+
+function SetupBar({ pct, width = "100%" }) {
+  return (
+    <div style={{ height: "4px", width, backgroundColor: "#F0F4F8", borderRadius: "10px", overflow: "hidden" }}>
+      <div style={{
+        height: "100%", width: `${pct}%`,
+        background: pct === 100 ? "linear-gradient(90deg, #feb139, #f59e0b)" : "linear-gradient(90deg, #25476a, #38aae1)",
+        borderRadius: "10px", transition: "width 0.5s ease",
+        minWidth: pct > 0 ? "8px" : "0",
+      }} />
+    </div>
+  );
+}
+
+function Badges({ curriculum }) {
+  return (
+    <>
+      {/* A for-sale flag only ever lands on an Event curriculum (server-enforced — see
+          curriculum.service.js's assertSellableBootcamp), so this pill is event-only in
+          practice even though the card is shared with the main Curriculum list. */}
+      {curriculum.saleStatus === "for_sale" && (
+        <span style={{ padding: "2px 9px", borderRadius: "20px", fontSize: "10px", fontWeight: "700", backgroundColor: "#ECFDF5", color: "#047857", border: "1px solid #A7F3D0", whiteSpace: "nowrap" }}>
+          IN STORE
+        </span>
+      )}
+      {curriculum.curriculumType && (
+        <span style={{ padding: "2px 9px", borderRadius: "20px", fontSize: "10px", fontWeight: "700", backgroundColor: "#fff8e6", color: "#b07800", border: "1px solid #fcd97a", whiteSpace: "nowrap" }}>
+          {curriculum.curriculumType}
+        </span>
+      )}
+      {/* Made with "Duplicate" — see curriculum.service.js's duplicateCurriculum. */}
+      {curriculum.copiedFromId && (
+        <span style={{ padding: "2px 9px", borderRadius: "20px", fontSize: "10px", fontWeight: "700", backgroundColor: "#ECFDF5", color: "#047857", border: "1px solid #A7F3D0", whiteSpace: "nowrap" }}>
+          Copy
+        </span>
+      )}
+    </>
+  );
+}
+
+// The ⋮ menu and its delete check, the same in every look (card, list row, table row).
+// `onBusy(true)` while the curriculum is being deleted, so the look can fade.
+export function CurriculumActions({ curriculum, onBusy }) {
+  const navigate = useNavigate();
+  const { mutate: deleteCurriculum, isPending: isDeleting } = useDeleteCurriculum();
+  const { mutate: duplicateCurriculum, isPending: isDuplicating } = useDuplicateCurriculum();
+  const [confirmOpen, setConfirm] = useState(false);
+  useEffect(() => { onBusy?.(isDeleting); }, [isDeleting, onBusy]);
+
+  return (
+    <>
+      <KebabMenu
+        curriculum={curriculum} navigate={navigate}
+        onDuplicate={() => { if (!isDuplicating) duplicateCurriculum(curriculum.id); }}
+        onDelete={() => setConfirm(true)}
+      />
+      <ConfirmDialog
+        isOpen={confirmOpen}
+        title="Delete Curriculum"
+        message={`"${curriculum.name}" will be permanently deleted. This cannot be undone.`}
+        confirmLabel="Delete" cancelLabel="Cancel" variant="danger"
+        onConfirm={() => { setConfirm(false); deleteCurriculum(curriculum.id); }}
+        usageCheck={() => curriculumApi.checkRemove(curriculum.id)}
+        onCancel={() => setConfirm(false)}
+      />
+    </>
+  );
+}
+
+function NameLink({ curriculum, hovered, size = 14 }) {
+  const navigate = useNavigate();
+  return (
+    <button type="button" onClick={() => navigate(`/curriculum/${curriculum.id}/view`)}
+      style={{ all: "unset", cursor: "pointer", fontSize: size, fontWeight: 700, lineHeight: 1.3, color: hovered ? "#25476a" : "#111827", overflowWrap: "anywhere" }}>
+      {curriculum.name}
+    </button>
+  );
+}
+
+export default function CurriculumCard({ curriculum }) {
+  const navigate = useNavigate();
+  const [hovered, setHovered] = useState(false);
+  const [busy, setBusy]       = useState(false);
+  const { periodCount, classCount, sc, cycle, academicYear, pct, setupLine } = curriculumFacts(curriculum);
 
   return (
     <div
@@ -204,8 +293,8 @@ export default function CurriculumCard({ curriculum }) {
         display: "flex", flexDirection: "column", overflow: "hidden",
         transition: "box-shadow 0.2s, transform 0.2s, opacity 0.2s",
         transform: hovered ? "translateY(-2px)" : "translateY(0)",
-        opacity: isDeleting ? 0.5 : 1,
-        pointerEvents: isDeleting ? "none" : "auto",
+        opacity: busy ? 0.5 : 1,
+        pointerEvents: busy ? "none" : "auto",
       }}
     >
       <div style={{ padding: "16px 18px", display: "flex", flexDirection: "column", gap: "10px", flex: 1 }}>
@@ -225,30 +314,8 @@ export default function CurriculumCard({ curriculum }) {
             {curriculum.name}
           </h3>
           <div style={{ display: "flex", alignItems: "center", gap: "6px", flexShrink: 0 }}>
-            {/* A for-sale flag only ever lands on an Event curriculum (server-enforced — see
-                curriculum.service.js's assertSellableBootcamp), so this pill is event-only in
-                practice even though the card is shared with the main Curriculum list. */}
-            {curriculum.saleStatus === "for_sale" && (
-              <span style={{ padding: "2px 9px", borderRadius: "20px", fontSize: "10px", fontWeight: "700", backgroundColor: "#ECFDF5", color: "#047857", border: "1px solid #A7F3D0", whiteSpace: "nowrap" }}>
-                IN STORE
-              </span>
-            )}
-            {curriculum.curriculumType && (
-              <span style={{ padding: "2px 9px", borderRadius: "20px", fontSize: "10px", fontWeight: "700", backgroundColor: "#fff8e6", color: "#b07800", border: "1px solid #fcd97a", whiteSpace: "nowrap" }}>
-                {curriculum.curriculumType}
-              </span>
-            )}
-            {/* Made with "Duplicate" — see curriculum.service.js's duplicateCurriculum. */}
-            {curriculum.copiedFromId && (
-              <span style={{ padding: "2px 9px", borderRadius: "20px", fontSize: "10px", fontWeight: "700", backgroundColor: "#ECFDF5", color: "#047857", border: "1px solid #A7F3D0", whiteSpace: "nowrap" }}>
-                Copy
-              </span>
-            )}
-            <KebabMenu
-              curriculum={curriculum} navigate={navigate}
-              onDuplicate={() => { if (!isDuplicating) duplicateCurriculum(curriculum.id); }}
-              onDelete={() => setConfirm(true)}
-            />
+            <Badges curriculum={curriculum} />
+            <CurriculumActions curriculum={curriculum} onBusy={setBusy} />
           </div>
         </div>
 
@@ -283,37 +350,81 @@ export default function CurriculumCard({ curriculum }) {
         {/* ── Footer: completion bar + status badge ── */}
         <div style={{ paddingTop: "10px", borderTop: "1px solid #F3F4F6" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-            <span style={{ fontSize: "10px", color: "#9CA3AF" }}>
-              {pct === 100
-                ? "Setup complete"
-                : missingItems.length
-                  ? `Missing: ${missingItems.join(", ")}`
-                  : "Setup in progress"}
-            </span>
-            <span style={{ padding: "2px 9px", borderRadius: "20px", fontSize: "10px", fontWeight: "700", letterSpacing: "0.04em", backgroundColor: sc.bg, color: sc.color, border: `1px solid ${sc.border}` }}>
-              {sc.label}
-            </span>
+            <span style={{ fontSize: "10px", color: "#9CA3AF" }}>{setupLine}</span>
+            <StatusPill sc={sc} />
           </div>
-          <div style={{ height: "4px", backgroundColor: "#F0F4F8", borderRadius: "10px", overflow: "hidden" }}>
-            <div style={{
-              height: "100%", width: `${pct}%`,
-              background: pct === 100 ? "linear-gradient(90deg, #feb139, #f59e0b)" : "linear-gradient(90deg, #25476a, #38aae1)",
-              borderRadius: "10px", transition: "width 0.5s ease",
-              minWidth: pct > 0 ? "8px" : "0",
-            }} />
-          </div>
+          <SetupBar pct={pct} />
         </div>
       </div>
-
-      <ConfirmDialog
-        isOpen={confirmOpen}
-        title="Delete Curriculum"
-        message={`"${curriculum.name}" will be permanently deleted. This cannot be undone.`}
-        confirmLabel="Delete" cancelLabel="Cancel" variant="danger"
-        onConfirm={() => { setConfirm(false); deleteCurriculum(curriculum.id); }}
-        usageCheck={() => curriculumApi.checkRemove(curriculum.id)}
-        onCancel={() => setConfirm(false)}
-      />
     </div>
+  );
+}
+
+// List view: one row per curriculum, the key facts in a line.
+export function CurriculumListRow({ curriculum }) {
+  const [hovered, setHovered] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const { periodCount, classCount, sc, cycle, academicYear, pct, setupLine } = curriculumFacts(curriculum);
+  return (
+    <div onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
+      style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "12px 16px", borderBottom: "1px solid #F3F4F6", backgroundColor: hovered ? "#FAFCFE" : "#fff", opacity: busy ? 0.5 : 1, pointerEvents: busy ? "none" : "auto" }}>
+      <div style={{ flex: "2 1 240px", minWidth: 0 }}>
+        <NameLink curriculum={curriculum} hovered={hovered} />
+        <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginTop: 3 }}>
+          <span style={{ fontSize: 11.5, color: "#9CA3AF", fontWeight: 600 }}>{curriculum.code}</span>
+          <Badges curriculum={curriculum} />
+        </div>
+      </div>
+      <div style={{ flex: "1.2 1 200px", minWidth: 0, fontSize: 13, color: "#6B7280" }}>
+        {periodCount} {cycle.toLowerCase()} · {classCount} class{classCount !== 1 ? "es" : ""}{academicYear ? ` · ${academicYear}` : ""}
+      </div>
+      <div style={{ flex: "1 1 160px", minWidth: 0 }}>
+        <div style={{ fontSize: 11.5, color: "#9CA3AF", marginBottom: 5 }}>{setupLine}</div>
+        <SetupBar pct={pct} />
+      </div>
+      <StatusPill sc={sc} />
+      <CurriculumActions curriculum={curriculum} onBusy={setBusy} />
+    </div>
+  );
+}
+
+// Table view's columns (PeopleTable): every column but the menu sorts.
+export function curriculumTableColumns() {
+  return [
+    { key: "name", label: "Curriculum", sortValue: (c) => (c.name || "").toLowerCase() },
+    { key: "code", label: "Code", sortValue: (c) => c.code || "" },
+    { key: "type", label: "Type", sortValue: (c) => c.curriculumType || "" },
+    { key: "periods", label: "Periods", sortValue: (c) => c.periods?.length || 0, align: "right" },
+    { key: "classes", label: "Classes", sortValue: (c) => c.classes?.length || 0, align: "right" },
+    { key: "year", label: "Academic year", sortValue: (c) => c.publishedAcademicYear || "" },
+    { key: "setup", label: "Set-up", sortValue: (c) => curriculumFacts(c).pct, align: "right" },
+    { key: "status", label: "Status", sortValue: (c) => curriculumFacts(c).sc.label },
+    { key: "actions", label: "", width: 44 },
+  ];
+}
+
+export function CurriculumTableRow({ curriculum }) {
+  const [busy, setBusy] = useState(false);
+  const { periodCount, classCount, sc, cycle, academicYear, pct } = curriculumFacts(curriculum);
+  const dash = <span style={mutedText}>—</span>;
+  return (
+    <tr style={{ opacity: busy ? 0.5 : 1 }}>
+      <td style={{ ...cellStyle, minWidth: 200 }}>
+        <NameLink curriculum={curriculum} size={13.5} />
+        {(curriculum.saleStatus === "for_sale" || curriculum.copiedFromId) && (
+          <div style={{ display: "flex", gap: 5, marginTop: 3 }}><Badges curriculum={{ ...curriculum, curriculumType: null }} /></div>
+        )}
+      </td>
+      <td style={{ ...cellStyle, whiteSpace: "nowrap" }}>{curriculum.code || dash}</td>
+      <td style={cellStyle}>{curriculum.curriculumType || dash}</td>
+      <td style={{ ...cellStyle, textAlign: "right", whiteSpace: "nowrap" }}>{periodCount} <span style={mutedText}>{cycle.toLowerCase()}</span></td>
+      <td style={{ ...cellStyle, textAlign: "right" }}>{classCount}</td>
+      <td style={{ ...cellStyle, whiteSpace: "nowrap" }}>{academicYear || dash}</td>
+      <td style={{ ...cellStyle, textAlign: "right" }}>
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><SetupBar pct={pct} width="60px" /> <span style={{ fontSize: 12 }}>{pct}%</span></div>
+      </td>
+      <td style={cellStyle}><StatusPill sc={sc} /></td>
+      <td style={{ ...cellStyle, width: 44 }}><CurriculumActions curriculum={curriculum} onBusy={setBusy} /></td>
+    </tr>
   );
 }

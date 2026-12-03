@@ -18,6 +18,7 @@ function TeacherPortalLayout() {
   const { teacher, hubs, selectedHubId, setSelectedHubId, hasNoHubs } = scope;
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const isDashboard = pathname.replace(/\/+$/, "") === "/teacher-portal";
   // On one course's claim page, picking another hub goes to that hub's claims — the course
   // belongs to the hub you were on. Everywhere else the page stays and shows the new hub.
   const switchHub = (hubId) => {
@@ -64,7 +65,8 @@ function TeacherPortalLayout() {
               </div>
             ) : (
               <>
-                <HubSwitcher hubs={hubs} selectedHubId={selectedHubId} onChange={switchHub} />
+                {/* The dashboard spans every hub, with its own hub filter (3 Dec 2026). */}
+                {!isDashboard && <HubSwitcher hubs={hubs} selectedHubId={selectedHubId} onChange={switchHub} />}
                 <Outlet context={scope} />
               </>
             )}

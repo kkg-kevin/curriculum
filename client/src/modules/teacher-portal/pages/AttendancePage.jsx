@@ -149,7 +149,11 @@ export default function AttendancePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { teacher, teacherLoading, selectedHubId, email } = useOutletContext();
   const [tab, setTab] = useState("mark");
-  const [date, setDate] = useState(todayStr());
+  // ?date= opens a past session day straight away (the dashboard's "Take attendance"); never a day to come.
+  const [date, setDate] = useState(() => {
+    const asked = searchParams.get("date") || "";
+    return /^\d{4}-\d{2}-\d{2}$/.test(asked) && asked <= todayStr() ? asked : todayStr();
+  });
   const [draft, setDraft] = useState({});
   const [historyFrom, setHistoryFrom] = useState(() => addDays(todayStr(), -30));
   const [historyTo, setHistoryTo] = useState(() => todayStr());

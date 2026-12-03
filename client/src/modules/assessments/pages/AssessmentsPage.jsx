@@ -7,6 +7,7 @@ import { assessmentApi } from "../services/assessmentApi";
 import { AddItemsDialog, FolderDialog, FolderTile, MoveToFolderDialog, NewFolderTile } from "../../../components/folders/Folders";
 import { useDraftsQuery, useDeleteDraft, DRAFT_ENDPOINTS } from "../../../hooks/useDrafts";
 import DraftCard from "../../../components/ui/DraftCard";
+import { PeopleList, PeopleTable, ViewSwitcher, cellStyle, mutedText, useViewMode } from "../../../components/ui/PeopleViews";
 import { ASSESSMENT_TYPES, entryMarks, roundMarks } from "../schemas/assessment.schema";
 import { stripHtml } from "../components/RichContent";
 import ConfirmDialog from "../../curriculum/components/ConfirmDialog";
@@ -153,19 +154,17 @@ function MenuButton({ icon, label, onClick, danger = false }) {
   );
 }
 
-// `onMove` opens "Move to folder"; `folderName` (search results only) names the folder it's in.
-function AssessmentCard({ assessment, onMove, folderName }) {
+// The ⋮ menu and its delete check, the same in every look (card, list row, table row).
+// `onBusy(true)` while the assessment is being deleted, so the look can fade.
+function AssessmentActions({ assessment, onMove, onBusy }) {
   const navigate = useNavigate();
   const { mutate: deleteAssessment, isPending: isDeleting } = useDeleteAssessment();
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuPos, setMenuPos] = useState({ top: 0, right: 0 });
-  const [hovered, setHovered] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const triggerRef = useRef(null);
   const dropdownRef = useRef(null);
-
-  const summary = assessmentContentSummary(assessment);
-  const totalPoints = assessmentTotalPoints(assessment);
+  useEffect(() => { onBusy?.(isDeleting); }, [isDeleting, onBusy]);
 
   const openMenu = () => {
     const rect = triggerRef.current.getBoundingClientRect();
@@ -183,75 +182,17 @@ function AssessmentCard({ assessment, onMove, folderName }) {
   }, [menuOpen]);
 
   return (
-    <div
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      style={{
-        backgroundColor: "#ffffff", borderRadius: "16px",
-        boxShadow: hovered ? "0 8px 24px rgba(37,71,106,0.12), 0 2px 6px rgba(0,0,0,0.05)" : "0 1px 4px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.03)",
-        display: "flex", flexDirection: "column", overflow: "hidden",
-        transition: "box-shadow 0.2s, transform 0.2s, opacity 0.2s",
-        transform: hovered ? "translateY(-2px)" : "translateY(0)",
-        opacity: isDeleting ? 0.5 : 1, pointerEvents: isDeleting ? "none" : "auto",
-      }}
-    >
-      <div style={{ padding: "18px 20px", display: "flex", flexDirection: "column", gap: "12px", flex: 1 }}>
-        <div style={{ display: "flex", alignItems: "flex-start", gap: "12px" }}>
-          <div style={{ width: "44px", height: "44px", borderRadius: "12px", background: "linear-gradient(135deg, #1a3550, #25476a)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: "#fff" }}>
-            {(() => {
-              const Icon = TYPE_ICONS[assessment.type] || FiClipboard;
-              return <Icon size={20} strokeWidth={1.9} />;
-            })()}
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "8px" }}>
-              <h3
-                onClick={() => navigate(`/assessments/${assessment.id}/view`)}
-                style={{ margin: "0 0 3px 0", fontSize: "15px", fontWeight: "700", color: hovered ? "#25476a" : "#111827", cursor: "pointer", transition: "color 0.15s", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
-              >
-                {assessment.name}
-              </h3>
-              <button
-                ref={triggerRef}
-                type="button"
-                onClick={() => (menuOpen ? setMenuOpen(false) : openMenu())}
-                title="More options"
-                style={{ width: "30px", height: "30px", display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: menuOpen ? "#e8f5fb" : "transparent", border: `1.5px solid ${menuOpen ? "#b8d9ee" : "transparent"}`, borderRadius: "8px", cursor: "pointer", color: menuOpen ? "#25476a" : "#9CA3AF", transition: "all 0.15s", flexShrink: 0 }}
-              >
-                <FiMoreVertical size={14} strokeWidth={2} />
-              </button>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
-              <TypeBadge type={assessment.type} />
-              {assessment.saleStatus === "for_sale" && <ForSaleBadge />}
-              <span style={{ fontSize: "11.5px", color: "#9CA3AF" }}>{summary}{totalPoints ? ` · ${totalPoints} pts` : ""}</span>
-            </div>
-            {folderName && (
-              <div style={{ display: "flex", alignItems: "center", gap: "5px", fontSize: "11.5px", color: "#6B7280", marginTop: "5px" }}>
-                <FiFolder size={12} /> {folderName}
-              </div>
-            )}
-          </div>
-        </div>
-
-        <p style={{
-          margin: 0, fontSize: "13px", color: "#6B7280", lineHeight: "1.6",
-          display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden",
-        }}>
-          {stripHtml(assessment.description) || <span style={{ fontStyle: "italic", color: "#D1D5DB" }}>No description added</span>}
-        </p>
-      </div>
-
-      <div style={{ padding: "10px 20px", borderTop: "1px solid #F3F4F6", backgroundColor: "#FAFBFF", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <button
-          type="button"
-          onClick={() => navigate(`/assessments/${assessment.id}/view`)}
-          style={{ background: "none", border: "none", fontSize: "13px", fontWeight: "600", color: "#38aae1", cursor: "pointer", fontFamily: "Inter, sans-serif", padding: 0, display: "flex", alignItems: "center", gap: "4px" }}
-        >
-          View
-          <FiChevronRight size={12} strokeWidth={2.5} />
-        </button>
-      </div>
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        onClick={() => (menuOpen ? setMenuOpen(false) : openMenu())}
+        title="More options"
+        aria-label={`More options for ${assessment.name}`}
+        style={{ width: "30px", height: "30px", display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: menuOpen ? "#e8f5fb" : "transparent", border: `1.5px solid ${menuOpen ? "#b8d9ee" : "transparent"}`, borderRadius: "8px", cursor: "pointer", color: menuOpen ? "#25476a" : "#9CA3AF", transition: "all 0.15s", flexShrink: 0 }}
+      >
+        <FiMoreVertical size={14} strokeWidth={2} />
+      </button>
 
       {menuOpen && createPortal(
         <div
@@ -297,7 +238,159 @@ function AssessmentCard({ assessment, onMove, folderName }) {
         usageCheck={() => assessmentApi.checkRemove(assessment.id)}
         onCancel={() => setConfirmOpen(false)}
       />
+    </>
+  );
+}
+
+function TypeIcon({ type, size = 44 }) {
+  const Icon = TYPE_ICONS[type] || FiClipboard;
+  return (
+    <div style={{ width: size, height: size, borderRadius: Math.round(size * 0.27), background: "linear-gradient(135deg, #1a3550, #25476a)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: "#fff" }}>
+      <Icon size={Math.round(size * 0.45)} strokeWidth={1.9} />
     </div>
+  );
+}
+
+// `onMove` opens "Move to folder"; `folderName` (search results only) names the folder it's in.
+function AssessmentCard({ assessment, onMove, folderName }) {
+  const navigate = useNavigate();
+  const [hovered, setHovered] = useState(false);
+  const [isDeleting, setBusy] = useState(false);
+
+  const summary = assessmentContentSummary(assessment);
+  const totalPoints = assessmentTotalPoints(assessment);
+
+  return (
+    <div
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        backgroundColor: "#ffffff", borderRadius: "16px",
+        boxShadow: hovered ? "0 8px 24px rgba(37,71,106,0.12), 0 2px 6px rgba(0,0,0,0.05)" : "0 1px 4px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.03)",
+        display: "flex", flexDirection: "column", overflow: "hidden",
+        transition: "box-shadow 0.2s, transform 0.2s, opacity 0.2s",
+        transform: hovered ? "translateY(-2px)" : "translateY(0)",
+        opacity: isDeleting ? 0.5 : 1, pointerEvents: isDeleting ? "none" : "auto",
+      }}
+    >
+      <div style={{ padding: "18px 20px", display: "flex", flexDirection: "column", gap: "12px", flex: 1 }}>
+        <div style={{ display: "flex", alignItems: "flex-start", gap: "12px" }}>
+          <TypeIcon type={assessment.type} />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "8px" }}>
+              <h3
+                onClick={() => navigate(`/assessments/${assessment.id}/view`)}
+                style={{ margin: "0 0 3px 0", fontSize: "15px", fontWeight: "700", color: hovered ? "#25476a" : "#111827", cursor: "pointer", transition: "color 0.15s", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
+              >
+                {assessment.name}
+              </h3>
+              <AssessmentActions assessment={assessment} onMove={onMove} onBusy={setBusy} />
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+              <TypeBadge type={assessment.type} />
+              {assessment.saleStatus === "for_sale" && <ForSaleBadge />}
+              <span style={{ fontSize: "11.5px", color: "#9CA3AF" }}>{summary}{totalPoints ? ` · ${totalPoints} pts` : ""}</span>
+            </div>
+            {folderName && (
+              <div style={{ display: "flex", alignItems: "center", gap: "5px", fontSize: "11.5px", color: "#6B7280", marginTop: "5px" }}>
+                <FiFolder size={12} /> {folderName}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <p style={{
+          margin: 0, fontSize: "13px", color: "#6B7280", lineHeight: "1.6",
+          display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden",
+        }}>
+          {stripHtml(assessment.description) || <span style={{ fontStyle: "italic", color: "#D1D5DB" }}>No description added</span>}
+        </p>
+      </div>
+
+      <div style={{ padding: "10px 20px", borderTop: "1px solid #F3F4F6", backgroundColor: "#FAFBFF", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <button
+          type="button"
+          onClick={() => navigate(`/assessments/${assessment.id}/view`)}
+          style={{ background: "none", border: "none", fontSize: "13px", fontWeight: "600", color: "#38aae1", cursor: "pointer", fontFamily: "Inter, sans-serif", padding: 0, display: "flex", alignItems: "center", gap: "4px" }}
+        >
+          View
+          <FiChevronRight size={12} strokeWidth={2.5} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// List view: one row per assessment.
+function AssessmentListRow({ assessment, onMove, folderName }) {
+  const navigate = useNavigate();
+  const [hovered, setHovered] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const summary = assessmentContentSummary(assessment);
+  const totalPoints = assessmentTotalPoints(assessment);
+  const description = stripHtml(assessment.description);
+  return (
+    <div
+      onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
+      style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "12px 16px", borderBottom: "1px solid #F3F4F6", backgroundColor: hovered ? "#FAFCFE" : "#fff", opacity: busy ? 0.5 : 1, pointerEvents: busy ? "none" : "auto" }}
+    >
+      <TypeIcon type={assessment.type} size={38} />
+      <div style={{ flex: "2 1 220px", minWidth: 0 }}>
+        <button type="button" onClick={() => navigate(`/assessments/${assessment.id}/view`)}
+          style={{ all: "unset", cursor: "pointer", fontSize: 14, fontWeight: 700, color: hovered ? "#25476a" : "#111827", overflowWrap: "anywhere" }}>
+          {assessment.name}
+        </button>
+        <div style={{ fontSize: 12, color: "#6B7280", marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          {description || <span style={{ fontStyle: "italic", color: "#D1D5DB" }}>No description added</span>}
+        </div>
+      </div>
+      <div style={{ flex: "1 1 180px", minWidth: 0, fontSize: 12.5, color: "#6B7280", display: "flex", flexDirection: "column", gap: 3 }}>
+        <span>{summary}{totalPoints ? ` · ${totalPoints} pts` : ""}</span>
+        {folderName && <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><FiFolder size={12} /> {folderName}</span>}
+      </div>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        <TypeBadge type={assessment.type} />
+        {assessment.saleStatus === "for_sale" && <ForSaleBadge />}
+      </div>
+      <AssessmentActions assessment={assessment} onMove={onMove} onBusy={setBusy} />
+    </div>
+  );
+}
+
+function assessmentTableColumns() {
+  return [
+    { key: "name", label: "Assessment", sortValue: (a) => (a.name || "").toLowerCase() },
+    { key: "type", label: "Type", sortValue: (a) => TYPE_LABELS[a.type] || a.type || "" },
+    { key: "content", label: "Content" },
+    { key: "points", label: "Points", sortValue: (a) => assessmentTotalPoints(a), align: "right" },
+    { key: "folder", label: "Folder" },
+    { key: "added", label: "Added", sortValue: (a) => (a.createdAt ? new Date(a.createdAt).getTime() : null) },
+    { key: "actions", label: "", width: 44 },
+  ];
+}
+
+function AssessmentTableRow({ assessment, onMove, folderName }) {
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const totalPoints = assessmentTotalPoints(assessment);
+  const dash = <span style={mutedText}>—</span>;
+  return (
+    <tr style={{ opacity: busy ? 0.5 : 1 }}>
+      <td style={{ ...cellStyle, minWidth: 220 }}>
+        <button type="button" onClick={() => navigate(`/assessments/${assessment.id}/view`)}
+          style={{ all: "unset", cursor: "pointer", display: "flex", alignItems: "center", gap: 10 }}>
+          <TypeIcon type={assessment.type} size={30} />
+          <span style={{ fontWeight: 700, color: "#111827", overflowWrap: "anywhere" }}>{assessment.name}</span>
+          {assessment.saleStatus === "for_sale" && <ForSaleBadge />}
+        </button>
+      </td>
+      <td style={{ ...cellStyle, whiteSpace: "nowrap" }}><TypeBadge type={assessment.type} /></td>
+      <td style={{ ...cellStyle, color: "#6B7280" }}>{assessmentContentSummary(assessment)}</td>
+      <td style={{ ...cellStyle, textAlign: "right" }}>{totalPoints ?? dash}</td>
+      <td style={cellStyle}>{folderName || dash}</td>
+      <td style={{ ...cellStyle, whiteSpace: "nowrap" }}>{assessment.createdAt ? new Date(assessment.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : dash}</td>
+      <td style={{ ...cellStyle, width: 44 }}><AssessmentActions assessment={assessment} onMove={onMove} onBusy={setBusy} /></td>
+    </tr>
   );
 }
 
@@ -343,6 +436,8 @@ export default function AssessmentsPage() {
   const { data: folderRows } = useAssessmentFoldersQuery();
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
+  // Cards / List / Table, remembered per page in this browser (like the learner list).
+  const [view, setView] = useViewMode("assessments");
   const assessments = useMemo(() => data?.data || [], [data]);
   const folders = useMemo(() => (Array.isArray(folderRows) ? folderRows : []), [folderRows]);
   // Unsaved work from the builder, shown as cards ahead of the assessments.
@@ -404,6 +499,9 @@ export default function AssessmentsPage() {
   }, [scopeAssessments, query, typeFilter, onlyDrafts]);
 
   const gridStyle = { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "16px" };
+  const onMoveAssessment = (a) => setDialog({ kind: "move", assessment: a });
+  // Inside a search the folder is worth showing; the table always has a Folder column.
+  const folderNameOf = (assessment, always = false) => ((always || query) && assessment.folderId ? folderById.get(assessment.folderId)?.name : undefined);
   const outlineBtn = { display: "inline-flex", alignItems: "center", gap: "6px", padding: "9px 14px", backgroundColor: "#fff", color: "#25476a", border: "1.5px solid #D6E4EF", borderRadius: "10px", fontSize: "13px", fontWeight: "600", fontFamily: "Inter, sans-serif", cursor: "pointer" };
 
   return (
@@ -482,6 +580,9 @@ export default function AssessmentsPage() {
             </div>
           </>
         )}
+
+        <div style={{ width: "1px", height: "20px", backgroundColor: "#E5E7EB", flexShrink: 0 }} />
+        <div style={{ padding: "6px 0" }}><ViewSwitcher value={view} onChange={setView} /></div>
       </div>
 
       {/* Inside a folder: where you are, and what you can do with the folder. */}
@@ -562,19 +663,45 @@ export default function AssessmentsPage() {
           {showFolders && folders.length > 0 && visibleAssessments.length > 0 && (
             <h2 style={{ margin: "0 0 12px", fontSize: "14px", fontWeight: "700", color: "#374151" }}>Not in a folder</h2>
           )}
-          <div style={gridStyle}>
-            {visibleDrafts.map((draft) => (
-              <AssessmentDraftCard key={draft.id} draft={draft} onDelete={deleteDraft} />
-            ))}
-            {visibleAssessments.map((assessment) => (
-              <AssessmentCard
-                key={assessment.id}
-                assessment={assessment}
-                onMove={(a) => setDialog({ kind: "move", assessment: a })}
-                folderName={query && assessment.folderId ? folderById.get(assessment.folderId)?.name : undefined}
-              />
-            ))}
-          </div>
+          {view === "cards" ? (
+            <div style={gridStyle}>
+              {visibleDrafts.map((draft) => (
+                <AssessmentDraftCard key={draft.id} draft={draft} onDelete={deleteDraft} />
+              ))}
+              {visibleAssessments.map((assessment) => (
+                <AssessmentCard
+                  key={assessment.id}
+                  assessment={assessment}
+                  onMove={onMoveAssessment}
+                  folderName={folderNameOf(assessment)}
+                />
+              ))}
+            </div>
+          ) : (
+            <>
+              {/* Unsaved drafts stay as tiles above the list or table. */}
+              {visibleDrafts.length > 0 && (
+                <div style={{ ...gridStyle, marginBottom: visibleAssessments.length ? "16px" : 0 }}>
+                  {visibleDrafts.map((draft) => (
+                    <AssessmentDraftCard key={draft.id} draft={draft} onDelete={deleteDraft} />
+                  ))}
+                </div>
+              )}
+              {visibleAssessments.length > 0 && (view === "list" ? (
+                <PeopleList>
+                  {visibleAssessments.map((assessment) => (
+                    <AssessmentListRow key={assessment.id} assessment={assessment} onMove={onMoveAssessment} folderName={folderNameOf(assessment)} />
+                  ))}
+                </PeopleList>
+              ) : (
+                <PeopleTable
+                  columns={assessmentTableColumns()}
+                  rows={visibleAssessments}
+                  renderRow={(assessment) => <AssessmentTableRow key={assessment.id} assessment={assessment} onMove={onMoveAssessment} folderName={folderNameOf(assessment, true)} />}
+                />
+              ))}
+            </>
+          )}
         </>
       )}
 

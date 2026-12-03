@@ -365,7 +365,7 @@ function LeadRow({ lead, highlighted, rowRef }) {
         </select>
         <div style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "flex-end" }}>
           {lead.clubMembershipId && (
-            <Link to={`/tech-clubs?membership=${lead.clubMembershipId}`} style={{ fontSize: 11, fontWeight: 700, color: "#25476a", whiteSpace: "nowrap" }}>Open membership</Link>
+            <Link to={`/tech-clubs/${lead.clubMembershipId}`} style={{ fontSize: 11, fontWeight: 700, color: "#25476a", whiteSpace: "nowrap" }}>Open membership</Link>
           )}
           {lead.interestedIn === "home_schooling" && (lead.homeLearningHouseholdId ? (
             <Link to={`/home-learning/${lead.homeLearningHouseholdId}`} style={{ fontSize: 11, fontWeight: 700, color: "#25476a", whiteSpace: "nowrap" }}>Open household</Link>

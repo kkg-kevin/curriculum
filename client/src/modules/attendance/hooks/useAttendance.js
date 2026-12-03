@@ -30,6 +30,8 @@ export function useMarkAttendance() {
     mutationFn: attendanceApi.mark,
     onSuccess: (_data, variables) => {
       qc.invalidateQueries({ queryKey: ATTENDANCE_KEYS.all });
+      // The educator dashboard's registers to take, and the sidebar's count.
+      qc.invalidateQueries({ queryKey: ["teacher-dashboard"] });
       toast.success(`Attendance saved for ${variables.date}`);
     },
     onError: (err) => toast.error(err.response?.data?.message || err.message || "Failed to save attendance"),

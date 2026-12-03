@@ -226,7 +226,7 @@ const ClubSignupService = {
       type: "tech_club_signup",
       title: "New Tech Club sign-up",
       message: `${data.parent.name} signed up for ${hub.name} · ${pkg.name} (${names}). Approve their payment on the Tech Clubs page.`,
-      payload: { route: `/tech-clubs?membership=${membership.id}` },
+      payload: { route: `/tech-clubs/${membership.id}` },
       dedupeKey: `tech_club_signup:${membership.id}`,
     }).catch(() => {});
 
@@ -289,7 +289,7 @@ const ClubSignupService = {
       type: "tech_club_signup_paid",
       title: "Tech Club sign-up paid",
       message: `${membership.guardianName} paid invoice ${invoice.invoiceNumber} for ${hub?.name || "their Tech Club"}, so the family is now active. Place the children in a class on the Tech Clubs page.`,
-      payload: { route: `/tech-clubs?membership=${membership.id}` },
+      payload: { route: `/tech-clubs/${membership.id}` },
       dedupeKey: `tech_club_signup_paid:${membership.id}`,
       ownerAdminId: membership.ownerAdminId,
     }).catch(() => {});
@@ -394,7 +394,7 @@ const ClubSignupService = {
       type: "tech_club_child_added",
       title: "Child added by a parent",
       message: `${membership.guardianName} added ${fullName(child)} to their ${hub?.name || "Tech Club"} membership. Place them in a class on the Tech Clubs page.`,
-      payload: { route: `/tech-clubs?membership=${membership.id}` },
+      payload: { route: `/tech-clubs/${membership.id}` },
       dedupeKey: `tech_club_child_added:${learner.id}`,
     }).catch(() => {});
 
