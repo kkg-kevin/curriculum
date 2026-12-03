@@ -120,8 +120,8 @@ export function useWorkspaceDraft({ endpoint, kind, value, dirty, recordId = nul
           if (mounted.current) {
             toast(
               err.statusCode === 409
-                ? "Someone else changed this draft at the same time — your work is kept as a separate draft."
-                : "This draft was deleted elsewhere — your work is kept as a new draft.",
+                ? "Someone else changed this draft at the same time. Your work is kept as a separate draft."
+                : "This draft was deleted elsewhere. Your work is kept as a new draft.",
               { duration: 6000 },
             );
           }

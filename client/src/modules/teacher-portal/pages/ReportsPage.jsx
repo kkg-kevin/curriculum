@@ -97,7 +97,7 @@ export default function ReportsPage() {
   if (isError) {
     return (
       <div style={{ ...cardStyle, padding: "16px 18px", margin: "8px 0", border: "1px solid #FECACA", backgroundColor: "#FEF2F2", color: "#B91C1C", fontSize: 13, fontFamily: "Inter, sans-serif" }}>
-        Couldn't load report readiness — try refreshing the page.
+        Couldn't load report readiness. Try refreshing the page.
       </div>
     );
   }
@@ -109,7 +109,7 @@ export default function ReportsPage() {
         <div style={{ position: "relative" }}>
           <h1 style={{ margin: "0 0 6px", fontSize: 24, fontWeight: 900, color: "#fff", letterSpacing: "-0.4px" }}>Course Reports</h1>
           <p style={{ margin: 0, fontSize: 13, color: "rgba(255,255,255,0.72)", maxWidth: 620 }}>
-            Each session's report goes to the learner and their family by itself once its work is marked. At the last session of a module — and of the course — generate the learners' certificates here.
+            Each session's report goes to the learner and their family by itself once its work is marked. At the last session of a module, and of the course, generate the learners' certificates here.
           </p>
         </div>
       </div>

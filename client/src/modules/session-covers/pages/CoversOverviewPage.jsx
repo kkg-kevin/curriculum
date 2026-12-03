@@ -44,7 +44,7 @@ export default function CoversOverviewPage() {
       </div>
       <Segmented options={VIEWS.map((v) => ({ ...v, count: buckets[v.key].length }))} value={view} onChange={setView} label="Which covers" />
       {isLoading ? <p style={{ margin: 0, fontSize: 13, color: BRAND.faint }}>Loading…</p>
-        : isError ? <p style={{ margin: 0, fontSize: 13, color: BRAND.danger }}>Couldn&apos;t load covers — try refreshing.</p>
+        : isError ? <p style={{ margin: 0, fontSize: 13, color: BRAND.danger }}>Couldn&apos;t load covers. Try refreshing.</p>
           : shown.length === 0 ? <p style={{ margin: 0, fontSize: 13, color: BRAND.muted }}>Nothing here.</p>
             : (
               <div style={{ display: "grid", gap: 8, gridTemplateColumns: "100%" }}>

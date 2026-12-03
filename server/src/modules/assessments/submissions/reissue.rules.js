@@ -8,15 +8,15 @@
 // Returns why they can't be reissued it now, or null when they can.
 function reissueBlockerFrom({ groupMode = false, revoked = false, inClass = true, issuedToThem = true, attempts = [] }) {
   if (groupMode) return "Group assessments can't be reissued to one learner";
-  if (revoked) return "Revoked for them — give it back first";
+  if (revoked) return "Revoked for them. Give it back first";
   if (!inClass) return "No longer in this class";
   if (!issuedToThem) return "It wasn't issued to them";
-  if (!attempts.length) return "Hasn't handed it in yet — it's still open to them";
+  if (!attempts.length) return "Hasn't handed it in yet. It's still open to them";
   const firstAttempt = attempts.length === 1;
   const submission = attempts[attempts.length - 1].submission || { status: "not_started" };
   if (submission.groupId) return "Group work can't be reissued to one learner";
-  if (submission.status === "not_started") return firstAttempt ? "Hasn't handed it in yet — it's still open to them" : "Already reissued — waiting for them to do it";
-  if (submission.status === "in_progress") return firstAttempt ? "Hasn't handed it in yet — it's still open to them" : "Already reissued — they've started it";
+  if (submission.status === "not_started") return firstAttempt ? "Hasn't handed it in yet. It's still open to them" : "Already reissued. Waiting for them to do it";
+  if (submission.status === "in_progress") return firstAttempt ? "Hasn't handed it in yet. It's still open to them" : "Already reissued. They've started it";
   if (submission.status !== "graded") return "Mark their latest attempt first";
   return null;
 }

@@ -84,7 +84,7 @@ function TaskForm({ session, initial, onDone }) {
     <form onSubmit={submit} style={{ padding: "14px 18px", borderTop: "1px solid #F3F4F6", background: editing ? "#FAFCFF" : "transparent", display: "grid", gap: 10 }}>
       <div>
         <p style={label}>{editing ? "Task" : "New task"}</p>
-        <p style={{ ...hint, margin: "0 0 6px" }}>What was agreed — e.g. book the lab every Tuesday.</p>
+        <p style={{ ...hint, margin: "0 0 6px" }}>What was agreed, e.g. book the lab every Tuesday.</p>
         <RichTextEditor compact value={form.title} onChange={(html) => setForm((f) => ({ ...f, title: html }))} minHeight={70} maxHeight={240} />
       </div>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end" }}>
@@ -92,7 +92,7 @@ function TaskForm({ session, initial, onDone }) {
           <label htmlFor={`task-who-${initial?.id || "new"}`} style={label}>Who</label>
           <select id={`task-who-${initial?.id || "new"}`} value={form.assigneeId} onChange={set("assigneeId")} style={{ ...control, width: "100%", height: 36, padding: "0 11px" }}>
             <option value="">Choose who does it…</option>
-            {(session.taskAssignees || []).map((a) => <option key={a.id} value={a.id}>{a.name} — {a.roleName}</option>)}
+            {(session.taskAssignees || []).map((a) => <option key={a.id} value={a.id}>{a.name} · {a.roleName}</option>)}
           </select>
         </div>
         <div style={{ flex: "0 1 180px" }}>
@@ -129,7 +129,7 @@ export function SessionTasks({ session }) {
         </div>
         <p style={{ ...hint, margin: "4px 0 0" }}>
           {canManage
-            ? "What was agreed in the resolutions: who does it and by when — the Account Manager, the Training Lead or an admin. They're told now, and reminded on the deadline."
+            ? "What was agreed in the resolutions: who does it and by when. The Account Manager, the Training Lead or an admin. They're told now, and reminded on the deadline."
             : "What was agreed in the resolutions, who does it and by when."}
         </p>
       </div>

@@ -75,7 +75,7 @@ export default function CoursePricingField({ curriculumId, pathwayIds = [], valu
   if (allCourses.length === 0) {
     return (
       <p style={{ margin: 0, fontSize: 12, color: "#9CA3AF" }}>
-        This curriculum has no courses linked yet — add courses to it before pricing them here.
+        This curriculum has no courses linked yet. Add courses to it before pricing them here.
       </p>
     );
   }
@@ -242,7 +242,7 @@ function CourseRow({ course, price, setPrice, removePrice, disabled }) {
             <span style={{ fontSize: 12, color: "#9CA3AF" }}>This course has no modules yet.</span>
           )}
           {!loadingModules && (modules || []).length === 1 && (
-            <span style={{ fontSize: 11.5, color: "#9CA3AF" }}>This course only has one module — pricing it here is the same as pricing the whole course.</span>
+            <span style={{ fontSize: 11.5, color: "#9CA3AF" }}>This course only has one module. Pricing it here is the same as pricing the whole course.</span>
           )}
           {(modules || []).map((mod) => {
             const modPrice = modulePricing.find((m) => m.moduleId === mod.id);

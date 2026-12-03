@@ -78,7 +78,7 @@ export default function GameFormModal({ game, saving, onSave, onClose }) {
           </div>
 
           <div style={field}>
-            <label style={label}>What it builds <span style={hint}>(up to 6 — shown on the back of the card)</span></label>
+            <label style={label}>What it builds <span style={hint}>(up to 6, shown on the back of the card)</span></label>
             {form.skills.length > 0 && (
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                 {form.skills.map((skill) => (
@@ -92,7 +92,7 @@ export default function GameFormModal({ game, saving, onSave, onClose }) {
             {form.skills.length < 6 && (
               <div style={{ display: "flex", gap: 8 }}>
                 <input
-                  style={{ ...input, flex: 1 }} maxLength={30} value={skillDraft} placeholder="e.g. Strategy — press Enter"
+                  style={{ ...input, flex: 1 }} maxLength={30} value={skillDraft} placeholder="e.g. Strategy, then press Enter"
                   onChange={(e) => setSkillDraft(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSkill(); } }}
                 />
@@ -125,7 +125,7 @@ export default function GameFormModal({ game, saving, onSave, onClose }) {
           </div>
 
           <div style={field}>
-            <label style={label}>Your own photo <span style={hint}>(optional — used instead of the icon)</span></label>
+            <label style={label}>Your own photo <span style={hint}>(optional: used instead of the icon)</span></label>
             <ImageUploadField value={form.image} onChange={(url) => set("image", url)} width="160px" height="104px" />
           </div>
         </div>

@@ -104,7 +104,7 @@ export default function NewSupervisorPage() {
       : { ...form, name: form.name.trim(), email: form.email.trim(), teacherIds: [...educators] };
     create.mutate(body, {
       onSuccess: (s) => {
-        toast.success(s.linked ? `${s.name} is now a supervisor too — they choose which portal when they sign in` : `${s.name} added as a supervisor`);
+        toast.success(s.linked ? `${s.name} is now a supervisor too. They choose which portal when they sign in` : `${s.name} added as a supervisor`);
         navigate(`/supervisors/${s.id}`, { replace: true });
       },
       onError: (err) => setError(err?.response?.data?.message || err?.message || "The supervisor couldn't be added"),
@@ -145,7 +145,7 @@ export default function NewSupervisorPage() {
               <div style={{ border: `1px solid ${T.border}`, borderRadius: 12, maxHeight: 320, overflowY: "auto" }}>
                 {candidatesLoading && <p style={{ margin: 0, padding: 14, fontSize: 13, color: T.inkMuted }}>Loading…</p>}
                 {!candidatesLoading && shownCandidates.length === 0 && (
-                  <p style={{ margin: 0, padding: 14, fontSize: 13, color: T.inkMuted }}>{candidates.length ? "No one matches." : "No educators or staff who sign in yet — add someone new instead."}</p>
+                  <p style={{ margin: 0, padding: 14, fontSize: 13, color: T.inkMuted }}>{candidates.length ? "No one matches." : "No educators or staff who sign in yet. Add someone new instead."}</p>
                 )}
                 {shownCandidates.map((c) => (
                   <button key={c.id} type="button" onClick={() => pick(c)} style={{ display: "flex", width: "100%", alignItems: "center", gap: 10, padding: "10px 12px", border: 0, borderBottom: "1px solid #F3F4F6", background: "#fff", cursor: "pointer", textAlign: "left", fontFamily: "inherit" }}>
@@ -187,7 +187,7 @@ export default function NewSupervisorPage() {
         {mode === "existing" ? (
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <p style={{ margin: 0, fontSize: 13.5, color: "#374151", lineHeight: 1.6 }}>
-              {picked ? <><strong>{picked.name.split(/\s+/)[0]}</strong> keeps</> : "They keep"} the email and password they use now — nothing new to share. From now on their one sign-in opens:
+              {picked ? <><strong>{picked.name.split(/\s+/)[0]}</strong> keeps</> : "They keep"} the email and password they use now. Nothing new to share. From now on their one sign-in opens:
             </p>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {(picked ? picked.roles : ["teacher"]).map((r) => (

@@ -63,7 +63,7 @@ export default function MentorFeedbackPage() {
         <h1 style={{ margin: "0 0 6px", fontSize: 23, fontWeight: 900 }}>{forSelf ? "Rate your trainers" : "Mentor feedback"}</h1>
         <p style={{ margin: 0, fontSize: 13.5, color: "rgba(255,255,255,0.8)", maxWidth: 640, lineHeight: 1.6 }}>
           {forSelf ? "Tell us how the educators training you are doing." : "Tell us how the educators teaching your children are doing."} It takes a minute.
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 5, marginLeft: 6, color: "#BFE3F7", fontWeight: 600 }}><FiLock size={12} /> Educators only see a summary — never your name.</span>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 5, marginLeft: 6, color: "#BFE3F7", fontWeight: 600 }}><FiLock size={12} /> Educators only see a summary, never your name.</span>
         </p>
       </div>
 

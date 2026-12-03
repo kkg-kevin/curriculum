@@ -112,8 +112,8 @@ const MpesaOperations = {
     const account = await MpesaAccounts.forOwner(req.ownerAdminId);
     if (!canPayOut(account)) fail("Paying by M-Pesa isn't set up for this workspace", 409);
     const value = money(claim.amount);
-    if (!Number.isInteger(value)) fail(`M-Pesa pays whole shillings and this claim is KES ${value} — pay it another way and mark it as paid`);
-    if (Number(amount) !== value) fail("The claim's amount has changed — check it and confirm again", 409);
+    if (!Number.isInteger(value)) fail(`M-Pesa pays whole shillings and this claim is KES ${value}. Pay it another way and mark it as paid`);
+    if (Number(amount) !== value) fail("The claim's amount has changed. Check it and confirm again", 409);
     const msisdn = normalisePhone(phone || claim.teacherPhone);
     if (!msisdn) fail("Enter the educator's Safaricom number, e.g. 0712 345 678");
 
@@ -124,7 +124,7 @@ const MpesaOperations = {
       await trx("teacher_claims").where({ id: claim.id }).forUpdate().first();
       const earlier = await trx("mpesa_operations").where({ claimId: claim.id, kind: "payout" }).orderBy("createdAt", "desc");
       if (earlier.some((o) => o.status === "successful")) fail("This claim has already been paid by M-Pesa", 409);
-      if (earlier.some((o) => o.status === "pending")) fail("A payment for this claim is already on its way — wait for M-Pesa's answer", 409);
+      if (earlier.some((o) => o.status === "pending")) fail("A payment for this claim is already on its way. Wait for M-Pesa's answer", 409);
       if (earlier[0]?.status === "timeout" && !confirmUnknown) {
         fail("M-Pesa never said whether the last payment went through. Check the B2C account's statement first, then confirm to pay again.", 409);
       }
@@ -146,7 +146,7 @@ const MpesaOperations = {
     const tx = await ownTransaction(transactionId, req);
     if (!tx.transId) fail("This payment has no M-Pesa receipt to check yet");
     const account = await MpesaAccounts.byId(tx.accountId);
-    if (!canQueryTransactions(account)) fail("Checking transactions needs the Paybill's API operator — add it in Settings → Payments (or MPESA_INITIATOR_NAME on the server)", 409);
+    if (!canQueryTransactions(account)) fail("Checking transactions needs the Paybill's API operator. Add it in Settings → Payments (or MPESA_INITIATOR_NAME on the server)", 409);
     const op = await start({ kind: "status", ownerAdminId: tx.ownerAdminId, accountId: tx.accountId || null, transactionId: tx.id, transId: tx.transId, amount: tx.amount, requestedBy: req.user.id },
       () => MpesaClient.transactionStatus(account, { transId: tx.transId }));
     return view(op);
@@ -159,7 +159,7 @@ const MpesaOperations = {
     }
     if (!tx.transId) fail("This payment has no M-Pesa receipt yet, so it can't be reversed");
     const account = await MpesaAccounts.byId(tx.accountId);
-    if (!canQueryTransactions(account)) fail("Reversing payments needs the Paybill's API operator — add it in Settings → Payments (or MPESA_INITIATOR_NAME on the server)", 409);
+    if (!canQueryTransactions(account)) fail("Reversing payments needs the Paybill's API operator. Add it in Settings → Payments (or MPESA_INITIATOR_NAME on the server)", 409);
     const pending = await db("mpesa_operations").where({ transactionId: tx.id, kind: "reversal" }).whereIn("status", ["pending", "successful"]).first();
     if (pending) fail(pending.status === "pending" ? "A reversal of this payment is already on its way" : "This payment has already been reversed", 409);
     const op = await start({ kind: "reversal", ownerAdminId: tx.ownerAdminId, accountId: tx.accountId || null, transactionId: tx.id, transId: tx.transId, amount: tx.amount, requestedBy: req.user.id },
@@ -215,7 +215,7 @@ async function markTimedOut(op) {
   const changed = await db("mpesa_operations").where({ id: op.id, status: "pending" }).update({ status: "timeout", resultDesc: "M-Pesa never answered", updatedAt: new Date() });
   if (!changed || op.kind !== "payout") return;
   const claim = await ClaimService().getOwned(op.claimId, op.ownerAdminId).catch(() => null);
-  if (claim) await ClaimNotifications().payoutFailed?.(claim, "M-Pesa didn't say whether the payment went through — check the B2C statement before paying again");
+  if (claim) await ClaimNotifications().payoutFailed?.(claim, "M-Pesa didn't say whether the payment went through. Check the B2C statement before paying again");
 }
 
 module.exports = MpesaOperations;

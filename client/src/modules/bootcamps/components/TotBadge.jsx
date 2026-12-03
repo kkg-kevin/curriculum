@@ -9,7 +9,7 @@ export default function TotBadge({ bootcamp, onDark = false, style }) {
   if (!isTotBootcamp(bootcamp)) return null;
   return (
     <span
-      title="Training of trainers — for educators"
+      title="Training of trainers, for educators"
       style={{
         display: "inline-flex",
         alignItems: "center",

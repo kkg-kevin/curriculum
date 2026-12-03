@@ -74,7 +74,7 @@ function ReissueNotice({ originalRow }) {
   return (
     <div style={{ ...cardStyle, padding: "16px 20px", backgroundColor: "#FFFBEB", border: "1.5px solid #FDE68A" }}>
       <p style={{ margin: 0, fontSize: 12.5, fontWeight: 800, color: "#92400E", display: "flex", alignItems: "center", gap: 7 }}>
-        <FiRefreshCw size={13} /> Reissued Assessment — Another Attempt
+        <FiRefreshCw size={13} /> Reissued Assessment: Another Attempt
       </p>
       <p style={{ margin: "4px 0 0", fontSize: 13, color: T.ink }}>
         Your teacher gave you another chance at this assessment. Use the feedback below to do better this time.
@@ -82,7 +82,7 @@ function ReissueNotice({ originalRow }) {
       {hasPriorFeedback && (
         <div style={{ marginTop: 10, padding: "10px 14px", backgroundColor: "#fff", border: "1px solid #FDE68A", borderRadius: 10 }}>
           <p style={{ margin: 0, fontSize: 11, fontWeight: 700, color: "#92400E", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-            Previous attempt{originalSubmission.maxScore ? ` — ${originalSubmission.totalScore}/${originalSubmission.maxScore}` : ""}
+            Previous attempt{originalSubmission.maxScore ? ` · ${originalSubmission.totalScore}/${originalSubmission.maxScore}` : ""}
           </p>
           {originalSubmission.overallFeedback && (
             <p style={{ margin: "4px 0 0", fontSize: 13, color: T.ink, fontStyle: "italic" }}>“{originalSubmission.overallFeedback}”</p>
@@ -144,7 +144,7 @@ function TimeLimitBanner({ createdAt, timeLimitMinutes, onExpire }) {
       <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
         <FiClock size={16} color={color} />
         <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color }}>
-          {expired ? "Time's up — submitting your answers…" : "Time remaining"}
+          {expired ? "Time's up. Submitting your answers…" : "Time remaining"}
         </p>
       </div>
       {!expired && <span style={{ fontSize: 19, fontWeight: 900, fontVariantNumeric: "tabular-nums", color }}>{label}</span>}
@@ -255,7 +255,7 @@ export default function AssessmentDetailPage() {
       {/* An earlier attempt a reissue replaced (opened from an old link) — point at the new one. */}
       {row.replacedBy && (
         <div style={{ ...cardStyle, padding: "14px 20px", backgroundColor: "#FFFBEB", border: "1.5px solid #FDE68A", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          <p style={{ margin: 0, flex: 1, minWidth: 200, fontSize: 13, color: T.ink }}>This was an earlier attempt — your teacher gave you another try, which replaces it.</p>
+          <p style={{ margin: 0, flex: 1, minWidth: 200, fontSize: 13, color: T.ink }}>This was an earlier attempt. Your teacher gave you another try, which replaces it.</p>
           <button type="button" onClick={() => navigate(`/learner-portal/assessments/${row.replacedBy}`)} style={{ padding: "8px 16px", backgroundColor: T.accent, color: "#fff", border: "none", borderRadius: 10, fontSize: 12.5, fontWeight: 700, fontFamily: "Inter, sans-serif", cursor: "pointer" }}>
             Open your new attempt
           </button>
@@ -283,7 +283,7 @@ export default function AssessmentDetailPage() {
             {items.length > 0 ? `${items.length} question${items.length === 1 ? "" : "s"}. ` : ""}
             {deliverables.length > 0 ? `${deliverables.length} deliverable${deliverables.length === 1 ? "" : "s"} to submit. ` : ""}
             You can save your progress and come back before submitting.
-            {row.issue.timeLimitMinutes ? ` Once you start, you'll have ${row.issue.timeLimitMinutes >= 60 && row.issue.timeLimitMinutes % 60 === 0 ? `${row.issue.timeLimitMinutes / 60} hour${row.issue.timeLimitMinutes === 60 ? "" : "s"}` : `${row.issue.timeLimitMinutes} minutes`} to finish — the clock keeps running even if you save and come back later.` : ""}
+            {row.issue.timeLimitMinutes ? ` Once you start, you'll have ${row.issue.timeLimitMinutes >= 60 && row.issue.timeLimitMinutes % 60 === 0 ? `${row.issue.timeLimitMinutes / 60} hour${row.issue.timeLimitMinutes === 60 ? "" : "s"}` : `${row.issue.timeLimitMinutes} minutes`} to finish. The clock keeps running even if you save and come back later.` : ""}
           </p>
           <button type="button" onClick={handleStart} disabled={starting} style={{ padding: "12px 28px", backgroundColor: T.accent, color: "#fff", border: "none", borderRadius: 10, fontSize: 14, fontWeight: 700, fontFamily: "Inter, sans-serif", cursor: starting ? "not-allowed" : "pointer" }}>
             {starting ? "Starting…" : "Start Assessment"}
@@ -312,7 +312,7 @@ export default function AssessmentDetailPage() {
       ) : submission.status === "submitted" ? (
         <div style={{ ...cardStyle, textAlign: "center", padding: "60px 24px" }}>
           <div style={{ width: 56, height: 56, borderRadius: 16, background: "#FFFBEB", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 14px", color: "#B45309", fontSize: 24 }}><FiClock /></div>
-          <h3 style={{ margin: "0 0 8px", fontSize: 16, fontWeight: 700, color: T.ink }}>Submitted — awaiting grading</h3>
+          <h3 style={{ margin: "0 0 8px", fontSize: 16, fontWeight: 700, color: T.ink }}>Submitted. Awaiting grading</h3>
           <p style={{ margin: 0, fontSize: 13, color: T.inkMuted }}>
             Submitted {new Date(submission.submittedAt).toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" })}. Your teacher will grade it soon.
           </p>

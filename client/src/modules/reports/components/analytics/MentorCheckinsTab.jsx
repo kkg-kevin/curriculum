@@ -22,9 +22,9 @@ export default function MentorCheckinsTab({ data, isHub, level, links }) {
   }
   const p = data.previous || {};
   const statusRows = [
-    { key: "approved", label: "Held — approved by the parent", value: data.approved, color: T.navy },
-    { key: "awaiting", label: "Held — with the parent", value: data.awaitingApproval, color: "#7C3AED" },
-    { key: "due", label: "Happened — report not written", value: data.reportDue, color: "#B87708" },
+    { key: "approved", label: "Held. Approved by the parent", value: data.approved, color: T.navy },
+    { key: "awaiting", label: "Held. With the parent", value: data.awaitingApproval, color: "#7C3AED" },
+    { key: "due", label: "Happened. Report not written", value: data.reportDue, color: "#B87708" },
     { key: "missed", label: "Missed", value: data.missed, color: "#B91C1C" },
     { key: "upcoming", label: "Still to come", value: data.upcoming, color: T.sky },
     { key: "cancelled", label: "Cancelled", value: data.cancelled, color: "#9CA3AF" },
@@ -50,8 +50,8 @@ export default function MentorCheckinsTab({ data, isHub, level, links }) {
         <Stat icon={FiCheckCircle} label="Held" value={fmtNum(data.held)} tone="mid" sub={`${fmtPct(data.heldRate)} of those that came round`}
           delta={<Delta now={data.heldRate} before={p.heldRate} suffix=" pts" />} />
         <Stat icon={FiThumbsUp} label="Approved by parents" value={fmtNum(data.approved)} tone="good" sub={`${fmtPct(data.approvalRate)} of reports written`} />
-        <Stat icon={FiAlertCircle} label="Reports to write — now" value={fmtNum(data.waitingNow.reportsDue)} tone={data.waitingNow.reportsDue ? "danger" : "navy"} sub="check-ins that happened, no report yet" />
-        <Stat icon={FiClock} label="With parents — now" value={fmtNum(data.waitingNow.waitingOnParents)} tone={data.waitingNow.waitingOnParents ? "gold" : "navy"} sub="reports waiting for the parent's approval" />
+        <Stat icon={FiAlertCircle} label="Reports to write now" value={fmtNum(data.waitingNow.reportsDue)} tone={data.waitingNow.reportsDue ? "danger" : "navy"} sub="check-ins that happened, no report yet" />
+        <Stat icon={FiClock} label="With parents now" value={fmtNum(data.waitingNow.waitingOnParents)} tone={data.waitingNow.waitingOnParents ? "gold" : "navy"} sub="reports waiting for the parent's approval" />
         <Stat icon={FiUsers} label="Families reached" value={fmtPct(data.reachRate)} sub={`${fmtNum(data.familiesReached)} of ${fmtNum(data.learnersInClasses)} learners in the classes with check-ins`} />
         <Stat icon={FiCalendar} label="Next 7 days" value={fmtNum(data.nextSevenDays.total)} sub={`${fmtNum(data.nextSevenDays.unconfirmed)} not confirmed by the parent yet`} tone={data.nextSevenDays.unconfirmed ? "gold" : "navy"} />
         {!isHub && <Stat icon={FiStar} label="Average report score" value={data.avgScore == null ? "—" : `${data.avgScore}%`} sub={data.scored ? `${fmtNum(data.scored)} scored on a template` : "no template scores in the period"} />}

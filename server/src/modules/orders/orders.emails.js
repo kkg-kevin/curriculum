@@ -19,8 +19,8 @@ function websiteBase() {
 const lineRows = (items, currency) => items.map((i) => [`${i.name}${i.quantity > 1 ? ` × ${i.quantity}` : ""}`, formatMoney(i.lineTotal, currency)]);
 
 function fulfilmentLine(order, hubName) {
-  if (order.fulfilment === "pickup") return `You'll collect it at ${hubName || "your learning hub"} — we'll email you when it's ready.`;
-  if (order.fulfilment === "delivery") return `We'll deliver it to ${[order.deliveryAddress, order.deliveryTown, order.deliveryCounty].filter(Boolean).join(", ")} — we'll email you when it's on its way.`;
+  if (order.fulfilment === "pickup") return `You'll collect it at ${hubName || "your learning hub"}. We'll email you when it's ready.`;
+  if (order.fulfilment === "delivery") return `We'll deliver it to ${[order.deliveryAddress, order.deliveryTown, order.deliveryCounty].filter(Boolean).join(", ")}. We'll email you when it's on its way.`;
   return null;
 }
 
@@ -30,7 +30,7 @@ function sendOrderPlacedEmail({ order, items, hubName, payToken, hasProjects }) 
   const payUrl = payToken && base ? `${base}/pay/${encodeURIComponent(payToken)}` : null;
   const { html, text } = renderEmail({
     tone: "info", icon: "document", eyebrow: "Order received",
-    preview: `${formatMoney(order.total, order.currency)} to pay — order ${order.orderNumber}`,
+    preview: `${formatMoney(order.total, order.currency)} to pay: order ${order.orderNumber}`,
     heading: `Thanks for your order, ${firstName(order.customerName)}`,
     highlight: { label: "Amount to pay", value: formatMoney(order.total, order.currency), note: `Order ${order.orderNumber}` },
     rows: [
@@ -39,14 +39,14 @@ function sendOrderPlacedEmail({ order, items, hubName, payToken, hasProjects }) 
       ["Total", formatMoney(order.total, order.currency)],
     ],
     paragraphs: [
-      "We've got your order. Pay using any of the options on the payment page and tell us once you have — we'll confirm it and get things moving.",
+      "We've got your order. Pay using any of the options on the payment page and tell us once you have. We'll confirm it and get things moving.",
       fulfilmentLine(order, hubName),
       hasProjects ? "The projects open in your child's learner account as soon as your payment is confirmed." : null,
     ].filter(Boolean),
     button: payUrl ? { label: "Pay for your order", url: payUrl } : undefined,
     afterParagraphs: payUrl ? ["The payment link works for 14 days. After that, reply to this email and we'll help."] : [],
   });
-  return queueMail({ to: order.customerEmail, subject: `Order ${order.orderNumber} — ${formatMoney(order.total, order.currency)} to pay`, html, text, template: "store_order_placed", dedupeKey: `store_order_placed:${order.id}` });
+  return queueMail({ to: order.customerEmail, subject: `Order ${order.orderNumber} · ${formatMoney(order.total, order.currency)} to pay`, html, text, template: "store_order_placed", dedupeKey: `store_order_placed:${order.id}` });
 }
 
 const STATUS_COPY = {
@@ -76,7 +76,7 @@ function sendOrderStatusEmail({ order, status, note, hubName }) {
     greeting: `Hi ${firstName(order.customerName)},`,
     paragraphs: [...copy.paragraphs, note ? `Note from our team: ${note}` : null].filter(Boolean),
   });
-  return queueMail({ to: order.customerEmail, subject: `${copy.heading} — ${order.orderNumber}`, html, text, template: `store_order_${status}`, dedupeKey: `store_order_${status}:${order.id}` });
+  return queueMail({ to: order.customerEmail, subject: `${copy.heading} · ${order.orderNumber}`, html, text, template: `store_order_${status}`, dedupeKey: `store_order_${status}:${order.id}` });
 }
 
 module.exports = { sendOrderPlacedEmail, sendOrderStatusEmail, websiteBase };

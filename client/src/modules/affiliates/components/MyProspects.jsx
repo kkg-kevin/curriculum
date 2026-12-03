@@ -66,8 +66,8 @@ function AddForm({ onDone, onCancel }) {
         <label style={label}>Child's name <span style={{ fontWeight: 500, color: BRAND.muted }}>(optional)</span><input style={input} value={form.childName} onChange={set("childName")} maxLength={150} /></label>
         <label style={label}>Child's age <span style={{ fontWeight: 500, color: BRAND.muted }}>(optional)</span><input style={input} type="number" min="2" max="25" value={form.childAge} onChange={set("childAge")} /></label>
       </div>
-      <label style={label}>Notes for follow-up <span style={{ fontWeight: 500, color: BRAND.muted }}>(only you and our team see these)</span><textarea style={{ ...input, resize: "vertical" }} rows={3} value={form.notes} onChange={set("notes")} maxLength={1000} placeholder="e.g. Met at the school open day — wants weekend classes; call back after 5 Dec" /></label>
-      <p style={{ margin: 0, fontSize: 12.5, color: BRAND.muted }}>We need the phone number or email — that&rsquo;s how we recognise the family when they sign up.</p>
+      <label style={label}>Notes for follow-up <span style={{ fontWeight: 500, color: BRAND.muted }}>(only you and our team see these)</span><textarea style={{ ...input, resize: "vertical" }} rows={3} value={form.notes} onChange={set("notes")} maxLength={1000} placeholder="e.g. Met at the school open day. Wants weekend classes; call back after 5 Dec" /></label>
+      <p style={{ margin: 0, fontSize: 12.5, color: BRAND.muted }}>We need the phone number or email. That&rsquo;s how we recognise the family when they sign up.</p>
       <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 13.5, color: BRAND.inkSoft, cursor: "pointer", lineHeight: 1.5, padding: "10px 12px", borderRadius: 10, background: BRAND.skyTint, border: `1px solid ${BRAND.skyBorder}` }}>
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ marginTop: 3, width: 18, height: 18, flexShrink: 0 }} />
         <span>This family agreed that I share their details with Digifunzi and that Digifunzi can contact them.</span>
@@ -105,9 +105,9 @@ function UploadForm({ onDone, onCancel }) {
           return row;
         }).filter((r) => r.parentName || r.phone || r.email);
         setRows(parsed);
-        if (!parsed.length) toast.error("No families found — check the columns match the template");
+        if (!parsed.length) toast.error("No families found. Check the columns match the template");
       },
-      error: () => toast.error("That file couldn't be read — save it as CSV"),
+      error: () => toast.error("That file couldn't be read. Save it as CSV"),
     });
   };
   const upload = useMutation({
@@ -131,7 +131,7 @@ function UploadForm({ onDone, onCancel }) {
         <button type="button" style={btn} onClick={downloadTemplate}><FiDownload size={14} /> Download the template</button>
         <button type="button" style={btn} onClick={() => fileRef.current?.click()}><FiUpload size={14} /> Choose a file</button>
         <input ref={fileRef} type="file" accept=".csv,text/csv" hidden onChange={(e) => { read(e.target.files?.[0]); e.target.value = ""; }} />
-        {fileName && <span style={{ fontSize: 13, color: BRAND.muted }}>{fileName}{rows ? ` — ${rows.length} ${rows.length === 1 ? "family" : "families"}` : ""}</span>}
+        {fileName && <span style={{ fontSize: 13, color: BRAND.muted }}>{fileName}{rows ? ` · ${rows.length} ${rows.length === 1 ? "family" : "families"}` : ""}</span>}
       </div>
       {rows?.length > 0 && (
         <>
@@ -193,7 +193,7 @@ export default function MyProspects() {
         <div style={{ minWidth: 0, flex: "1 1 320px" }}>
           <h2 style={cardHeading}><FiUserPlus size={13} /> My prospects</h2>
           <p style={{ margin: "6px 0 0", fontSize: 13.5, color: BRAND.inkSoft, lineHeight: 1.55 }}>
-            Families you&rsquo;ve talked to. If they sign up within <strong>{data.settings.claimDays} days</strong> — even without your code — you earn.
+            Families you&rsquo;ve talked to. If they sign up within <strong>{data.settings.claimDays} days</strong>, even without your code, you earn.
             {data.settings.claimOrder === "code_first" ? " If they type someone else's code, that code counts." : ""}
           </p>
         </div>
@@ -203,7 +203,7 @@ export default function MyProspects() {
         </div>
       </div>
       {panel === "add" && (
-        <PopUp title="Add a family" subtitle={`If they sign up within ${data.settings.claimDays} days — even without your code — you earn.`} onClose={() => setPanel(null)}>
+        <PopUp title="Add a family" subtitle={`If they sign up within ${data.settings.claimDays} days, even without your code, you earn.`} onClose={() => setPanel(null)}>
           <AddForm onDone={() => setPanel(null)} onCancel={() => setPanel(null)} />
         </PopUp>
       )}
@@ -230,7 +230,7 @@ export default function MyProspects() {
       )}
 
       {!list.length ? (
-        <p style={{ margin: 0, fontSize: 13.5, color: BRAND.muted }}>No families yet. Add the families you&rsquo;ve talked to — you earn if they sign up, code or no code.</p>
+        <p style={{ margin: 0, fontSize: 13.5, color: BRAND.muted }}>No families yet. Add the families you&rsquo;ve talked to. You earn if they sign up, code or no code.</p>
       ) : !shown.length ? (
         <p style={{ margin: 0, fontSize: 13.5, color: BRAND.muted }}>Nothing here.</p>
       ) : (

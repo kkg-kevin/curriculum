@@ -48,7 +48,7 @@ export default function CertificateSettingsPanel() {
             as="form"
             onSubmit={(e) => { e.preventDefault(); save(form); }}
             title="Signatory"
-            description="Printed at the foot of every certificate. Leave it empty to issue unsigned certificates — the QR code still proves each one is genuine."
+            description="Printed at the foot of every certificate. Leave it empty to issue unsigned certificates. The QR code still proves each one is genuine."
             footer={(
               <>
                 <button type="submit" className="stg-btn-primary" disabled={!dirty || isPending}>{isPending ? "Saving…" : "Save"}</button>

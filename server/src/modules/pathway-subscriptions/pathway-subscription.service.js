@@ -107,7 +107,7 @@ async function raiseSubscriptionInvoice(sub, { periodStart, periodEnd, label, du
     }, trx);
     await BillingModel.createItem({
       invoiceId: created.id, learnerId: null, courseId: null,
-      description: `${sub.pathwayName} subscription (${sub.childCount === 1 ? "1 child" : `${sub.childCount} children`}) — ${label}`,
+      description: `${sub.pathwayName} subscription (${sub.childCount === 1 ? "1 child" : `${sub.childCount} children`}): ${label}`,
       quantity, unitAmount: money(unitAmount), totalAmount: amount,
       metadata: { pathwaySubscriptionId: sub.id, packageId: sub.packageId, childCount: sub.childCount, learnerIds: children },
     }, trx);
@@ -325,7 +325,7 @@ const PathwaySubscriptionService = {
         await NotificationService.notifyPerson(parentId, {
           type: "account_activated",
           title: `${updated.pathwayName} is open`,
-          message: `Your payment for ${invoice.invoiceNumber} has been recorded — your ${updated.childCount === 1 ? "child's" : "children's"} ${updated.pathwayName} courses are open until ${periodEnd || "the end of the period"}. It renews automatically.`,
+          message: `Your payment for ${invoice.invoiceNumber} has been recorded. Your ${updated.childCount === 1 ? "child's" : "children's"} ${updated.pathwayName} courses are open until ${periodEnd || "the end of the period"}. It renews automatically.`,
           payload: { invoiceId: invoice.id, route: "/parent" },
           dedupeKey: `pathway_subscription_on:${updated.id}`,
         }).catch(() => {});
@@ -334,7 +334,7 @@ const PathwaySubscriptionService = {
         await NotificationService._notify(updated.ownerAdminId, {
           type: "bootcamp_enrollment_paid",
           title: "Pathway subscription paid",
-          message: `${updated.guardianName} paid ${invoice.invoiceNumber} for ${updated.pathwayName} — their courses are open. A hub class is optional.`,
+          message: `${updated.guardianName} paid ${invoice.invoiceNumber} for ${updated.pathwayName}. Their courses are open. A hub class is optional.`,
           payload: { route: `/pathway-subscriptions?subscription=${updated.id}` },
           dedupeKey: `pathway_subscription_paid:${updated.id}`,
           ownerAdminId: updated.ownerAdminId,
@@ -365,7 +365,7 @@ const PathwaySubscriptionService = {
           await NotificationService.notifyPerson(parentId, {
             type: "payment_reminder",
             title: `${updated.pathwayName} is paused`,
-            message: `${open.invoiceNumber} wasn't paid, so ${updated.pathwayName} is paused and its courses are locked. Your children's progress is kept — renew any time to carry on.`,
+            message: `${open.invoiceNumber} wasn't paid, so ${updated.pathwayName} is paused and its courses are locked. Your children's progress is kept. Renew any time to carry on.`,
             payload: { route: "/parent" },
             dedupeKey: `pathway_subscription_paused:${updated.id}:${today}`,
           }).catch(() => {});

@@ -47,7 +47,7 @@ const widget = { background: "#fff", borderRadius: 18, border: `1px solid ${C.li
 // Short names for what needs doing (the server's long sentence shows on hover).
 const SHORT = {
   marking: "Marking overdue", atRisk: "At-risk learners", absences: "Repeated absences", unread: "Reports not opened",
-  standards: "Below standard", concerns: "Parent concerns", unpaid: "Paused — unpaid", enquiries: "New enquiries",
+  standards: "Below standard", concerns: "Parent concerns", unpaid: "Paused (unpaid)", enquiries: "New enquiries",
   notices: "Payments to confirm", mpesa: "Unmatched M-Pesa", claims: "Claims to approve", claimsToPay: "Claims to pay",
   refunds: "Refunds due", hubsOwed: "Hubs owed fees", profiles: "Profiles to publish", inTraining: "In training", checkins: "Check-in reports",
 };
@@ -203,7 +203,7 @@ function TodayTimeline({ items: raw }) {
   return (
     <section style={widget}>
       <Head icon={FiCalendar} title="Also today" action={<span style={{ fontSize: 12, fontWeight: 800, color: C.muted }}>{items.length} item{items.length === 1 ? "" : "s"}</span>} />
-      {!items.length ? <p style={{ margin: 0, fontSize: 13, color: C.muted }}>Nothing else on today — classes are under "Today across your hubs".</p> : (
+      {!items.length ? <p style={{ margin: 0, fontSize: 13, color: C.muted }}>Nothing else on today. Classes are under "Today across your hubs".</p> : (
         <div style={{ position: "relative", paddingLeft: 4 }}>
           <span aria-hidden style={{ position: "absolute", left: 15, top: 8, bottom: 8, width: 2, background: C.line, borderRadius: 2 }} />
           {shown.map((it, i) => {

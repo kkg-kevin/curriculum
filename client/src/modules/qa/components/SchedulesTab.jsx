@@ -23,7 +23,7 @@ export default function SchedulesTab({ teacherId = "" }) {
       <section style={{ ...card, overflow: "hidden" }}>
         {isLoading && <p style={{ ...hint, padding: 18 }}>Loading…</p>}
         {isError && <p style={{ ...hint, padding: 18, color: "#B91C1C" }}>{error?.message || "Schedules couldn't be loaded."}</p>}
-        {!isLoading && data.length === 0 && <Empty title={status === "active" ? "No regular visits set up" : "No ended schedules"}>{status === "active" ? "Schedule visits for an educator — every term, every month… announced or by surprise." : null}</Empty>}
+        {!isLoading && data.length === 0 && <Empty title={status === "active" ? "No regular visits set up" : "No ended schedules"}>{status === "active" ? "Schedule visits for an educator. Every term, every month… announced or by surprise." : null}</Empty>}
         {data.map((s) => (
           <div key={s.id} style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", padding: "14px 18px", borderTop: "1px solid #F3F4F6" }}>
             <div style={{ flex: "1 1 280px", minWidth: 0 }}>

@@ -102,8 +102,8 @@ export default function SupervisorDashboardPage() {
             <h1 style={{ margin: "6px 0 0", fontSize: 28, fontWeight: 900, color: "#fff", letterSpacing: "-0.6px" }}>{greeting()}, {firstName}</h1>
             <p style={{ margin: "8px 0 0", fontSize: 14.5, color: "rgba(255,255,255,0.86)", lineHeight: 1.5, maxWidth: 620 }}>
               {waiting.length > 0
-                ? <>You have <strong style={{ color: "#fff" }}>{waiting.length} {waiting.length === 1 ? "claim" : "claims"}</strong> worth <strong style={{ color: "#fff" }}>{money(amounts.pending_supervisor)}</strong> waiting for your review{overdueCount > 0 ? <> — <strong style={{ color: "#FFD58A" }}>{overdueCount} for more than {OVERDUE_DAYS} days</strong></> : null}.</>
-                : "You're all caught up — no claims are waiting for your review."}
+                ? <>You have <strong style={{ color: "#fff" }}>{waiting.length} {waiting.length === 1 ? "claim" : "claims"}</strong> worth <strong style={{ color: "#fff" }}>{money(amounts.pending_supervisor)}</strong> waiting for your review{overdueCount > 0 ? <> · <strong style={{ color: "#FFD58A" }}>{overdueCount} for more than {OVERDUE_DAYS} days</strong></> : null}.</>
+                : "You're all caught up. No claims are waiting for your review."}
             </p>
           </div>
           {waiting.length > 0 && (

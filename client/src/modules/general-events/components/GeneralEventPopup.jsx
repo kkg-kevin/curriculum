@@ -164,7 +164,7 @@ export default function GeneralEventPopup() {
         partySize: form.partySize, marketingConsent: form.marketingConsent, fromPopup: true,
       });
       if (result.already) {
-        toast.success("That email is already registered — we've emailed the details again.");
+        toast.success("That email is already registered. We've emailed the details again.");
         close();
         return;
       }
@@ -208,12 +208,12 @@ export default function GeneralEventPopup() {
               <div style={{ display: "grid", gap: 10 }}>
                 <Fact icon={FiCalendar}>{event.when}</Fact>
                 <Fact icon={event.format === "online" ? FiMonitor : FiMapPin}>{event.where}</Fact>
-                <Fact icon={FiUsers}>Free{reg.seatsLeft != null ? ` · only ${reg.seatsLeft} ${reg.seatsLeft === 1 ? "place" : "places"} left` : ""}{reg.full && reg.waitlist ? " · full — join the waiting list" : ""}</Fact>
+                <Fact icon={FiUsers}>Free{reg.seatsLeft != null ? ` · only ${reg.seatsLeft} ${reg.seatsLeft === 1 ? "place" : "places"} left` : ""}{reg.full && reg.waitlist ? " · full, join the waiting list" : ""}</Fact>
               </div>
 
               {child ? (
                 <>
-                  <p style={{ margin: 0, padding: "12px 14px", borderRadius: 12, background: BRAND.goldTint, color: BRAND.goldText, fontSize: 14, fontWeight: 600, lineHeight: 1.5 }}>Want to go? Ask your parent to register — they&rsquo;ll see this when they sign in.</p>
+                  <p style={{ margin: 0, padding: "12px 14px", borderRadius: 12, background: BRAND.goldTint, color: BRAND.goldText, fontSize: 14, fontWeight: 600, lineHeight: 1.5 }}>Want to go? Ask your parent to register. They&rsquo;ll see this when they sign in.</p>
                   <div className="gep-actions" style={{ display: "flex", justifyContent: "flex-end" }}>
                     <button type="button" className="gep-btn" style={button("primary")} onClick={notNow}>OK</button>
                   </div>
@@ -267,7 +267,7 @@ export default function GeneralEventPopup() {
 
           {step === "about" && (
             <>
-              <p style={{ margin: 0, fontSize: 14, color: BRAND.inkSoft, lineHeight: 1.5 }}>Your place is saved. A few taps help us make it great for you — or skip.</p>
+              <p style={{ margin: 0, fontSize: 14, color: BRAND.inkSoft, lineHeight: 1.5 }}>Your place is saved. A few taps help us make it great for you, or skip.</p>
               <div style={{ display: "grid", gap: 8 }}><strong style={{ fontSize: 13.5, color: BRAND.ink }}>I am…</strong><Chips options={event.questions.personTypes} value={about.personType} onChange={(v) => setAbout({ ...about, personType: v })} /></div>
               {about.personType === "school" && <input className="gep-input" placeholder="Which school?" value={about.organisation} onChange={(e) => setAbout({ ...about, organisation: e.target.value })} />}
               {about.personType !== "school" && about.personType !== "student" && (
@@ -295,8 +295,8 @@ export default function GeneralEventPopup() {
                 <span aria-hidden="true" style={{ width: 44, height: 44, borderRadius: "50%", background: waiting ? BRAND.goldTint : BRAND.skyTint, color: waiting ? BRAND.goldText : BRAND.mid, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{waiting ? <FiClock size={20} /> : <FiCheck size={22} />}</span>
                 <p style={{ margin: 0, fontSize: 14.5, color: BRAND.inkSoft, lineHeight: 1.55 }}>
                   {waiting
-                    ? "It's full right now. If a place frees up it's yours in turn — we'll email you straight away."
-                    : `We've kept ${registration?.partySize > 1 ? `${registration.partySize} places` : "a place"} for you at ${event.title}. Your ticket is in your email — show its QR code at the entrance. We'll remind you before the day.`}
+                    ? "It's full right now. If a place frees up it's yours in turn. We'll email you straight away."
+                    : `We've kept ${registration?.partySize > 1 ? `${registration.partySize} places` : "a place"} for you at ${event.title}. Your ticket is in your email. Show its QR code at the entrance. We'll remind you before the day.`}
                 </p>
               </div>
               <div style={{ display: "grid", gap: 8 }}>

@@ -125,7 +125,7 @@ export default function ClaimInvoicesPage() {
       {back}
       <div>
         <h1 style={{ margin: 0, fontSize: 26, fontWeight: 900, color: T.ink, letterSpacing: "-0.5px" }}>Claim invoices</h1>
-        <p style={{ margin: "4px 0 0", fontSize: 13.5, color: T.inkMuted }}>Every invoice generated from an educator&apos;s claim, and whether it&apos;s been paid. Declined claims aren&apos;t listed — their invoices are void.</p>
+        <p style={{ margin: "4px 0 0", fontSize: 13.5, color: T.inkMuted }}>Every invoice generated from an educator&apos;s claim, and whether it&apos;s been paid. Declined claims aren&apos;t listed. Their invoices are void.</p>
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>

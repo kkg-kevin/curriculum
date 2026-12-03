@@ -318,7 +318,7 @@ export default function BookMentorPage() {
                           );
                         })}
                       </div>
-                      {included && <p style={{ margin: "12px 0 0", fontSize: 13.5, color: BRAND.navy, display: "flex", alignItems: "center", gap: 6 }}><FiCheck /> Included in {options.allowance.pathwayName} — {options.allowance.left} of {options.allowance.included} left this period.</p>}
+                      {included && <p style={{ margin: "12px 0 0", fontSize: 13.5, color: BRAND.navy, display: "flex", alignItems: "center", gap: 6 }}><FiCheck /> Included in {options.allowance.pathwayName} · {options.allowance.left} of {options.allowance.included} left this period.</p>}
                     </Step>
 
                     <Step n={5} title="Where?" done={!!placeChosen} summary={steps[4].value}>
@@ -547,7 +547,7 @@ function Summary({ steps, total, mentorFee, deskFee, included, length, mode, hub
           <FiInfo size={14} style={{ flexShrink: 0, marginTop: 2 }} />
           <span>
             {forChild ? `You can cancel up to ${options.cancelHours} hours before and the credits go back.`
-              : <>{toPay > 0 ? `We hold the time for ${options.holdMinutes >= 60 ? `${Math.round(options.holdMinutes / 60)} hour${options.holdMinutes >= 120 ? "s" : ""}` : `${options.holdMinutes} minutes`} while you pay — once paid, it's booked. ` : "Nothing more to pay — it's booked straight away. "}
+              : <>{toPay > 0 ? `We hold the time for ${options.holdMinutes >= 60 ? `${Math.round(options.holdMinutes / 60)} hour${options.holdMinutes >= 120 ? "s" : ""}` : `${options.holdMinutes} minutes`} while you pay. Once paid, it's booked. ` : "Nothing more to pay. It's booked straight away. "}
                 You can cancel up to {options.cancelHours} hours before for your money back{creditsApplied > 0 ? " (credits go straight back to your wallet)" : ""}.</>}
           </span>
         </p>

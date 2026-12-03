@@ -119,7 +119,7 @@ export default function RoomsPage() {
       <div style={{ background: `linear-gradient(135deg, ${T.accentDeep} 0%, ${T.accent} 40%, ${T.accentMid} 75%, ${T.accentLight} 100%)`, borderRadius: 20, padding: "28px 32px" }}>
         <h1 style={{ margin: "0 0 6px", fontSize: 24, fontWeight: 900, color: "#fff", letterSpacing: "-0.4px" }}>Rooms</h1>
         <p style={{ margin: 0, fontSize: 13, color: "rgba(255,255,255,0.72)", maxWidth: 620 }}>
-          Physical spaces at this hub — pick one when scheduling a timetable slot and it's automatically checked for double-booking.
+          Physical spaces at this hub. Pick one when scheduling a timetable slot and it's automatically checked for double-booking.
         </p>
       </div>
 
@@ -143,7 +143,7 @@ export default function RoomsPage() {
         ) : (
           <div style={{ padding: "14px 18px", display: "flex", flexDirection: "column", gap: 8 }}>
             {rooms.length === 0 && !adding && (
-              <p style={{ margin: 0, fontSize: 12.5, color: T.inkFaint, fontStyle: "italic" }}>No rooms yet — add one to start picking it in the Timetable editor.</p>
+              <p style={{ margin: 0, fontSize: 12.5, color: T.inkFaint, fontStyle: "italic" }}>No rooms yet. Add one to start picking it in the Timetable editor.</p>
             )}
             {rooms.map((room) => (
               editingId === room.id ? (

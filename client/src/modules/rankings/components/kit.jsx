@@ -90,13 +90,13 @@ export function ScoreExplainer({ parts = [], minMarked = 3, minClass = 5, forChi
       {open && (
         <div style={{ padding: "0 20px 18px", display: "grid", gap: 12, gridTemplateColumns: "100%" }}>
           <p style={{ margin: 0, fontSize: 14, color: T.inkMuted, lineHeight: 1.6, fontWeight: 600 }}>
-            The Learning Score is out of 100. It counts this term&apos;s work in the class — not just marks:
+            The Learning Score is out of 100. It counts this term&apos;s work in the class, not just marks:
           </p>
           <div style={{ display: "grid", gap: 8, gridTemplateColumns: "100%" }}>
             {parts.filter((p) => p.weight > 0).map((p) => (
               <div key={p.key} style={{ display: "flex", alignItems: "center", gap: 12, padding: "9px 12px", borderRadius: 12, background: "#F7F9FC", border: `1px solid ${T.border}` }}>
                 <span style={{ minWidth: 46, fontSize: 15, fontWeight: 900, color: T.accentMid }}>{p.weight}%</span>
-                <span style={{ fontSize: 14, color: T.ink }}><strong>{p.label}</strong> — {PART_WORDS[p.key] || ""}</span>
+                <span style={{ fontSize: 14, color: T.ink }}><strong>{p.label}</strong> · {PART_WORDS[p.key] || ""}</span>
               </div>
             ))}
           </div>
@@ -161,7 +161,7 @@ export function Celebrate({ fresh = [], movedUp = null, onClose, childName = nul
 // ---- How places work (the not-ranked-yet state) ---------------------------------------------------
 export function HowItWorks({ minMarked = 3, childName = null }) {
   const steps = [
-    { icon: FiBarChart2, title: "Do the work", text: `Come to sessions and hand work in on time — it all counts towards ${childName ? `${childName}'s` : "your"} score.` },
+    { icon: FiBarChart2, title: "Do the work", text: `Come to sessions and hand work in on time. It all counts towards ${childName ? `${childName}'s` : "your"} score.` },
     { icon: FiAward, title: `Get ${minMarked} pieces marked`, text: "Once your educator marks them, a place in the class appears." },
     { icon: FiPieChart, title: "Climb and collect badges", text: "Move up the leaderboards and earn badges along the way." },
   ];

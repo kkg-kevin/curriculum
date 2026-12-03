@@ -283,7 +283,7 @@ const CertificateService = {
     let window = scopes.course.window;
     if (moduleId) {
       const scope = scopes.modules.find((m) => m.moduleId === moduleId);
-      if (!scope) fail(409, "This module has no certificate of its own — the course certificate covers it.");
+      if (!scope) fail(409, "This module has no certificate of its own. The course certificate covers it.");
       window = scope.window;
     }
     if (!scopes.course.lastSessionId) fail(409, "This course has no sessions yet.");
@@ -313,8 +313,8 @@ const CertificateService = {
   async issueForReportByStaff(reportId, issuedBy = null) {
     const report = await ReportModel.findById(reportId);
     if (!report) fail(404, "Report not found");
-    if (report.sessionId) fail(409, "Session reports don't carry a certificate — issue it from the module or final course report.");
-    if (report.status !== "published") fail(409, "Publish this report first — then issue the certificate.");
+    if (report.sessionId) fail(409, "Session reports don't carry a certificate. Issue it from the module or final course report.");
+    if (report.status !== "published") fail(409, "Publish this report first, then issue the certificate.");
     const certificate = await CertificateService.issueForReport(report, { issuedBy, notify: true });
     if (!certificate) fail(409, "This report doesn't carry a certificate.");
     return certificate;

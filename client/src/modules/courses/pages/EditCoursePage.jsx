@@ -14,7 +14,7 @@ import { useWorkspaceDraft, isSameContent } from "../../../hooks/useWorkspaceDra
 import { useDraftQuery, useDraftsQuery, useDeleteDraft, useDraftsSeenAtOpen, draftsApi, DRAFT_ENDPOINTS } from "../../../hooks/useDrafts";
 import DraftRestoreDialog, { WorkspaceDraftNote } from "../../../components/ui/DraftRestoreDialog";
 
-const DRAFT_GONE = "That draft is no longer there — it may have been saved or deleted by someone else.";
+const DRAFT_GONE = "That draft is no longer there. It may have been saved or deleted by someone else.";
 
 export default function EditCoursePage() {
   const { id } = useParams();

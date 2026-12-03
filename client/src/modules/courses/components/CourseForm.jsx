@@ -40,7 +40,7 @@ function CodeField({ autoGenerate, existingCodes }) {
   }, [autoGenerate, name, setValue, dirtyFields.code]);
 
   return (
-    <Field label="Code" error={error} hint="Auto-filled from the course name — edit it if you'd like a different one.">
+    <Field label="Code" error={error} hint="Auto-filled from the course name. Edit it if you'd like a different one.">
       <input
         type="text"
         placeholder="e.g. L1CF"
@@ -56,7 +56,7 @@ function CodeField({ autoGenerate, existingCodes }) {
 function StatusField() {
   const { register } = useFormContext();
   return (
-    <Field label="Status" hint="New courses start as Draft — activate when ready to use.">
+    <Field label="Status" hint="New courses start as Draft. Activate when ready to use.">
       <select {...register("status")} style={selectStyle}>
         <option value="draft">Draft</option>
         <option value="active">Active</option>
@@ -97,7 +97,7 @@ export default function CourseForm({ autoGenerateCode = false }) {
       </div>
 
       <div style={{ backgroundColor: "#ffffff", borderRadius: "16px", border: "1.5px solid #E5E7EB", padding: "20px 24px" }}>
-        <SectionHeader title="Requirements" subtitle="Freeform requirements for this course — e.g. internet access, printed worksheets. Materials from Settings → Items → Goods are attached separately, from the course's own page." />
+        <SectionHeader title="Requirements" subtitle="Freeform requirements for this course, e.g. internet access, printed worksheets. Materials from Settings → Items → Goods are attached separately, from the course's own page." />
         <ListField name="requirements" label="Requirements" hint="Press Enter or Add after each one." placeholder="e.g. Internet access" />
       </div>
     </div>

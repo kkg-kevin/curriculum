@@ -67,7 +67,7 @@ async function tellParent(ctx, ended, toLabel) {
   await NotificationService.notifyPerson(parent.id, {
     type: "learner_moved",
     title: `${first} has moved to ${toLabel}`.slice(0, 200),
-    message: `${first} has moved${from ? ` from ${from}` : ""} to ${toLabel}. Everything ${first} did before — reports, certificates and marked work — is still on their record: open ${first}'s page and look under Reports → Earlier programmes.`,
+    message: `${first} has moved${from ? ` from ${from}` : ""} to ${toLabel}. Everything ${first} did before (reports, certificates and marked work) is still on their record: open ${first}'s page and look under Reports → Earlier programmes.`,
     payload: { learnerId: learner.id, route: `/parent/children/${learner.id}` },
     ownerAdminId: ctx.ownerAdminId,
   });
@@ -324,7 +324,7 @@ const LearnerMoveService = {
     const places = await placesOf(ownerAdminId, learner.id);
     const here = places.find((p) => p.hubId === hubId) || null;
     if (here && !String(here.key).startsWith("link:")) {
-      fail(`${first} is in ${here.label} at this hub — move them from their page (Move learner), which shows what that ends`, 409);
+      fail(`${first} is in ${here.label} at this hub. Move them from their page (Move learner), which shows what that ends`, 409);
     }
     if (here && classId && here.classId === classId && (here.status || "active") === "active") {
       fail(`${first} is already in that class`, 409);

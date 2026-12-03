@@ -15,8 +15,8 @@ function LearnerAssignment({ assignment }) {
         <h2 style={{ margin: 0, fontSize: 17, color: "#111827" }}>{child.firstName} {child.lastName}</h2>
         <p style={{ margin: "5px 0 0", color: "#25476a", fontWeight: 700, fontSize: 13 }}><FiBookOpen style={{ verticalAlign: "-2px" }} /> {assignment.curriculum?.name || "Curriculum"}{assignment.gradeName ? ` · ${assignment.gradeName}` : ""}</p>
         {assignment.classId
-          ? <Link to={`/teacher-portal/classes/${assignment.classId}`} style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 10, textDecoration: "none", color: "#fff", background: "#25476a", borderRadius: 8, padding: "7px 12px", fontSize: 12, fontWeight: 700 }}><FiUsers /> Open class — attendance, assessments &amp; reports</Link>
-          : <p style={{ margin: "8px 0 0", color: "#B45309", fontSize: 12 }}>Waiting for the admin to set this child's grade — attendance and assessments open once it's set.</p>}
+          ? <Link to={`/teacher-portal/classes/${assignment.classId}`} style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 10, textDecoration: "none", color: "#fff", background: "#25476a", borderRadius: 8, padding: "7px 12px", fontSize: 12, fontWeight: 700 }}><FiUsers /> Open class. Attendance, assessments &amp; reports</Link>
+          : <p style={{ margin: "8px 0 0", color: "#B45309", fontSize: 12 }}>Waiting for the admin to set this child's grade. Attendance and assessments open once it's set.</p>}
       </div>
       <div style={{ minWidth: 230, color: "#4B5563", fontSize: 13, display: "grid", gap: 5 }}>
         <strong style={{ color: "#111827" }}><FiUser style={{ verticalAlign: "-2px" }} /> {home.guardianName}</strong>

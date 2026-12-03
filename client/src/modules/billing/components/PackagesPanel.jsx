@@ -44,42 +44,42 @@ function pricesList(pkg) {
 const PROGRAMMES = {
   home_learning: {
     title: "Home Learning packages",
-    intro: <>What Home Learning families sign up for, billed weekly, monthly, every 3 months or yearly (one package can offer several — families choose on the website) — invoices go out automatically. Households pick one of these on the Home Learning page. Packages marked <strong>On website</strong> appear on the website's Home Schooling page, and enquiries from there arrive in Enquiries with the package attached.</>,
+    intro: <>What Home Learning families sign up for, billed weekly, monthly, every 3 months or yearly (one package can offer several, and families choose on the website). Invoices go out automatically. Households pick one of these on the Home Learning page. Packages marked <strong>On website</strong> appear on the website's Home Schooling page, and enquiries from there arrive in Enquiries with the package attached.</>,
     queryKey: ["billing", "packages"],
     refreshKeys: [["home-learning"]],
     list: billingApi.listPackages, create: billingApi.createPackage, update: billingApi.updatePackage, remove: billingApi.deletePackage, checkRemove: billingApi.checkDeletePackage,
     count: (pkg) => pkg.householdCount, noun: ["household", "households"],
     featuresPlaceholder: "Weekly home visits by a Digifunzi educator\nAll learning materials\nTermly progress report",
     namePlaceholder: "e.g. Three children",
-    empty: "No packages yet — create one so households can be added and the website has something to show.",
-    editNote: "Price and billing changes apply to new households. Existing households keep theirs until you change their package — and then from their next billing period.",
+    empty: "No packages yet. Create one so households can be added and the website has something to show.",
+    editNote: "Price and billing changes apply to new households. Existing households keep theirs until you change their package, and then from their next billing period.",
   },
   tech_club: {
     title: "Tech Club packages",
-    intro: <>What families pay to join an Estate Tech Club, billed weekly, monthly, every 3 months or yearly (one package can offer several — families choose on the website) — invoices go out automatically. Packages marked <strong>On website</strong> appear on the club pages of the website, where parents sign up and pay; the sign-ups arrive on the Tech Clubs page for you to approve.</>,
+    intro: <>What families pay to join an Estate Tech Club, billed weekly, monthly, every 3 months or yearly (one package can offer several, and families choose on the website). Invoices go out automatically. Packages marked <strong>On website</strong> appear on the club pages of the website, where parents sign up and pay; the sign-ups arrive on the Tech Clubs page for you to approve.</>,
     queryKey: ["billing", "club-packages"],
     refreshKeys: [["tech-clubs"]],
     list: billingApi.listClubPackages, create: billingApi.createClubPackage, update: billingApi.updateClubPackage, remove: billingApi.deleteClubPackage, checkRemove: billingApi.checkDeleteClubPackage,
     count: (pkg) => pkg.membershipCount, noun: ["family", "families"],
     featuresPlaceholder: "Coding, robotics and AI sessions\nAll club materials\nTermly progress report",
     namePlaceholder: "e.g. One child",
-    empty: "No club packages yet — create one so families can sign up for a club on the website.",
-    editNote: "Price and billing changes apply to new sign-ups. Existing families keep theirs until you change their package — and then from their next billing period.",
+    empty: "No club packages yet. Create one so families can sign up for a club on the website.",
+    editNote: "Price and billing changes apply to new sign-ups. Existing families keep theirs until you change their package, and then from their next billing period.",
     withClubs: true,
   },
   // Website pathways sold by subscription (modules/pathway-subscriptions): each plan sells one
   // pathway's access — every stage's courses, self-paced, no class needed — renewing every period.
   pathway: {
     title: "Pathway plans",
-    intro: <>Subscriptions for the pathways on the website: a family pays every week, month, quarter or year and their children can open the pathway's courses — every stage, self-paced, no class needed. Invoices go out automatically; an unpaid period locks the courses after the grace days (Settings → Payments), keeping the children's progress, until the family renews. A pathway is on the website while it has a plan marked <strong>On website</strong>; choose its picture and hubs in the plan.</>,
+    intro: <>Subscriptions for the pathways on the website: a family pays every week, month, quarter or year and their children can open the pathway's courses. Every stage, self-paced, no class needed. Invoices go out automatically; an unpaid period locks the courses after the grace days (Settings → Payments), keeping the children's progress, until the family renews. A pathway is on the website while it has a plan marked <strong>On website</strong>; choose its picture and hubs in the plan.</>,
     queryKey: ["billing", "pathway-packages"],
     refreshKeys: [["pathway-subscriptions"]],
     list: () => pathwaySubscriptionApi.listPackages(), create: pathwaySubscriptionApi.createPackage, update: pathwaySubscriptionApi.updatePackage, remove: pathwaySubscriptionApi.deletePackage, checkRemove: null,
     count: (pkg) => pkg.subscriptions || 0, noun: ["subscription", "subscriptions"],
-    featuresPlaceholder: "Every stage of the pathway\nSelf-paced — learn any time\nCertificates as each course is finished",
-    namePlaceholder: "e.g. Monthly — one child",
-    empty: "No pathway plans yet — create one to sell a pathway on the website by subscription.",
-    editNote: "Price and billing changes apply to new subscriptions. Existing ones keep theirs until you change their plan — and then from their next billing period.",
+    featuresPlaceholder: "Every stage of the pathway\nSelf-paced. Learn any time\nCertificates as each course is finished",
+    namePlaceholder: "e.g. Monthly, one child",
+    empty: "No pathway plans yet. Create one to sell a pathway on the website by subscription.",
+    editNote: "Price and billing changes apply to new subscriptions. Existing ones keep theirs until you change their plan, and then from their next billing period.",
     withPathway: true,
     noDaily: true,
   },
@@ -144,7 +144,7 @@ function PeriodPrices({ form, setForm }) {
   const offeredCount = OFFERED.filter((o) => form.prices[o.value].on).length;
   return <fieldset style={{ gridColumn: "1/-1", border: "1px solid #E5E7EB", borderRadius: 10, padding: "10px 12px 12px", margin: 0, background: "#fff" }}>
     <legend style={{ ...labelStyle, padding: "0 4px" }}>Prices</legend>
-    {form.legacyDaily && <p style={{ margin: "0 0 8px", fontSize: 12, color: "#92400E", background: "#FFFBEB", border: "1px solid #FDE68A", borderRadius: 8, padding: "6px 10px" }}>This package is billed daily, which is no longer offered. Tick the periods it's sold for and save — families already on it keep their daily billing until they're moved.</p>}
+    {form.legacyDaily && <p style={{ margin: "0 0 8px", fontSize: 12, color: "#92400E", background: "#FFFBEB", border: "1px solid #FDE68A", borderRadius: 8, padding: "6px 10px" }}>This package is billed daily, which is no longer offered. Tick the periods it's sold for and save. Families already on it keep their daily billing until they're moved.</p>}
     <div style={{ overflowX: "auto" }}>
       <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 420 }}>
         <thead>
@@ -171,7 +171,7 @@ function PeriodPrices({ form, setForm }) {
     <p style={{ margin: "8px 0 0", fontSize: 12, color: "#6B7280" }}>
       {offeredCount > 1
         ? "The website's card has a switch between these; the family is invoiced on the one they choose, every period from the day they join."
-        : "Tick more periods to let families choose — the website's card then gets a switch between them. Invoiced every period from the day the family joins."}
+        : "Tick more periods to let families choose. The website's card then gets a switch between them. Invoiced every period from the day the family joins."}
     </p>
   </fieldset>;
 }
@@ -186,7 +186,7 @@ function ClubPicker({ clubs, value, onChange }) {
       {clubs.map((club) => <label key={club.id} style={{ ...checkLabel, fontWeight: 500 }}>
         <input type="checkbox" checked={value.includes(club.id)} onChange={() => toggle(club.id)} /> {club.name}{club.status !== "active" ? " (not live)" : ""}
       </label>)}
-      {clubs.length === 0 && <span style={{ fontSize: 12, color: "#6B7280" }}>No clubs yet — clubs are your non-school learning hubs.</span>}
+      {clubs.length === 0 && <span style={{ fontSize: 12, color: "#6B7280" }}>No clubs yet. Clubs are your non-school learning hubs.</span>}
     </div>
   </fieldset>;
 }
@@ -219,14 +219,14 @@ function PackageForm({ initial, isEdit, onSubmit, onCancel, saving, config, club
     {config.withPathway && <label style={labelStyle}>Mentor sessions included per period<input style={inputStyle} type="number" min={0} max={60} value={form.includedHelpSessions} onChange={set("includedHelpSessions")} placeholder="0" /></label>}
     <label style={{ ...labelStyle, gridColumn: "1/-1" }}>Short summary (shown on the card)<input style={inputStyle} maxLength={300} value={form.summary} onChange={set("summary")} /></label>
     <label style={{ ...labelStyle, gridColumn: "1/-1" }}>Description (optional)<textarea style={{ ...inputStyle, minHeight: 64, resize: "vertical" }} maxLength={5000} value={form.description} onChange={set("description")} /></label>
-    <label style={{ ...labelStyle, gridColumn: "1/-1" }}>What's included — one per line<textarea style={{ ...inputStyle, minHeight: 80, resize: "vertical" }} value={form.features} onChange={set("features")} placeholder={config.featuresPlaceholder} /></label>
+    <label style={{ ...labelStyle, gridColumn: "1/-1" }}>What's included. One per line<textarea style={{ ...inputStyle, minHeight: 80, resize: "vertical" }} value={form.features} onChange={set("features")} placeholder={config.featuresPlaceholder} /></label>
     {config.withClubs && <ClubPicker clubs={clubs} value={form.hubIds} onChange={(hubIds) => setForm((current) => ({ ...current, hubIds }))} />}
     <label style={{ ...checkLabel, gridColumn: "1/-1" }}><input type="checkbox" checked={form.allowExtraChildren} onChange={set("allowExtraChildren")} /> Families can add more children to this package</label>
     {form.allowExtraChildren && <label style={labelStyle}>Maximum children<input style={inputStyle} type="number" min={Number(form.childrenIncluded || 1) + 1} max={50} value={form.maxChildren} onChange={set("maxChildren")} placeholder="20" /></label>}
     <PeriodPrices form={form} setForm={setForm} />
     {isEdit && <label style={labelStyle}>Web address slug<input style={inputStyle} maxLength={160} value={form.slug} onChange={set("slug")} /></label>}
     <label style={labelStyle}>Display order<input style={inputStyle} type="number" min={0} max={999} value={form.sortOrder} onChange={set("sortOrder")} /></label>
-    <label style={labelStyle}>Status<select style={inputStyle} value={form.status} onChange={set("status")}><option value="active">Active — can be sold</option><option value="archived">Archived — no longer offered</option></select></label>
+    <label style={labelStyle}>Status<select style={inputStyle} value={form.status} onChange={set("status")}><option value="active">Active. Can be sold</option><option value="archived">Archived. No longer offered</option></select></label>
     <label style={{ ...checkLabel, alignSelf: "end", paddingBottom: 10 }}><input type="checkbox" checked={form.isPublished && form.status === "active"} disabled={form.status !== "active"} onChange={set("isPublished")} /> Show on the website</label>
     <div style={{ gridColumn: "1/-1", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
       <button disabled={saving} style={{ border: 0, borderRadius: 9, padding: "10px 16px", color: "#fff", background: "#25476a", fontWeight: 700, cursor: "pointer" }}>{saving ? "Saving…" : isEdit ? "Save package" : "Create package"}</button>
@@ -297,7 +297,7 @@ export default function PackagesPanel({ programme = "home_learning" }) {
   });
   const deleteMutation = useMutation({
     mutationFn: config.remove,
-    onSuccess: (result) => { refresh(); toast.success(result?.archived ? "Package archived — families are still on it" : "Package deleted"); },
+    onSuccess: (result) => { refresh(); toast.success(result?.archived ? "Package archived. Families are still on it" : "Package deleted"); },
     onError: (error) => toast.error(errorMessage(error, "Could not delete package")),
   });
 

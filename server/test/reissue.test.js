@@ -13,15 +13,15 @@ test("reissue: only once the latest attempt is marked", () => {
   assert.match(reissueBlockerFrom({ attempts: [attempt(null)] }), /Hasn't handed it in/);
   assert.match(reissueBlockerFrom({ attempts: [attempt("in_progress")] }), /Hasn't handed it in/);
   assert.match(reissueBlockerFrom({ attempts: [attempt("submitted")] }), /Mark their latest attempt/);
-  assert.match(reissueBlockerFrom({ attempts: [attempt("graded"), attempt(null)] }), /waiting for them/);
-  assert.match(reissueBlockerFrom({ attempts: [attempt("graded"), attempt("in_progress")] }), /they've started it/);
+  assert.match(reissueBlockerFrom({ attempts: [attempt("graded"), attempt(null)] }), /Waiting for them/);
+  assert.match(reissueBlockerFrom({ attempts: [attempt("graded"), attempt("in_progress")] }), /They've started it/);
   assert.match(reissueBlockerFrom({ attempts: [attempt("graded"), attempt("submitted")] }), /Mark their latest attempt/);
 });
 
 test("reissue: never for group work, revoked learners, learners who left or it wasn't issued to", () => {
   assert.match(reissueBlockerFrom({ groupMode: true, attempts: [attempt("graded")] }), /Group assessments/);
   assert.match(reissueBlockerFrom({ attempts: [attempt("graded", { groupId: "g1" })] }), /Group work/);
-  assert.match(reissueBlockerFrom({ revoked: true, attempts: [attempt("graded")] }), /give it back/);
+  assert.match(reissueBlockerFrom({ revoked: true, attempts: [attempt("graded")] }), /Give it back/);
   assert.match(reissueBlockerFrom({ inClass: false, attempts: [attempt("graded")] }), /No longer in this class/);
   assert.match(reissueBlockerFrom({ issuedToThem: false, attempts: [attempt("graded")] }), /wasn't issued to them/);
 });

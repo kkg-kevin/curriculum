@@ -20,7 +20,7 @@ const ITEM_NAME = "Quarky Robot Kit";
 
 async function run() {
   if (!env.PUBLIC_CONTENT_ADMIN_ID) {
-    console.error("PUBLIC_CONTENT_ADMIN_ID is not set in server/.env — cannot seed.");
+    console.error("PUBLIC_CONTENT_ADMIN_ID is not set in server/.env. Cannot seed.");
     process.exitCode = 1;
     return;
   }
@@ -30,7 +30,7 @@ async function run() {
     .first();
   if (!owner) {
     console.error(
-      `PUBLIC_CONTENT_ADMIN_ID (${env.PUBLIC_CONTENT_ADMIN_ID}) does not match any admin user — cannot seed.`,
+      `PUBLIC_CONTENT_ADMIN_ID (${env.PUBLIC_CONTENT_ADMIN_ID}) does not match any admin user. Cannot seed.`,
     );
     process.exitCode = 1;
     return;
@@ -41,7 +41,7 @@ async function run() {
     .whereRaw("LOWER(name) = ?", [ITEM_NAME.toLowerCase()])
     .first();
   if (existing) {
-    console.log(`An inventory item named "${existing.name}" already exists (${existing.id}) — nothing to do.`);
+    console.log(`An inventory item named "${existing.name}" already exists (${existing.id}). Nothing to do.`);
     console.log(`saleStatus: ${existing.saleStatus}`);
     process.exit(0);
   }

@@ -174,7 +174,7 @@ const ParentService = {
       if (!username) throw Object.assign(new Error("Choose a username for this login"), { statusCode: 400 });
       const taken = await LearnerModel.findByUsername(username);
       if ((taken && taken.id !== child.id) || (await UserModel.findByUsername(username))) {
-        throw Object.assign(new Error("That username is already taken — try another"), { statusCode: 409 });
+        throw Object.assign(new Error("That username is already taken. Try another"), { statusCode: 409 });
       }
       await LearnerModel.update(child.id, { username });
       current = username;

@@ -3,8 +3,8 @@ import { FiCpu, FiZap, FiBox, FiDroplet, FiTool, FiPackage } from "react-icons/f
 // Settings → Items: one catalog, every item either Goods or a Service. Mirrors
 // server/src/modules/settings/items/items.validation.js — single source of truth.
 export const ITEM_KINDS = [
-  { key: "goods", label: "Goods", blurb: "Physical things — course and project materials, and what you sell in the website Store" },
-  { key: "service", label: "Services", blurb: "Non-physical charges — tuition, subscriptions, sessions — picked when creating an invoice" },
+  { key: "goods", label: "Goods", blurb: "Physical things. Course and project materials, and what you sell in the website Store" },
+  { key: "service", label: "Services", blurb: "Non-physical charges (tuition, subscriptions, sessions) picked when creating an invoice" },
 ];
 
 // Goods only: the materials category.

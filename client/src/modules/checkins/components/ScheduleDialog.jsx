@@ -71,7 +71,7 @@ export default function ScheduleDialog({ schedule, hubId = "", onClose }) {
               </p>
             ) : (
               <p style={{ margin: 0, fontSize: 12.5, color: "#374151", lineHeight: 1.5 }}>
-                Run by <strong>{hub.accountManagerName}</strong> (Account Manager) and <strong>{hub.trainingLeadName}</strong> (Training Lead) — the hub&apos;s own. To change them, edit the hub.
+                Run by <strong>{hub.accountManagerName}</strong> (Account Manager) and <strong>{hub.trainingLeadName}</strong> (Training Lead). The hub&apos;s own. To change them, edit the hub.
               </p>
             )}
           </div>
@@ -98,7 +98,7 @@ export default function ScheduleDialog({ schedule, hubId = "", onClose }) {
         {form.format === "online" && (
           <div style={{ gridColumn: "1 / -1" }}>
             <label htmlFor="ci-link" style={label}>Link to join <span style={{ fontWeight: 500, color: T.inkFaint }}>(optional)</span></label>
-            <input id="ci-link" type="url" value={form.meetingLink} onChange={(e) => set("meetingLink")(e.target.value)} placeholder="https://meet.google.com/abc-defg-hij — or a Zoom or Teams link" style={input} maxLength={500} />
+            <input id="ci-link" type="url" value={form.meetingLink} onChange={(e) => set("meetingLink")(e.target.value)} placeholder="https://meet.google.com/abc-defg-hij, or a Zoom or Teams link" style={input} maxLength={500} />
             <p style={hint}>Everyone taking part gets it with each reminder, and a Join button on the check-in.</p>
           </div>
         )}
@@ -109,7 +109,7 @@ export default function ScheduleDialog({ schedule, hubId = "", onClose }) {
         <div style={{ gridColumn: "1 / -1" }}>
           <label htmlFor="ci-template" style={label}>Report template <span style={{ fontWeight: 500, color: T.inkFaint }}>(optional)</span></label>
           <select id="ci-template" value={form.templateId} onChange={(e) => set("templateId")(e.target.value)} style={input}>
-            <option value="">No template — highs, lows and resolutions only</option>
+            <option value="">No template. Highs, lows and resolutions only</option>
             {templateOptions.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
           <p style={hint}>

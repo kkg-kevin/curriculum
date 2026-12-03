@@ -155,7 +155,7 @@ async function notifyRequest(learner, row) {
   const ending = row.stage === "end";
   await NotificationService.notifyPerson(user.id, {
     type: "mentor_review_request",
-    title: ending ? `${row.course.name} is complete — how did ${row.teacher.name} do?` : `How is ${row.teacher.name} doing?`,
+    title: ending ? `${row.course.name} is complete. How did ${row.teacher.name} do?` : `How is ${row.teacher.name} doing?`,
     message: learner.teacherId
       ? `Tell us how ${row.teacher.name} is training you on ${row.course.name}. It takes a minute.`
       : `Tell us how ${row.teacher.name} is teaching ${learner.firstName} ${row.course.name}. It takes a minute, and the educator never sees your name.`,

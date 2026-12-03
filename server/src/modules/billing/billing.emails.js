@@ -52,7 +52,7 @@ async function sendInvoiceEmail(invoice, { manual = false } = {}) {
   const { html, text } = renderEmail({
     ...look,
     tone: settled ? "success" : "info", icon: "document", eyebrow: "Invoice",
-    preview: settled ? `Paid in full — ${formatMoney(invoice.total, invoice.currency)}` : `${formatMoney(invoice.amountDue, invoice.currency)} due${due ? ` by ${due}` : ""}`,
+    preview: settled ? `Paid in full: ${formatMoney(invoice.total, invoice.currency)}` : `${formatMoney(invoice.amountDue, invoice.currency)} due${due ? ` by ${due}` : ""}`,
     person: learnerOf(invoice),
     highlight: settled
       ? { label: "Paid in full", value: formatMoney(invoice.total, invoice.currency), note: "Nothing further is due" }
@@ -61,7 +61,7 @@ async function sendInvoiceEmail(invoice, { manual = false } = {}) {
     greeting: `Hi ${firstName(invoice.billTo.name)},`,
     paragraphs: [
       settled
-        ? `Here is invoice ${invoice.invoiceNumber} from ${issuerName}. It has been paid in full — nothing further is due.`
+        ? `Here is invoice ${invoice.invoiceNumber} from ${issuerName}. It has been paid in full. Nothing further is due.`
         : `${issuerName} has issued invoice ${invoice.invoiceNumber}. ${formatMoney(invoice.amountDue, invoice.currency)} is due${due ? ` by ${due}` : ""}.`,
     ],
     rows: [
@@ -96,7 +96,7 @@ async function sendPaymentReceiptEmail(invoice, payment) {
   const { html, text } = renderEmail({
     ...look,
     tone: "success", icon: "check", eyebrow: "Receipt",
-    preview: `${formatMoney(payment.amount, invoice.currency)} received${settled ? " — invoice paid in full" : ""}`,
+    preview: `${formatMoney(payment.amount, invoice.currency)} received${settled ? ". Invoice paid in full" : ""}`,
     person: learnerOf(invoice),
     highlight: {
       label: "Amount paid", value: formatMoney(payment.amount, invoice.currency),
@@ -120,7 +120,7 @@ async function sendPaymentReceiptEmail(invoice, payment) {
     footerNote: `You're receiving this email because ${issuerName} has this address on file for billing.`,
   });
   return queueMail({
-    to, subject: `Payment received — ${payment.receiptNumber || invoice.invoiceNumber}`, html, text, fromName, replyTo,
+    to, subject: `Payment received: ${payment.receiptNumber || invoice.invoiceNumber}`, html, text, fromName, replyTo,
     template: "payment_receipt", userId: invoice.payerUserId || null, dedupeKey: `payment_receipt:${payment.id}`,
   });
 }
@@ -149,7 +149,7 @@ async function sendPaymentReminderEmail(invoice, part, kind, { pauses = false } 
     upcoming: `${amount} is due on ${due}.`,
     due: `${amount} is due today.`,
     overdue: `${amount} was due on ${due} and hasn't been paid yet.`,
-    final: `${amount} was due on ${due} and is still unpaid.${pauses ? " Your family's access to the learning portal is paused until it's paid — paying switches it straight back on." : ""}`,
+    final: `${amount} was due on ${due} and is still unpaid.${pauses ? " Your family's access to the learning portal is paused until it's paid. Paying switches it straight back on." : ""}`,
   };
   const { html, text } = renderEmail({
     ...brand,
@@ -159,7 +159,7 @@ async function sendPaymentReminderEmail(invoice, part, kind, { pauses = false } 
     highlight: { label: kind === "upcoming" || kind === "due" ? "Amount due" : "Overdue", value: amount, note: `Due ${due}` },
     heading: look.heading(what),
     greeting: `Hi ${firstName(invoice.billTo.name)},`,
-    paragraphs: [`${lines[kind]} If you've already paid, thank you — you can ignore this.`],
+    paragraphs: [`${lines[kind]} If you've already paid, thank you. You can ignore this.`],
     rows: [
       ["Invoice", invoice.invoiceNumber],
       ...(part.whole ? [] : [["Payment", part.label]]),
@@ -172,7 +172,7 @@ async function sendPaymentReminderEmail(invoice, part, kind, { pauses = false } 
     footerNote: `You're receiving this email because ${issuerName} has this address on file for billing.`,
   });
   return queueMail({
-    to, subject: `${look.heading(what)} — ${issuerName}`, html, text, fromName, replyTo,
+    to, subject: `${look.heading(what)} · ${issuerName}`, html, text, fromName, replyTo,
     template: "payment_reminder", userId: invoice.payerUserId || null,
     dedupeKey: `payment_reminder:${invoice.id}:${part.sequence}:${part.dueDate}:${kind}`,
   });

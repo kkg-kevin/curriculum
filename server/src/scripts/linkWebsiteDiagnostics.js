@@ -27,7 +27,7 @@ const apply = process.argv.includes("--apply");
     if (!learner || !attempt) { counts.missing += 1; continue; }
     if (await db("assessment_issues").where({ learnerId: learner.id, publicAttemptId: attempt.id }).first("id")) { counts.alreadyLinked += 1; continue; }
     const name = `${learner.firstName || ""} ${learner.lastName || ""}`.trim();
-    console.log(`${apply ? "added" : "would add"}: ${name} — website diagnostic ${attempt.totalScore}/${attempt.maxScore}`);
+    console.log(`${apply ? "added" : "would add"}: ${name}: website diagnostic ${attempt.totalScore}/${attempt.maxScore}`);
     if (apply) await WebsiteDiagnosticService.record(learner.id, attempt.id);
     counts.linked += 1;
   }

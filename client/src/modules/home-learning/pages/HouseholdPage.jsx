@@ -40,7 +40,7 @@ export default function HouseholdPage() {
     {isLoading
       ? <div style={{ ...panelStyle, color: "#6B7280" }}>Loading the household…</div>
       : isError || !household
-        ? <div style={{ ...panelStyle, color: "#6B7280" }}>This household couldn&apos;t be found — it may have been declined or removed. <Link to="/home-learning" style={{ color: "#25476a", fontWeight: 700 }}>Back to all households</Link></div>
+        ? <div style={{ ...panelStyle, color: "#6B7280" }}>This household couldn&apos;t be found. It may have been declined or removed. <Link to="/home-learning" style={{ color: "#25476a", fontWeight: 700 }}>Back to all households</Link></div>
         : <HouseholdDetail
           key={household.id}
           household={household}

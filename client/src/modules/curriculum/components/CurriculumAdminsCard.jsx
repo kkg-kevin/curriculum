@@ -55,7 +55,7 @@ export default function CurriculumAdminsCard({ curriculum }) {
       <div style={{ marginBottom: "14px" }}>
         <h4 style={{ margin: 0, fontSize: "14px", fontWeight: "700", color: "#111827" }}>Curriculum Admin</h4>
         <p style={{ margin: "3px 0 0", fontSize: "12px", color: "#9CA3AF" }}>
-          The one account delegated to author this curriculum only — not any other.
+          The one account delegated to author this curriculum only, not any other.
         </p>
       </div>
 
@@ -97,7 +97,7 @@ export default function CurriculumAdminsCard({ curriculum }) {
         >
           {admin && (
             <p style={{ margin: "0 0 2px", fontSize: "12px", color: "#92400E", backgroundColor: "#FFFBEB", border: "1px solid #FCD34D", borderRadius: "8px", padding: "8px 10px" }}>
-              This replaces <strong>{admin.name}</strong> — there's only ever one admin per curriculum.
+              This replaces <strong>{admin.name}</strong>. There's only ever one admin per curriculum.
             </p>
           )}
           <div style={{ display: "flex", gap: "8px" }}>

@@ -57,7 +57,7 @@ export default function ShareProfileCard({ learner }) {
 
       {!open ? (
         <p style={{ margin: 0, fontSize: 13, color: T.inkMuted, lineHeight: 1.5 }}>
-          A page anyone with the link or QR code can open — no login needed. It shows the learner&apos;s levels, skills, pathways, courses and attendance. Contact details, fees, marks and teacher notes stay private.
+          A page anyone with the link or QR code can open. No login needed. It shows the learner&apos;s levels, skills, pathways, courses and attendance. Contact details, fees, marks and teacher notes stay private.
         </p>
       ) : loadingToken && !token ? (
         <p style={{ margin: 0, fontSize: 12, color: T.inkFaint }}>Loading…</p>

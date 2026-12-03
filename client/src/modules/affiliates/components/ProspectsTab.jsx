@@ -53,8 +53,8 @@ function AddForTeam({ onDone }) {
         <label style={label}>Child (optional)<input style={input} value={form.childName} onChange={set("childName")} maxLength={150} /></label>
         <label style={label}>Child's age (optional)<input style={input} type="number" min="2" max="25" value={form.childAge} onChange={set("childAge")} /></label>
       </div>
-      <label style={label}>Notes for follow-up <span style={{ fontWeight: 500, color: BRAND.muted }}>(what was said, what they want, when to call back)</span><textarea style={{ ...input, resize: "vertical" }} rows={3} value={form.notes} onChange={set("notes")} maxLength={1000} placeholder="e.g. Met at the open day — wants weekend classes for two children; call back after 5 Dec." /></label>
-      <p style={{ margin: 0, fontSize: 12.5, color: BRAND.muted }}>A phone number or email is needed — that&rsquo;s how the family is recognised when they sign up.</p>
+      <label style={label}>Notes for follow-up <span style={{ fontWeight: 500, color: BRAND.muted }}>(what was said, what they want, when to call back)</span><textarea style={{ ...input, resize: "vertical" }} rows={3} value={form.notes} onChange={set("notes")} maxLength={1000} placeholder="e.g. Met at the open day. Wants weekend classes for two children; call back after 5 Dec." /></label>
+      <p style={{ margin: 0, fontSize: 12.5, color: BRAND.muted }}>A phone number or email is needed. That&rsquo;s how the family is recognised when they sign up.</p>
       <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 13.5, color: BRAND.inkSoft, cursor: "pointer", padding: "10px 12px", borderRadius: 10, background: BRAND.skyTint, border: `1px solid ${BRAND.skyBorder}`, lineHeight: 1.5 }}>
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ marginTop: 3, width: 18, height: 18, flexShrink: 0 }} />
         <span>The family agreed to share their details with Digifunzi and to be contacted.</span>

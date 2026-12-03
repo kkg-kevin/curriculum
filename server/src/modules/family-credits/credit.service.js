@@ -198,11 +198,11 @@ const CreditService = {
         learnerId: ws.children.length === 1 ? ws.children[0].id : null, hubId, invoiceType: "credits", status: "issued",
         currency: "KES", subtotal: total, discount: 0, total, amountPaid: 0,
         periodLabel: `${fmt(total)} mentor credits`, issuedAt: now, dueAt: null,
-        notes: "1 credit = KSh 1. Once this is paid the credits are in your family's wallet — any of your children can use them to book a mentor.",
+        notes: "1 credit = KSh 1. Once this is paid the credits are in your family's wallet. Any of your children can use them to book a mentor.",
       }, trx);
       invoiceId = invoice.id;
       await BillingModel.createItem({
-        invoiceId, learnerId: null, courseId: null, description: `Mentor credits — ${fmt(total)} credits (1 credit = KSh 1)`,
+        invoiceId, learnerId: null, courseId: null, description: `Mentor credits: ${fmt(total)} credits (1 credit = KSh 1)`,
         quantity: 1, unitAmount: total, totalAmount: total, metadata: { credits: total },
       }, trx);
       await BillingModel.createAuditEvent({ invoiceId, actorUserId: req.user.id, eventType: "invoice_issued", newStatus: "issued", amount: total, metadata: { source: "family_credits" } }, trx);
@@ -275,7 +275,7 @@ const CreditService = {
         recordedBy: byUserId, idempotencyKey: `credits:${entry.id}`, notes: `Paid with ${fmt(spend)} family credits`,
       });
     } catch (err) {
-      await move(wallet.id, { kind: "refund", amount: spend, invoiceId, bookingId, learnerId, byUserId, byRole, note: "Payment couldn't be recorded — credits put back", uniqueKey: `undo:${entry.id}` });
+      await move(wallet.id, { kind: "refund", amount: spend, invoiceId, bookingId, learnerId, byUserId, byRole, note: "Payment couldn't be recorded. Credits put back", uniqueKey: `undo:${entry.id}` });
       throw err;
     }
     return spend;
@@ -289,7 +289,7 @@ const CreditService = {
     if (!spent) return 0;
     const entry = await move(spent.walletId, {
       kind: "refund", amount: back, bookingId: booking.id, invoiceId: spent.invoiceId, learnerId: booking.learnerId,
-      byRole: spent.byRole === "child" ? "child" : "system", note: "Mentor session cancelled — credits back", uniqueKey: `refund:${booking.id}`,
+      byRole: spent.byRole === "child" ? "child" : "system", note: "Mentor session cancelled. Credits back", uniqueKey: `refund:${booking.id}`,
     });
     if (entry) {
       const wallet = shapeWallet(await db(W).where({ id: spent.walletId }).first());
@@ -322,11 +322,11 @@ const CreditService = {
     if (!hub?.ownerAdminId) return;
     const wallet = await ensureWallet(hub.ownerAdminId, invoice.payerUserId);
     const amount = R.round2(invoice.total);
-    const entry = await move(wallet.id, { kind: "purchase", amount, invoiceId: invoice.id, byUserId: invoice.payerUserId, byRole: "parent", note: `Bought — ${invoice.invoiceNumber}`, uniqueKey: `purchase:${invoice.id}` });
+    const entry = await move(wallet.id, { kind: "purchase", amount, invoiceId: invoice.id, byUserId: invoice.payerUserId, byRole: "parent", note: `Bought: ${invoice.invoiceNumber}`, uniqueKey: `purchase:${invoice.id}` });
     if (!entry) return;
     await notify(invoice.payerUserId, {
       type: "credits_added", title: `${fmt(amount)} credits added`,
-      message: `Your payment for ${invoice.invoiceNumber} is in. Your family now has ${fmt(entry.balanceAfter)} credits — your children can use them to book a mentor themselves.`,
+      message: `Your payment for ${invoice.invoiceNumber} is in. Your family now has ${fmt(entry.balanceAfter)} credits. Your children can use them to book a mentor themselves.`,
       payload: { route: "/parent/credits" }, dedupeKey: `credits_added:${invoice.id}`,
     }, hub.ownerAdminId);
   },

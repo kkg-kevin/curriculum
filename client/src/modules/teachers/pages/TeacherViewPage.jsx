@@ -372,7 +372,7 @@ export default function TeacherViewPage() {
         <div role="status" style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "12px 16px", borderRadius: 14, background: "#F3F4F6", border: "1px solid #E5E7EB", color: "#374151", fontSize: 13.5, lineHeight: 1.5 }}>
           <FiAlertTriangle size={16} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
           <div>
-            <strong>Removed{teacher.removedAt ? ` on ${fmtDay(teacher.removedAt)}` : ""}.</strong> This record is kept only for their history — claims, QA reports, parent reviews and the work they marked still show their name. It can't be changed.
+            <strong>Removed{teacher.removedAt ? ` on ${fmtDay(teacher.removedAt)}` : ""}.</strong> This record is kept only for their history. Claims, QA reports, parent reviews and the work they marked still show their name. It can't be changed.
           </div>
         </div>
       )}

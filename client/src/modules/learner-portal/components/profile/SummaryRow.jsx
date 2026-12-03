@@ -59,7 +59,7 @@ export default function SummaryRow({ classId, staffLearnerId } = {}) {
       <div style={{ ...cardStyle(), padding: 20, flex: 1, minWidth: 260 }}>
         <KidHeading icon={FiBarChart2} tone={KID.sky}>Overall Progress</KidHeading>
         {avgScore == null ? (
-          <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: T.inkMuted, lineHeight: 1.5 }}>Nothing marked yet — your average shows up here once your teacher marks your work.</p>
+          <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: T.inkMuted, lineHeight: 1.5 }}>Nothing marked yet. Your average shows up here once your teacher marks your work.</p>
         ) : (
           <>
             <p style={{ margin: "0 0 10px", fontSize: 13, color: T.inkMuted }}>

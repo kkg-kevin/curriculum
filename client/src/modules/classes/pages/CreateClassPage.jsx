@@ -92,7 +92,7 @@ export default function CreateClassPage() {
 
     if (names.length > 1) {
       if (base.tag) {
-        setError("tag", { message: "Tag can only be set for a single class — leave it blank when adding several streams at once." });
+        setError("tag", { message: "Tag can only be set for a single class. Leave it blank when adding several streams at once." });
         return;
       }
       const items = names.map((streamName) => ({ ...base, streamName }));
@@ -164,7 +164,7 @@ export default function CreateClassPage() {
 
             {school && !school.curriculumId && (
               <p style={{ margin: 0, fontSize: 13, color: "#92400E", backgroundColor: "#FFF7ED", border: "1px solid #FED7AA", borderRadius: 10, padding: "10px 14px" }}>
-                This school has no curriculum assigned yet — grades can't be listed until one is.
+                This school has no curriculum assigned yet. Grades can't be listed until one is.
               </p>
             )}
 
@@ -186,9 +186,9 @@ export default function CreateClassPage() {
 
             <div style={S.field}>
               <label style={S.label}>Stream</label>
-              <input {...register("streamName")} style={S.input} placeholder="e.g. Blue, Red, Green, Yellow — leave blank if this grade has only one class" />
+              <input {...register("streamName")} style={S.input} placeholder="e.g. Blue, Red, Green, Yellow. Leave blank if this grade has only one class" />
               <span style={S.hint}>
-                Required only if this grade already has another class at this school for this year — splits it into parallel sections, each with its own roster, attendance, and educators.
+                Required only if this grade already has another class at this school for this year. Splits it into parallel sections, each with its own roster, attendance, and educators.
                 {" "}Separate names with a comma to open several streams at once (e.g. "Blue, Red, Green, Yellow").
               </span>
               {errors.streamName && <span style={S.error}>{errors.streamName.message}</span>}
@@ -223,7 +223,7 @@ export default function CreateClassPage() {
                 disabled={streamNames.length > 1}
                 placeholder={streamNames.length > 1 ? "Not available when opening several streams at once" : "e.g. HUB-A-G1 (optional, must be unique)"}
               />
-              <span style={S.hint}>A short code unique to this class instance — lets you tell it apart from same-named classes at other hubs.</span>
+              <span style={S.hint}>A short code unique to this class instance. Lets you tell it apart from same-named classes at other hubs.</span>
               {errors.tag && <span style={S.error}>{errors.tag.message}</span>}
             </div>
           </div>

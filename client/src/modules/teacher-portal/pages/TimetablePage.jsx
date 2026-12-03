@@ -26,7 +26,7 @@ export default function TimetablePage() {
     enabled:  !!teacher?.id,
   });
   const myClasses = classesData?.data || [];
-  const classNameById = new Map(myClasses.map((c) => [c.id, `${c.gradeName}${c.streamName ? ` — ${c.streamName}` : ""}`]));
+  const classNameById = new Map(myClasses.map((c) => [c.id, `${c.gradeName}${c.streamName ? ` · ${c.streamName}` : ""}`]));
   const classIdToHubId = new Map(myClasses.map((c) => [c.id, c.schoolId]));
 
   const [calendarRange, setCalendarRange] = useState(null);
@@ -95,7 +95,7 @@ export default function TimetablePage() {
         resolveTeacherLabel={(event) => event.className || classNameById.get(event.classId) || "Class"}
         resolveClassLabel={(classId) => classNameById.get(classId)}
         onRangeChange={onRangeChange}
-        emptyMessage="Nothing scheduled yet — your school hasn't set course start dates for your classes."
+        emptyMessage="Nothing scheduled yet. Your school hasn't set course start dates for your classes."
         enableSessionDetail
         enableReschedule
       />

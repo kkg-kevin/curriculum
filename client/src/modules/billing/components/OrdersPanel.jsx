@@ -64,7 +64,7 @@ function printPackingSlip(order) {
   const rows = order.items.filter((i) => i.kind !== "project").map((i) => `<tr><td>${escape(i.name)}</td><td style="text-align:right">${i.quantity}</td><td style="width:60px"></td></tr>`).join("");
   win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Packing slip ${escape(order.orderNumber)}</title>
     <style>body{font-family:Arial,sans-serif;padding:32px;color:#111}h1{font-size:20px;margin:0 0 4px}p{margin:2px 0;font-size:13px}table{width:100%;border-collapse:collapse;margin-top:18px}td,th{border-bottom:1px solid #ddd;padding:8px;font-size:13px;text-align:left}</style></head>
-    <body><h1>Packing slip — ${escape(order.orderNumber)}</h1>
+    <body><h1>Packing slip: ${escape(order.orderNumber)}</h1>
     <p>${escape(formatDateTime(order.createdAt))}</p>
     <p style="margin-top:12px"><strong>${escape(order.customer.name)}</strong> · ${escape(order.customer.phone)} · ${escape(order.customer.email)}</p>
     <p>${escape(fulfilmentText(order))}</p>
@@ -81,7 +81,7 @@ function OrderDetail({ id }) {
   if (isLoading || !order) return <div style={{ padding: "12px 20px", fontSize: 12, color: "#6B7280" }}>Loading…</div>;
 
   const act = async (status) => {
-    if (status === "cancelled" && !(await askConfirm({ title: `Cancel ${order.orderNumber}?`, message: order.invoice?.amountPaid > 0 ? "It has been paid — arrange the refund yourself." : "Its unpaid invoice is cancelled too.", confirmLabel: "Cancel order", cancelLabel: "Keep it", tone: "danger" }))) return;
+    if (status === "cancelled" && !(await askConfirm({ title: `Cancel ${order.orderNumber}?`, message: order.invoice?.amountPaid > 0 ? "It has been paid. Arrange the refund yourself." : "Its unpaid invoice is cancelled too.", confirmLabel: "Cancel order", cancelLabel: "Keep it", tone: "danger" }))) return;
     setStatus({ id: order.id, status, note: note.trim() || null }, { onSuccess: () => setNote("") });
   };
 
@@ -123,7 +123,7 @@ function OrderDetail({ id }) {
               {order.learner ? <Link to={`/learners/${order.learner.id}`} style={{ color: "#25476a", fontWeight: 700, textDecoration: "none" }}>{order.childName}</Link> : order.childName}
               {order.learner?.username ? <span style={{ color: "#6B7280" }}> · @{order.learner.username}</span> : null}
             </div>
-            <div style={{ color: "#6B7280" }}>{order.status === "awaiting_payment" ? "Given to the child once the order is paid." : "Given to the child — they're in their learner portal."}</div>
+            <div style={{ color: "#6B7280" }}>{order.status === "awaiting_payment" ? "Given to the child once the order is paid." : "Given to the child. They're in their learner portal."}</div>
           </div>
         )}
         {order.invoice && (
@@ -139,7 +139,7 @@ function OrderDetail({ id }) {
       <div style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: 8 }}>
         {order.next.length > 0 && (
           <>
-            <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="Note for the family (optional) — e.g. courier and tracking number" style={{ ...inputStyle, padding: "8px 10px", maxWidth: 520 }} />
+            <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="Note for the family (optional), e.g. courier and tracking number" style={{ ...inputStyle, padding: "8px 10px", maxWidth: 520 }} />
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {order.next.filter((s) => s !== "cancelled").map((s) => (
                 <button key={s} type="button" disabled={isPending} onClick={() => act(s)} style={{ ...buttonStyle, padding: "8px 12px", background: s === "completed" ? "#047857" : "#25476a" }}>{ACTION_LABEL[s]}</button>

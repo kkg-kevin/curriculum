@@ -3,7 +3,7 @@ const NotificationService = require("../notifications/notification.service");
 
 // Session covers' notices (19 Nov 2026). Each is keyed, so nothing is sent twice.
 const personName = (p) => [p?.firstName, p?.lastName].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
-const classLabel = (cls) => [cls?.gradeName, cls?.streamName].filter(Boolean).join(" — ").trim() || "the class";
+const classLabel = (cls) => [cls?.gradeName, cls?.streamName].filter(Boolean).join(" · ").trim() || "the class";
 const dayLabel = (date) => new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" });
 const when = (cover) => `${dayLabel(cover.date)}${cover.startTime ? ` at ${cover.startTime}` : ""}`;
 const what = (ctx) => `${ctx.course?.name || "a session"}${ctx.session?.title ? ` (${ctx.session.title})` : ""}, ${classLabel(ctx.cls)}`;

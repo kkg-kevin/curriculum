@@ -120,8 +120,8 @@ async function assertCoursesOnVersion(curriculumId, courses, before = []) {
   const onVersion = await require("../versions/curriculum-versions.service").versionCourseIds(curriculumId);
   if (onVersion && added.every((id) => onVersion.has(id))) return;
   const err = new Error(onVersion
-    ? "Only courses on this curriculum's version can be added to its pathways — add the course to the version first (Version control)."
-    : "This curriculum has no version yet — add its courses to a version (Version control) before putting them on pathways.");
+    ? "Only courses on this curriculum's version can be added to its pathways. Add the course to the version first (Version control)."
+    : "This curriculum has no version yet. Add its courses to a version (Version control) before putting them on pathways.");
   err.statusCode = 400;
   throw err;
 }

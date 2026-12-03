@@ -137,7 +137,7 @@ const REPORT_REASON_KEYS = REPORT_REASONS.map((r) => r.key);
 const DEFAULT_COMMUNITIES = [
   { slug: "python-developers", name: "Python Developers", icon: "code", color: "#25476a", topics: ["python", "data"], description: "Share Python programs, ask for help with bugs and try each other's code puzzles." },
   { slug: "robotics-enthusiasts", name: "Robotics Enthusiasts", icon: "cpu", color: "#2e7db5", topics: ["robotics", "electronics"], description: "Robots, sensors, motors and the things you build with them." },
-  { slug: "ai-explorers", name: "Artificial Intelligence Explorers", icon: "zap", color: "#38aae1", topics: ["ai", "data"], description: "Teach machines to see, hear and decide — and talk about doing it safely and fairly." },
+  { slug: "ai-explorers", name: "Artificial Intelligence Explorers", icon: "zap", color: "#38aae1", topics: ["ai", "data"], description: "Teach machines to see, hear and decide, and talk about doing it safely and fairly." },
   { slug: "game-developers", name: "Game Developers", icon: "play", color: "#feb139", topics: ["games", "scratch", "art"], description: "Make games, share them, play-test each other's and swap ideas for levels and characters." },
   { slug: "web-development", name: "Web Development", icon: "globe", color: "#1a3550", topics: ["web", "apps"], description: "HTML, CSS, JavaScript and the websites and apps you make with them." },
   { slug: "young-innovators", name: "Young Innovators", icon: "sun", color: "#2e7db5", topics: ["entrepreneurship", "environment"], description: "Ideas that solve real problems at home, at school and in your community." },
@@ -263,9 +263,9 @@ function checkText(text, { blockedWords = [], linkDomains = [] } = {}) {
   if (!value.trim()) return null;
   if (hasEmail(value)) return { kind: "personal_info", message: "That looks like an email address. To keep everyone safe, Connect doesn't allow sharing email addresses." };
   if (hasPhoneNumber(value)) return { kind: "personal_info", message: "That looks like a phone number. To keep everyone safe, Connect doesn't allow sharing phone numbers." };
-  if (CONTACT_PATTERNS.some((p) => p.test(value))) return { kind: "contact", message: "Keep chats on Connect — please don't ask people to contact you on other apps or by phone." };
+  if (CONTACT_PATTERNS.some((p) => p.test(value))) return { kind: "contact", message: "Keep chats on Connect. Please don't ask people to contact you on other apps or by phone." };
   if (ADDRESS_PATTERNS.some((p) => p.test(value))) return { kind: "address", message: "Please don't share where you live or go to school, or plan to meet up. Keep your location private." };
-  if (UNKIND_PATTERNS.some((p) => p.test(value))) return { kind: "unkind", message: "That could really hurt someone. Connect is a kind place — please change what you wrote." };
+  if (UNKIND_PATTERNS.some((p) => p.test(value))) return { kind: "unkind", message: "That could really hurt someone. Connect is a kind place. Please change what you wrote." };
   const normal = normaliseForWords(value);
   const tokens = new Set(normal.split(/[^a-z]+/).filter(Boolean));
   const words = [...BUILT_IN_WORDS, ...blockedWords];
@@ -292,7 +292,7 @@ function directMessageBlocker({ settings, myAge, otherAge, me, other, connected,
   if (!me?.directMessages) return "Your parent has switched one-to-one messages off for you.";
   if (blocked) return `You can't message ${name}.`;
   if (!other?.directMessages) return `${name} can't have one-to-one messages. You can work together in a project team.`;
-  if (!connected) return `Connect with ${name} first — once they say yes you can message each other.`;
+  if (!connected) return `Connect with ${name} first. Once they say yes you can message each other.`;
   return null;
 }
 
@@ -390,7 +390,7 @@ function challengeOpen(challenge, today) {
 // Why this entry can't be made, or null.
 function entryProblem({ challenge, mode, teamSize = 1 }) {
   const m = challenge.entryMode || "individual";
-  if (mode === "individual" && m === "team") return "This challenge is for teams — enter with a project team.";
+  if (mode === "individual" && m === "team") return "This challenge is for teams. Enter with a project team.";
   if (mode === "team" && m === "individual") return "This challenge is for individuals.";
   if (mode === "team") {
     if (challenge.teamMin && teamSize < challenge.teamMin) return `Teams need at least ${challenge.teamMin} people.`;

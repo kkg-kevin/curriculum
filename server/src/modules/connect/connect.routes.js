@@ -30,7 +30,7 @@ const writes = rateLimit({
   skip: (req) => ["GET", "HEAD", "OPTIONS"].includes(req.method),
   standardHeaders: true,
   legacyHeaders: false,
-  message: { success: false, message: "That's a lot of activity — wait a few minutes and try again." },
+  message: { success: false, message: "That's a lot of activity. Wait a few minutes and try again." },
 });
 router.use(writes);
 

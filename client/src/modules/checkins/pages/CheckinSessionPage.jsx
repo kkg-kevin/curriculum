@@ -94,7 +94,7 @@ function HubCard({ session, base }) {
       </section>
       <section style={railCard}>
         <p style={cardHeading}><FiCheckSquare size={12} /> Open tasks from earlier check-ins</p>
-        {ctx.openTasks.length === 0 ? <p style={{ ...hint, margin: 0 }}>None — every earlier task is done.</p> : ctx.openTasks.map((t) => (
+        {ctx.openTasks.length === 0 ? <p style={{ ...hint, margin: 0 }}>None. Every earlier task is done.</p> : ctx.openTasks.map((t) => (
           <Link key={t.id} to={`${base}/sessions/${t.sessionId}`} style={{ display: "grid", gap: 4, textDecoration: "none", color: T.ink, padding: "6px 8px", borderRadius: 9, background: "#F8FAFC" }}>
             <span style={{ fontSize: 12.5, fontWeight: 700, overflowWrap: "anywhere" }}><RichContent html={t.title} emptyText="—" /></span>
             <span style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", fontSize: 11.5, color: T.inkMuted }}>
@@ -155,7 +155,7 @@ export default function CheckinSessionPage() {
     const missingParts = REPORT_PARTS.filter((p) => isEmptyHtml(form[p.key])).map((p) => p.label.toLowerCase());
     const issues = [];
     if (unanswered.length) issues.push(`Answer ${unanswered.length === 1 ? "1 item" : `${unanswered.length} items`} of the template (or mark them not applicable).`);
-    if (missingParts.length) issues.push(`Write the ${missingParts.join(", ")} — write "None" if there were none.`);
+    if (missingParts.length) issues.push(`Write the ${missingParts.join(", ")}. Write "None" if there were none.`);
     if (issues.length) {
       setProblems(issues);
       return;

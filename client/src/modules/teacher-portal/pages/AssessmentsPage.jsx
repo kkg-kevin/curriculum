@@ -323,12 +323,12 @@ function SessionAssessmentCard({ assessment, sessionId, courseId, moduleName, el
 
       {isObservation ? (
         <p style={{ margin: 0, fontSize: 12, color: T.inkMuted }}>
-          You record this observation for each learner during or after the session — nothing is issued to them. Each learner gets your feedback as a report once you submit theirs.
+          You record this observation for each learner during or after the session. Nothing is issued to them. Each learner gets your feedback as a report once you submit theirs.
         </p>
       ) : (
         <label style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12, color: T.inkMuted, cursor: "pointer", alignSelf: "flex-start" }}>
           <input type="checkbox" checked={groupMode} onChange={(e) => setGroupMode(e.target.checked)} />
-          Issue as a group assessment — one submission per group, shared mark
+          Issue as a group assessment. One submission per group, shared mark
         </label>
       )}
 
@@ -595,7 +595,7 @@ function NeedsGradingSection({ rows, navigate }) {
 
       {openRow && (
         <DiagnosticGradingModal
-          title={`Grade Diagnostic — ${openRow.assessment.name}`}
+          title={`Grade Diagnostic: ${openRow.assessment.name}`}
           assessment={openRow.assessment}
           submission={openRow.submission}
           isSaving={grading}

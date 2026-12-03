@@ -39,7 +39,7 @@ function SettleDialog({ statement, onClose }) {
         <>
           <label htmlFor="st-inv" style={label}>Their invoice</label>
           <select id="st-inv" value={invoiceId} onChange={(e) => setInvoiceId(e.target.value)} style={input}>
-            {(statement.openInvoices || []).map((i) => <option key={i.id} value={i.id}>{i.invoiceNumber}{i.periodLabel ? ` · ${i.periodLabel}` : ""} — {ksh(i.due)} due</option>)}
+            {(statement.openInvoices || []).map((i) => <option key={i.id} value={i.id}>{i.invoiceNumber}{i.periodLabel ? ` · ${i.periodLabel}` : ""} · {ksh(i.due)} due</option>)}
           </select>
         </>
       ) : method !== "cash" && (
@@ -90,7 +90,7 @@ export default function HubStatement({ hubId, canSettle = false }) {
     <div style={{ display: "grid", gap: 14, gridTemplateColumns: "100%", fontFamily: FONT }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
         <h2 style={{ margin: 0, fontSize: 17, fontWeight: 900, color: BRAND.ink }}>{s.hub.name}</h2>
-        {s.hub.deskFeeOwner === "hub" ? <span style={pill("info")}>Partner · we keep {s.hub.deskCollectionPercent}%</span> : <span style={pill("neutral")}>Our own hub — nothing owed</span>}
+        {s.hub.deskFeeOwner === "hub" ? <span style={pill("info")}>Partner · we keep {s.hub.deskCollectionPercent}%</span> : <span style={pill("neutral")}>Our own hub. Nothing owed</span>}
         {canSettle && s.owed.total > 0 && <button type="button" className="ci-btn" onClick={() => setSettling(true)} style={{ ...btn("primary"), marginLeft: "auto" }}>Settle {ksh(s.owed.total)}</button>}
       </div>
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>

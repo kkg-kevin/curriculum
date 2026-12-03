@@ -315,7 +315,7 @@ const TotService = {
         if (finished && teacher.status === "in_training" && ownerAdminId) {
           await require("../notifications/notification.service")._notify(ownerAdminId, {
             type: "tot_training_finished",
-            title: "Training finished — ready to make active?",
+            title: "Training finished. Ready to make active?",
             message: `${fullName(teacher)} has a certificate for every course of ${curriculum.name}. They're still In training: make them Active on their page when they're ready to teach.`,
             payload: { route: `/teachers/${teacher.id}/view` },
             dedupeKey: `tot_training_finished:${teacher.id}:${curriculum.id}`,

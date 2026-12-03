@@ -64,7 +64,7 @@ export default function ParentAccountPage() {
           <label style={label}>
             Email
             <input style={{ ...input, background: "#F3F4F6", color: T.inkMuted }} value={user?.email || ""} readOnly disabled />
-            <span style={{ fontWeight: 400, fontSize: 11.5, color: T.inkFaint }}>The email you sign in with — your children&apos;s hub uses it to reach you.</span>
+            <span style={{ fontWeight: 400, fontSize: 11.5, color: T.inkFaint }}>The email you sign in with. Your children&apos;s hub uses it to reach you.</span>
           </label>
           <button type="submit" disabled={!dirty || saving} style={{ alignSelf: "flex-start", padding: "10px 20px", borderRadius: 10, border: "none", background: !dirty || saving ? "#9CB4C9" : T.accent, color: "#fff", fontSize: 14, fontWeight: 700, cursor: !dirty || saving ? "not-allowed" : "pointer", fontFamily: "Inter, sans-serif" }}>
             {saving ? "Saving…" : "Save"}

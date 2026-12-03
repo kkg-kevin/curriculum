@@ -80,7 +80,7 @@ async function holdings(ctx) {
   for (const l of links) {
     items.push({
       key: R.itemKey("classCourse", l.id), type: "classCourse", group: "Classes they teach", id: l.id,
-      label: `${classLabel(classes.get(l.classId))} — ${courses.get(l.courseId)?.name || "a course"}`,
+      label: `${classLabel(classes.get(l.classId))} · ${courses.get(l.courseId)?.name || "a course"}`,
       detail: l.isPrimary ? "Main educator" : "Co-educator",
     });
   }
@@ -167,7 +167,7 @@ async function holdings(ctx) {
   for (const b of bookings) {
     items.push({
       key: R.itemKey("booking", b.id), type: "booking", group: "Mentor sessions to come", id: b.id, canCancel: true,
-      label: `${nameOf(bookingLearners.get(b.learnerId))} — ${String(b.date).slice(0, 10)} at ${b.startTime}`,
+      label: `${nameOf(bookingLearners.get(b.learnerId))} · ${String(b.date).slice(0, 10)} at ${b.startTime}`,
       detail: b.status === "held" ? "Waiting for payment" : "Paid",
     });
   }
@@ -197,7 +197,7 @@ async function receiver(toId, { needsLogin = false } = {}) {
   const cant = cantTeachReason(to);
   if (cant) fail(`${nameOf(to)}: ${cant}`, 409);
   const login = needsLogin ? await loginOf(to) : null;
-  if (needsLogin && !login) fail(`${nameOf(to)} has no login yet — give them one on their page first, or choose someone else`, 409);
+  if (needsLogin && !login) fail(`${nameOf(to)} has no login yet. Give them one on their page first, or choose someone else`, 409);
   return { to, login };
 }
 
@@ -250,7 +250,7 @@ const HANDLERS = {
     if (!hub || !fromUserId || hub[field] !== fromUserId) return;
     const { to, login } = await receiver(toId, { needsLogin: true });
     const other = field === "accountManagerId" ? "trainingLeadId" : "accountManagerId";
-    if (hub[other] === login.id) fail(`${nameOf(to)} is already ${other === "accountManagerId" ? "the Account Manager" : "the Training Lead"} of ${hub.name} — choose someone else`, 409);
+    if (hub[other] === login.id) fail(`${nameOf(to)} is already ${other === "accountManagerId" ? "the Account Manager" : "the Training Lead"} of ${hub.name}. Choose someone else`, 409);
     await db("learning_hubs").where({ id: hubId }).update({ [field]: login.id, updatedAt: new Date() });
     const CheckinService = require("../checkins/checkin.service");
     await CheckinService.applyHubPeople(ctx.req, hubId);
@@ -296,7 +296,7 @@ const HANDLERS = {
   async booking(ctx, item, target) {
     const MentorBookingService = require("../mentor-bookings/mentor-booking.service");
     if (target === R.CANCEL) {
-      await MentorBookingService.cancel(ctx.req, item.id, { reason: "The mentor is no longer with us — we're sorry. Anything paid will be refunded." });
+      await MentorBookingService.cancel(ctx.req, item.id, { reason: "The mentor is no longer with us. We're sorry. Anything paid will be refunded." });
       return;
     }
     await MentorBookingService.reassignMentor(ctx.req, item.id, target);

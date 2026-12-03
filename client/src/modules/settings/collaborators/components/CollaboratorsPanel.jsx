@@ -96,7 +96,7 @@ export default function CollaboratorsPanel({ onManageRoles }) {
         <div>
           <h2 style={{ margin: 0, fontSize: "16px", fontWeight: "800", color: "#0F2645" }}>Staff</h2>
           <p style={{ margin: "3px 0 0", fontSize: "12px", color: "#9CA3AF", maxWidth: "480px", lineHeight: "1.6" }}>
-            People who help run your workspace. What each person can do comes from their role — set roles up in{" "}
+            People who help run your workspace. What each person can do comes from their role. Set roles up in{" "}
             {onManageRoles ? <button type="button" onClick={onManageRoles} style={{ padding: 0, border: "none", background: "none", color: "#2e7db5", fontWeight: 700, fontSize: "inherit", fontFamily: "inherit", cursor: "pointer", textDecoration: "underline" }}>Roles &amp; access</button> : <>Roles &amp; access</>}. Only admins can manage staff and roles.
           </p>
         </div>
@@ -144,7 +144,7 @@ export default function CollaboratorsPanel({ onManageRoles }) {
               </div>
               <div className="stg-item-sub">{c.email}</div>
               <div className="stg-item-sub" style={{ marginTop: "2px" }}>
-                {c.role ? <>Role: <strong style={{ color: "#25476a" }}>{c.role.name}</strong></> : c.roleId ? "Role deleted — choose a new one (no access until then)" : legacyAccess(c)}
+                {c.role ? <>Role: <strong style={{ color: "#25476a" }}>{c.role.name}</strong></> : c.roleId ? "Role deleted. Choose a new one (no access until then)" : legacyAccess(c)}
               </div>
               <div className="stg-item-sub" style={{ marginTop: "2px" }}>
                 {lastActive.get(c.id) ? `Last active ${ago(lastActive.get(c.id))}` : "No activity recorded yet"}
@@ -174,7 +174,7 @@ export default function CollaboratorsPanel({ onManageRoles }) {
             <div>
               <PersonPickerField onPick={({ name, email }) => setForm((f) => ({ ...f, name, email }))} />
               <p style={{ margin: "6px 0 0", fontSize: "11.5px", color: "#9CA3AF", lineHeight: "1.5" }}>
-                Picking someone fills in their name and email. If they already sign in, Staff is added to that same login — they choose Staff or their other role when signing in.
+                Picking someone fills in their name and email. If they already sign in, Staff is added to that same login. They choose Staff or their other role when signing in.
               </p>
             </div>
             <div>
@@ -192,7 +192,7 @@ export default function CollaboratorsPanel({ onManageRoles }) {
               <input className="stg-input" type="password" value={form.password} onChange={set("password")} placeholder="At least 8 characters" />
               {errors.password && <p style={{ margin: "5px 0 0", fontSize: "12px", color: "#DC2626" }}>{errors.password}</p>}
               <p style={{ margin: "5px 0 0", fontSize: "11px", color: "#9CA3AF", lineHeight: 1.5 }}>
-                Needed only for a new login. Leave it blank for someone who already signs in — a password typed here replaces theirs for every role.
+                Needed only for a new login. Leave it blank for someone who already signs in. A password typed here replaces theirs for every role.
               </p>
             </div>
             <div>
@@ -206,7 +206,7 @@ export default function CollaboratorsPanel({ onManageRoles }) {
 
       {editingCollaborator && (
         <Modal
-          title={`Change role — ${editingCollaborator.name}`}
+          title={`Change role: ${editingCollaborator.name}`}
           subtitle="Takes effect on their very next action."
           onClose={closeEdit}
           footer={(

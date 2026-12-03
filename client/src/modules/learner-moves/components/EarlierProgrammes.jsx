@@ -61,7 +61,7 @@ function Programme({ p, navigate }) {
           onOpen={navigate ? () => navigate(`/learner-portal/certificates/${c.id}`) : null} />
       ))}
       {p.courseReports.map((r) => (
-        <Row key={r.id} icon={FiFileText} title={`${r.courseName} — final report`} sub={r.publishedAt ? `Published ${fmtDate(r.publishedAt)}` : null}
+        <Row key={r.id} icon={FiFileText} title={`${r.courseName}: final report`} sub={r.publishedAt ? `Published ${fmtDate(r.publishedAt)}` : null}
           onOpen={navigate ? () => navigate(`/learner-portal/reports/${r.id}`) : null} />
       ))}
       {facts.length > 0 && (

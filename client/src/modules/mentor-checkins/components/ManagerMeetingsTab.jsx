@@ -67,9 +67,9 @@ export default function ManagerMeetingsTab({ base, canManage, initialState = "" 
         {filtered && <button type="button" className="wb-btn wb-btn-quiet" onClick={() => { setFilters({ state: "", hubId: "", classId: "", teacherId: "", from: "", to: "" }); setSearch(""); }}>Clear</button>}
       </div>
       <section style={{ ...wbCard, overflow: "hidden" }}>
-        <div style={{ padding: "10px 16px", fontSize: 12.5, color: "#5B6475" }}>{isLoading ? "Loading…" : `${shown.length} check-in${shown.length === 1 ? "" : "s"}${data?.meetings?.length === 300 ? " (the first 300 — narrow the filters)" : ""}`}</div>
+        <div style={{ padding: "10px 16px", fontSize: 12.5, color: "#5B6475" }}>{isLoading ? "Loading…" : `${shown.length} check-in${shown.length === 1 ? "" : "s"}${data?.meetings?.length === 300 ? " (the first 300; narrow the filters)" : ""}`}</div>
         {isError && <p style={{ margin: 0, padding: "0 16px 14px", color: "#B91C1C", fontSize: 13 }}>{error?.message || "The check-ins couldn't be loaded."}</p>}
-        {!isLoading && shown.length === 0 && <p style={{ margin: 0, padding: "12px 16px 18px", borderTop: "1px solid #EEF1F5", fontSize: 13, color: "#5B6475" }}>{filtered ? "No check-in matches — try other filters." : "No check-ins yet. Set some up for a class."}</p>}
+        {!isLoading && shown.length === 0 && <p style={{ margin: 0, padding: "12px 16px 18px", borderTop: "1px solid #EEF1F5", fontSize: 13, color: "#5B6475" }}>{filtered ? "No check-in matches. Try other filters." : "No check-ins yet. Set some up for a class."}</p>}
         {shown.map((m) => (
           <TodoRow key={m.id} actions={<>
             <MeetingActions m={m} canManage={canManage} />

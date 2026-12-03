@@ -53,8 +53,8 @@ export function useFileNotSubmitted() {
     onSuccess: ({ filed, needsGrading }) => {
       qc.invalidateQueries({ queryKey: ["reports"] });
       const what = `${filed} session${filed === 1 ? "" : "s"} filed as not handed in`;
-      if (needsGrading) toast(`${what} — ${needsGrading} still ${needsGrading === 1 ? "has" : "have"} work to mark first`);
-      else toast.success(`${what} — the report can be generated now`);
+      if (needsGrading) toast(`${what} · ${needsGrading} still ${needsGrading === 1 ? "has" : "have"} work to mark first`);
+      else toast.success(`${what}. The report can be generated now`);
     },
     onError: (err) => toast.error(err.response?.data?.message || err.message || "Couldn't file the missing work"),
   });
@@ -69,10 +69,10 @@ export function useBulkReports() {
       qc.invalidateQueries({ queryKey: ["reports"] });
       qc.invalidateQueries({ queryKey: ["certificates"] });
       toast.success(action === "publish"
-        ? `${done} report${done === 1 ? "" : "s"} published — now issue the certificates`
+        ? `${done} report${done === 1 ? "" : "s"} published. Now issue the certificates`
         : action === "issue"
-          ? `${done} certificate${done === 1 ? "" : "s"} issued — families told`
-          : `${done} draft${done === 1 ? "" : "s"} generated — review, then publish`);
+          ? `${done} certificate${done === 1 ? "" : "s"} issued. Families told`
+          : `${done} draft${done === 1 ? "" : "s"} generated. Review, then publish`);
     },
     onError: (err) => toast.error(err.response?.data?.message || err.message || "Couldn't finish that"),
   });
@@ -112,7 +112,7 @@ export function usePublishReport() {
       qc.setQueryData(KEYS.detail(report.id), report);
       qc.invalidateQueries({ queryKey: ["reports", "readiness"] });
       qc.invalidateQueries({ queryKey: ["reports", "list"] });
-      toast.success("Report published — the learner and guardian can now see it");
+      toast.success("Report published. The learner and guardian can now see it");
     },
     onError: (err) => toast.error(err.message || "Failed to publish report"),
   });
@@ -126,7 +126,7 @@ export function useUnpublishReport() {
       qc.setQueryData(KEYS.detail(report.id), report);
       qc.invalidateQueries({ queryKey: ["reports", "readiness"] });
       qc.invalidateQueries({ queryKey: ["reports", "list"] });
-      toast.success("Report withdrawn — it's back to draft and hidden from the learner");
+      toast.success("Report withdrawn. It's back to draft and hidden from the learner");
     },
     onError: (err) => toast.error(err.message || "Failed to withdraw report"),
   });
@@ -170,7 +170,7 @@ export function useGenerateCertificates() {
     onSuccess: ({ done }) => {
       qc.invalidateQueries({ queryKey: ["reports"] });
       qc.invalidateQueries({ queryKey: ["certificates"] });
-      toast.success(done ? `${done} certificate${done === 1 ? "" : "s"} generated — families told` : "Everyone already has this certificate");
+      toast.success(done ? `${done} certificate${done === 1 ? "" : "s"} generated. Families told` : "Everyone already has this certificate");
     },
     onError: (err) => toast.error(err.response?.data?.message || err.message || "Couldn't generate the certificates"),
   });

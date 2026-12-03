@@ -67,8 +67,8 @@ async function assertAudienceMatchesCurriculum(audience, curriculumId) {
   if (curriculum && curriculumAudience !== (audience || "learners")) {
     const err = new Error(
       curriculumAudience === "educators"
-        ? `"${String(curriculum.name).trim()}" is a training of trainers (TOT) curriculum — mark this bootcamp as for educators, or pick a learners' curriculum`
-        : `"${String(curriculum.name).trim()}" is a learners' curriculum — a training of trainers (TOT) bootcamp needs a TOT curriculum`,
+        ? `"${String(curriculum.name).trim()}" is a training of trainers (TOT) curriculum. Mark this bootcamp as for educators, or pick a learners' curriculum`
+        : `"${String(curriculum.name).trim()}" is a learners' curriculum. A training of trainers (TOT) bootcamp needs a TOT curriculum`,
     );
     err.statusCode = 400;
     throw err;
@@ -141,7 +141,7 @@ async function assertPathwayIdsValid(pathwayIds, curriculumId) {
 // any entry actually carries a priceAmount yet.
 function assertPricingModeExclusive(priceAmount, coursePricing) {
   if (priceAmount != null && (coursePricing || []).length > 0) {
-    const err = new Error("Price the whole bootcamp or individual courses, not both — clear one before setting the other");
+    const err = new Error("Price the whole bootcamp or individual courses, not both. Clear one before setting the other");
     err.statusCode = 400;
     throw err;
   }
@@ -154,7 +154,7 @@ function assertPricingModeExclusive(priceAmount, coursePricing) {
 function assertCourseEntryPricingValid(coursePricing) {
   const conflict = (coursePricing || []).find((cp) => cp.priceAmount != null && (cp.modulePricing || []).length > 0);
   if (conflict) {
-    const err = new Error("Price the whole course or its modules, not both — clear one before setting the other");
+    const err = new Error("Price the whole course or its modules, not both. Clear one before setting the other");
     err.statusCode = 400;
     throw err;
   }

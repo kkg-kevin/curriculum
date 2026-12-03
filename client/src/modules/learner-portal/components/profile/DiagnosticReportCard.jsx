@@ -101,7 +101,7 @@ export default function DiagnosticReportCard({ learnerId, curriculumId, staff = 
   if (isLoading || !curriculumId || reports.length === 0) return null;
   return (
     <div style={{ ...cardStyle(), padding: 20 }}>
-      <KidHeading icon={FiActivity} tone={KID.navy} sub={`${staff ? "Where this learner started" : "Where you started"} — these marks count towards ${staff ? "their" : "your"} skills and progress.`}>
+      <KidHeading icon={FiActivity} tone={KID.navy} sub={`${staff ? "Where this learner started" : "Where you started"}. These marks count towards ${staff ? "their" : "your"} skills and progress.`}>
         Diagnostic report
       </KidHeading>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>

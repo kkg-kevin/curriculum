@@ -160,7 +160,7 @@ const NotificationService = {
       title: observed ? "Feedback from your teacher" : "Assessment graded",
       message: observed
         ? `Your teacher's observation "${assessment?.name || "of your work"}" is ready to read.`
-        : `"${assessment?.name || "Your assessment"}" has been graded${percent != null ? ` — ${percent}%` : ""}.`,
+        : `"${assessment?.name || "Your assessment"}" has been graded${percent != null ? `: ${percent}%` : ""}.`,
       // issueId/learnerId are what the learner-portal's assessment detail route
       // (/learner-portal/assessments/:issueId) and its "which sibling is active" switcher
       // actually key off — see NotificationBell.jsx's click handler.
@@ -228,7 +228,7 @@ const NotificationService = {
     await NotificationService.notifyLearner(report.learnerId, {
       type: "session_report_published",
       title: "New session report",
-      message: `A new report is ready${report.content?.sessionName ? ` for "${report.content.sessionName}"` : ""}${percent != null ? ` — ${percent}%` : ""}.`,
+      message: `A new report is ready${report.content?.sessionName ? ` for "${report.content.sessionName}"` : ""}${percent != null ? `: ${percent}%` : ""}.`,
       payload: { reportId: report.id, learnerId: report.learnerId },
     });
   },
@@ -267,7 +267,7 @@ const NotificationService = {
     await NotificationService.notifyLearner(learnerId, {
       type: "level_up",
       title: "Level up!",
-      message: `You've unlocked the ${current.name} level — keep going!`,
+      message: `You've unlocked the ${current.name} level. Keep going!`,
       payload: { bandId: current.bandId, bandName: current.name, curriculumId: cls.curriculumId, learnerId },
       dedupeKey: `level_up:${learnerId}:${current.bandId}`,
     });

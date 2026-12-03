@@ -14,7 +14,7 @@ export default function PathwayWebsiteFields({ pathway, hubs, value, onChange })
   return (
     <div style={{ gridColumn: "1/-1", display: "grid", gap: 10, gridTemplateColumns: "100%", padding: "12px 14px", border: "1px solid #E5E7EB", borderRadius: 10, background: "#fff" }}>
       <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "#374151" }}>
-        {pathway.name} on the website <span style={{ fontWeight: 500, color: "#6B7280" }}>— shared by every plan of this pathway</span>
+        {pathway.name} on the website <span style={{ fontWeight: 500, color: "#6B7280" }}>(shared by every plan of this pathway)</span>
       </p>
       <ImageUploadField
         label="Picture (optional)"
@@ -27,7 +27,7 @@ export default function PathwayWebsiteFields({ pathway, hubs, value, onChange })
       />
       <div>
         <p style={{ margin: "0 0 6px", fontSize: 12, color: "#6B7280" }}>
-          Where it runs — families choose one of these when they subscribe. {value.hubIds.length === 0 && "With none ticked, they pick from the hubs that teach its curriculum (or every active hub if none do)."}
+          Where it runs. Families choose one of these when they subscribe. {value.hubIds.length === 0 && "With none ticked, they pick from the hubs that teach its curriculum (or every active hub if none do)."}
         </p>
         {ordered.length === 0 ? (
           <p style={{ margin: 0, fontSize: 12, color: "#9CA3AF", fontStyle: "italic" }}>No active hubs yet.</p>

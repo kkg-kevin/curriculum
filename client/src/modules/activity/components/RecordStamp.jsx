@@ -48,7 +48,7 @@ export function HistoryWindow({ type, id, title = "Who did what", onClose }) {
     <Modal title={title} onClose={onClose} width={720}>
       {stamp && (
         <p style={{ margin: "0 0 10px", fontSize: 12.5, color: C.muted, lineHeight: 1.6 }}>
-          {stamp.created ? <>Created by <Who person={stamp.created} /> · {day(stamp.created.createdAt)}</> : stamp.recordCreatedAt ? <>Created {day(stamp.recordCreatedAt)}{String(new Date(stamp.recordCreatedAt).toISOString()).slice(0, 10) < LOG_BEGAN ? " — before activity records began" : ""}</> : null}
+          {stamp.created ? <>Created by <Who person={stamp.created} /> · {day(stamp.created.createdAt)}</> : stamp.recordCreatedAt ? <>Created {day(stamp.recordCreatedAt)}{String(new Date(stamp.recordCreatedAt).toISOString()).slice(0, 10) < LOG_BEGAN ? ", before activity records began" : ""}</> : null}
           {stamp.last && <><br />Last changed by <Who person={stamp.last} /> · {ago(stamp.last.createdAt)}</>}
         </p>
       )}
@@ -91,7 +91,7 @@ export default function RecordStamp({ type, id, style = null }) {
       <span style={row}>
         <FiPlusCircle size={13} color={C.sky} />
         {stamp.created ? <>Created by <Who person={stamp.created} /> · {day(stamp.created.createdAt)}</>
-          : stamp.recordCreatedAt ? <>Created {day(stamp.recordCreatedAt)}{beforeLog ? " — before activity records began" : " — who isn't recorded (a copy, or made by the system)"}</>
+          : stamp.recordCreatedAt ? <>Created {day(stamp.recordCreatedAt)}{beforeLog ? ", before activity records began" : ". Who made it isn't recorded (a copy, or made by the system)"}</>
             : "Creator not recorded"}
       </span>
       <span style={row} title={stamp.last?.summary || undefined}>
@@ -130,7 +130,7 @@ export function HistoryButton({ type, id, label = null, iconOnly = false, style 
       >
         <FiClock size={12} />{!iconOnly && " History"}
       </button>
-      {open && <HistoryWindow type={type} id={id} title={label ? `Who did what — ${label}` : "Who did what"} onClose={() => setOpen(false)} />}
+      {open && <HistoryWindow type={type} id={id} title={label ? `Who did what: ${label}` : "Who did what"} onClose={() => setOpen(false)} />}
     </>
   );
 }

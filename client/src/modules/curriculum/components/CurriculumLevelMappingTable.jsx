@@ -79,7 +79,7 @@ function SystemLevelRow({ level, cls, stages, onToggle, onChangeField }) {
         onChange={(e) => onChangeField(level.id, "developmentalStageId", e.target.value || null)}
         title={stageName || undefined}
       >
-        <option value="">{stages.length ? "— Not set —" : "— Add Developmental Stages in Competencies first —"}</option>
+        <option value="">{stages.length ? "Not set" : "Add Developmental Stages in Competencies first"}</option>
         {stages.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
       </select>
     </div>
@@ -124,7 +124,7 @@ export default function CurriculumLevelMappingTable({ systemLevels, classes, sta
     return (
       <div style={{ padding: "22px", backgroundColor: "#F9FAFB", border: "1.5px dashed #E5E7EB", borderRadius: "10px", textAlign: "center" }}>
         <p style={{ margin: 0, fontSize: "13px", color: "#9CA3AF" }}>
-          No System Levels defined yet — add them in Settings → System Levels first.
+          No System Levels defined yet. Add them in Settings → System Levels first.
         </p>
       </div>
     );

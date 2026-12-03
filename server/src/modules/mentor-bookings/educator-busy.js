@@ -19,7 +19,7 @@ const Timetable = () => require("../timetable/timetable.service");
 const Covers = () => require("../session-covers/session-cover.service");
 
 const pairKey = (classId, courseId) => `${classId}|${courseId}`;
-const classLabel = (c) => [c?.gradeName, c?.streamName].filter(Boolean).join(" — ").trim() || "Class";
+const classLabel = (c) => [c?.gradeName, c?.streamName].filter(Boolean).join(" · ").trim() || "Class";
 
 async function classTimes(teacherId, from, to) {
   const links = await db("class_course_teacher_links").where({ teacherId }).select("classId", "courseId");

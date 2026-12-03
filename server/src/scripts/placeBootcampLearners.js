@@ -34,16 +34,16 @@ const apply = process.argv.includes("--apply");
     const age = ageFrom(learner.dateOfBirth) ?? (lead.learnerAge != null ? Number(lead.learnerAge) : null);
     const name = `${learner.firstName || ""} ${learner.lastName || ""}`.trim();
     if (!apply) {
-      console.log(`would place: ${name} — ${bootcamp.name} (age ${age ?? "?"}${attemptId ? ", from their website diagnostic" : ""})`);
+      console.log(`would place: ${name} · ${bootcamp.name} (age ${age ?? "?"}${attemptId ? ", from their website diagnostic" : ""})`);
       continue;
     }
     const pathway = await placeOnBootcampPathway(learner.id, bootcamp, lead.hubId, { attemptId, age });
     if (pathway) {
       counts.placed += 1;
-      console.log(`placed: ${name} — ${bootcamp.name} → ${pathway.name}`);
+      console.log(`placed: ${name} · ${bootcamp.name} → ${pathway.name}`);
     } else {
       counts.noPathway += 1;
-      console.log(`no pathway fits: ${name} — ${bootcamp.name} (age ${age ?? "?"})`);
+      console.log(`no pathway fits: ${name} · ${bootcamp.name} (age ${age ?? "?"})`);
     }
   }
   console.log(apply ? "Done:" : "Report only (add -- --apply to do it):", JSON.stringify(counts));

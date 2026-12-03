@@ -22,7 +22,7 @@ function printBadge({ dataUrl, name, registrationNumber }) {
   document.body.appendChild(frame);
   const doc = frame.contentWindow.document;
   doc.open();
-  doc.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(name)} — profile QR</title><style>
+  doc.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(name)}: profile QR</title><style>
     @page { margin: 12mm; }
     body { margin: 0; font-family: Inter, Arial, sans-serif; color: #111827; }
     .badge { width: 74mm; margin: 0 auto; padding: 7mm 6mm; border: 0.4mm solid #25476a; border-radius: 4mm; text-align: center; }

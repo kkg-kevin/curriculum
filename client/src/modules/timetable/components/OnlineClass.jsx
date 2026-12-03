@@ -160,7 +160,7 @@ export function NextOnlineClassCard({ who, resolveCourseName }) {
       </div>
       <div style={{ flex: 1, minWidth: 180 }}>
         <p style={{ margin: 0, fontSize: 11, fontWeight: 800, color: live ? T.live : T.inkMuted, textTransform: "uppercase", letterSpacing: "0.05em" }}>
-          {live ? "Online class — live now" : "Next online class"}
+          {live ? "Online class. Live now" : "Next online class"}
         </p>
         <p style={{ margin: "2px 0 0", fontSize: 14.5, fontWeight: 800, color: T.ink }}>
           {courseName || `Session ${event.sessionNumber ?? event.sessionOrder}`}{event.sessionTitle ? ` · ${event.sessionTitle}` : ""}

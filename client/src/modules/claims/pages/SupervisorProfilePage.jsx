@@ -199,7 +199,7 @@ export default function SupervisorProfilePage() {
                 <Row icon={FiCalendar} label="Supervisor since">{formatDate(me?.createdAt || user?.createdAt)}</Row>
                 <Row icon={FiLogIn} label="Signed in before this">{me?.previousSignInAt ? formatDate(me.previousSignInAt) : <span style={{ color: T.inkMuted, fontWeight: 500 }}>This is your first time</span>}</Row>
                 {me?.managedBy && (
-                  <Row icon={FiShield} label="Managed by" note="They set your name, email, job title and the educators you look after — ask them if any of it needs changing.">
+                  <Row icon={FiShield} label="Managed by" note="They set your name, email, job title and the educators you look after. Ask them if any of it needs changing.">
                     {me.managedBy.name}{me.managedBy.email && <> · <a href={`mailto:${me.managedBy.email}`} style={{ color: T.accentMid, textDecoration: "none", fontWeight: 600 }}>{me.managedBy.email}</a></>}
                   </Row>
                 )}

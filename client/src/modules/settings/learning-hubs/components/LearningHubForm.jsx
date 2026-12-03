@@ -75,7 +75,7 @@ function CheckinPeopleSection() {
               <option value="">Not named yet</option>
               {current && !listed && <option value={current}>{currentName || "Current person"} (no longer offered)</option>}
               {people.map((p) => (
-                <option key={p.id} value={p.id} disabled={p.id === other}>{p.name}{describe(p) ? ` — ${describe(p)}` : ""}</option>
+                <option key={p.id} value={p.id} disabled={p.id === other}>{p.name}{describe(p) ? ` · ${describe(p)}` : ""}</option>
               ))}
             </select>
           );
@@ -234,7 +234,7 @@ function PasswordField() {
     <Field
       label="Portal Password"
       error={error}
-      hint="Optional — sets up or resets this learning hub's school-portal login. Leave blank to make no change."
+      hint="Optional: sets up or resets this learning hub's school-portal login. Leave blank to make no change."
     >
       <div style={{ position: "relative" }}>
         <input
@@ -667,7 +667,7 @@ function ClubDetailsSection() {
           <Field label="Children per class" hint="The usual class size">{plain("clubDetails.classSize", { type: "number", min: 1, max: 500, placeholder: "15" })}</Field>
         </div>
 
-        <Field label="When the club meets" hint="The club's sessions — what parents plan around, rather than the opening hours above.">
+        <Field label="When the club meets" hint="The club's sessions. What parents plan around, rather than the opening hours above.">
           <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
             {sessions.fields.map((field, index) => (
               <div key={field.id} style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
@@ -689,7 +689,7 @@ function ClubDetailsSection() {
           <textarea {...register("clubDetails.parentDescription")} rows={4} maxLength={5000} placeholder="e.g. Every Saturday, children build and code their own robots and games with a Digifunzi educator…" style={{ ...inputBaseStyle(errorOf("clubDetails.parentDescription")), resize: "vertical" }} />
         </Field>
 
-        <Field label="Questions parents ask" hint="Shown as FAQs on the club page — e.g. what to bring, how pick-up works, whether there's a trial session.">
+        <Field label="Questions parents ask" hint="Shown as FAQs on the club page, e.g. what to bring, how pick-up works, whether there's a trial session.">
           <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
             {faqs.fields.map((field, index) => (
               <div key={field.id} style={{ display: "flex", gap: "8px", alignItems: "flex-start" }}>
@@ -720,8 +720,8 @@ function DeskFeesField() {
     <div style={{ padding: "14px 16px", borderRadius: "12px", background: "#F8FBFE", border: "1px solid #DCEBF5", display: "grid", gap: "12px", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))" }}>
       <Field label="Desk fees from mentor sessions" hint="Who the space fee belongs to when a family books a mentor here.">
         <select {...register("deskFeeOwner")} style={selectStyle}>
-          <option value="ours">Ours — this is our own hub</option>
-          <option value="hub">The hub's — a partner we collect for</option>
+          <option value="ours">Ours. This is our own hub</option>
+          <option value="hub">The hub's. A partner we collect for</option>
         </select>
       </Field>
       {owner === "hub" && (
@@ -769,7 +769,7 @@ export default function LearningHubForm({ autoGenerateCode = false, id }) {
           {!isSchool && <DeliveryModeField />}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
             <CodeField isSchool={isSchool} autoGenerate={autoGenerateCode} existingCodes={existingCodes} />
-            <Field label="Status" required hint="New hubs start as Draft — only visible in Settings until activated.">
+            <Field label="Status" required hint="New hubs start as Draft, only visible in Settings until activated.">
               <select {...register("status")} style={selectStyle}>
                 <option value="draft">Draft</option>
                 <option value="active">Active</option>
@@ -811,7 +811,7 @@ export default function LearningHubForm({ autoGenerateCode = false, id }) {
                   width="140px"
                   height="140px"
                   cropAspect={1}
-                  guide="The hub's logo, square — ideally a PNG on a transparent background. Shown beside its name on the website."
+                  guide="The hub's logo, square. Ideally a PNG on a transparent background. Shown beside its name on the website."
                 />
               )}
             />
@@ -827,7 +827,7 @@ export default function LearningHubForm({ autoGenerateCode = false, id }) {
                 label="Photos of the space (up to 3)"
                 max={3}
                 cropAspect={16 / 10}
-                hint="Real photos — the room, learners at work, the entrance. Landscape, at least 1200 px wide. Not logos: the logo goes above."
+                hint="Real photos. The room, learners at work, the entrance. Landscape, at least 1200 px wide. Not logos: the logo goes above."
               />
             )}
           />
@@ -857,7 +857,7 @@ export default function LearningHubForm({ autoGenerateCode = false, id }) {
             placeholder="https://meet.google.com/... or https://zoom.us/j/..."
             hint={isVirtual
               ? "Educators, learners and parents in this hub's classes get a Join button on their timetable and dashboard. Give classes that meet at the same time their own links."
-              : "The online option for this hybrid hub — a Join button on its classes' timetables and dashboards. Give classes that meet at the same time their own links."}
+              : "The online option for this hybrid hub. A Join button on its classes' timetables and dashboards. Give classes that meet at the same time their own links."}
           />
         </SectionCard>
       )}
@@ -908,7 +908,7 @@ export default function LearningHubForm({ autoGenerateCode = false, id }) {
             <option value="">No curriculum assigned</option>
             {curricula.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.name} ({c.code}) — {c.framework} {c.academicYear}
+                {c.name} ({c.code}) · {c.framework} {c.academicYear}
               </option>
             ))}
           </select>
@@ -928,10 +928,10 @@ export default function LearningHubForm({ autoGenerateCode = false, id }) {
         />
       )}
 
-      <SectionCard icon={<CorporateFareIcon fontSize="small" />} title="Parent Hub" subtitle="Makes this hub a branch of another — that hub's own admin gets access to switch into and manage this one too. One level only: a hub that's already a branch can't itself be a parent.">
+      <SectionCard icon={<CorporateFareIcon fontSize="small" />} title="Parent Hub" subtitle="Makes this hub a branch of another. That hub's own admin gets access to switch into and manage this one too. One level only: a hub that's already a branch can't itself be a parent.">
         <Field label="Parent Hub" error={errors?.parentHubId?.message}>
           <select {...register("parentHubId")} style={selectStyle}>
-            <option value="">No parent — standalone hub</option>
+            <option value="">No parent. Standalone hub</option>
             {parentHubOptions.map((h) => (
               <option key={h.id} value={h.id}>{h.name}</option>
             ))}
@@ -939,7 +939,7 @@ export default function LearningHubForm({ autoGenerateCode = false, id }) {
         </Field>
         {parentHubOptions.length === 0 && (
           <p style={{ margin: "8px 0 0", fontSize: "12px", color: "#F59E0B" }}>
-            No eligible parent hubs yet — every other hub is either this one or already a branch itself.
+            No eligible parent hubs yet. Every other hub is either this one or already a branch itself.
           </p>
         )}
       </SectionCard>
@@ -990,7 +990,7 @@ export default function LearningHubForm({ autoGenerateCode = false, id }) {
             </button>
             {fields.length === 0 && (
               <p style={{ margin: 0, fontSize: "12px", color: "#9CA3AF" }}>
-                No spaces added yet — click "+ Add Configuration" to define your first bookable option.
+                No spaces added yet. Click "+ Add Configuration" to define your first bookable option.
               </p>
             )}
           </div>

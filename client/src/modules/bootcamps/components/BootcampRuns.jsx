@@ -82,7 +82,7 @@ export function ScheduleRunDialog({ bootcamp, offerings, onClose }) {
     >
       <CheckinStyles />
       <p style={{ ...hint, margin: "0 0 14px", fontSize: 13 }}>
-        A copy of <strong>{bootcamp.name}</strong> — its description, pricing, curriculum, games and pictures — running at new dates. Change anything on the new run afterwards without touching this one.
+        A copy of <strong>{bootcamp.name}</strong> (its description, pricing, curriculum, games and pictures) running at new dates. Change anything on the new run afterwards without touching this one.
       </p>
       <div style={{ display: "grid", gap: 14, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))" }}>
         <div>
@@ -112,7 +112,7 @@ export function ScheduleRunDialog({ bootcamp, offerings, onClose }) {
         <div style={{ gridColumn: "1 / -1" }}>
           <span style={label}>Run it at</span>
           {!canRunAtHubs ? (
-            <p style={hint}>Link this bootcamp to a curriculum to run it at hubs — then add hubs on the new run.</p>
+            <p style={hint}>Link this bootcamp to a curriculum to run it at hubs, then add hubs on the new run.</p>
           ) : liveHubs.length === 0 ? (
             <p style={hint}>This run isn&apos;t at any hub. Add hubs on the new run with &ldquo;Run at a Hub&rdquo;.</p>
           ) : (

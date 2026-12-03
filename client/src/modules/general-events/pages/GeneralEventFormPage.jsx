@@ -106,7 +106,7 @@ export default function GeneralEventFormPage() {
   const save = async (status) => {
     if (!form.title.trim()) return toast.error("Give the event a name");
     if (!form.startDate) return toast.error("Pick the day it's on");
-    if (form.format !== "online" && venueMode === "hub" && !form.hubId) return toast.error("Pick the hub it's at — or choose “Somewhere else”");
+    if (form.format !== "online" && venueMode === "hub" && !form.hubId) return toast.error("Pick the hub it's at, or choose “Somewhere else”");
     if (form.format !== "online" && venueMode === "other" && !form.venueName.trim()) return toast.error("Type where it is");
     if (form.format !== "in_person" && !form.meetingLink.trim()) return toast.error("Add the link people join with");
     const body = {
@@ -128,7 +128,7 @@ export default function GeneralEventFormPage() {
       const saved = editing ? await generalEventsApi.update(id, body) : await generalEventsApi.create(body);
       qc.invalidateQueries({ queryKey: GENERAL_EVENT_KEYS.all });
       qc.invalidateQueries({ queryKey: GENERAL_EVENT_KEYS.detail(saved.id) });
-      toast.success(status === "published" ? (published ? "Saved" : "Published — it's live") : "Saved as a draft");
+      toast.success(status === "published" ? (published ? "Saved" : "Published. It's live") : "Saved as a draft");
       navigate(`/events/general/${saved.id}`);
     } catch (err) {
       toast.error(errorOf(err));
@@ -147,7 +147,7 @@ export default function GeneralEventFormPage() {
           <FiArrowLeft size={14} /> {editing ? "Back to the event" : "Events"}
         </Link>
         <h1 style={{ margin: "8px 0 4px", fontSize: 26, fontWeight: 900, color: BRAND.ink, letterSpacing: "-0.4px" }}>{editing ? "Edit event" : "New event"}</h1>
-        <p style={{ margin: 0, fontSize: 13.5, color: BRAND.muted }}>Free to attend. People register with their name, phone and email — the rest is optional.</p>
+        <p style={{ margin: 0, fontSize: 13.5, color: BRAND.muted }}>Free to attend. People register with their name, phone and email. The rest is optional.</p>
       </div>
 
       <Section icon={FiCalendar} title="The event">
@@ -168,16 +168,16 @@ export default function GeneralEventFormPage() {
         <div className="ge-grid-3">
           <label style={labelStyle}>Youngest age (optional)<input type="number" min={1} max={99} style={inputStyle} {...field("ageMin")} placeholder="Any" /></label>
           <label style={labelStyle}>Oldest age (optional)<input type="number" min={1} max={99} style={inputStyle} {...field("ageMax")} placeholder="Any" /></label>
-          <span style={{ ...hintStyle, alignSelf: "end", paddingBottom: 10 }}>Shown as &ldquo;For ages 6–14&rdquo; — parents look for it first.</span>
+          <span style={{ ...hintStyle, alignSelf: "end", paddingBottom: 10 }}>Shown as &ldquo;For ages 6–14&rdquo;. Parents look for it first.</span>
         </div>
         <label style={labelStyle}>What to expect (one per line, up to 8)
           <textarea rows={4} style={{ ...inputStyle, resize: "vertical", lineHeight: 1.55 }} {...field("highlightsText")}
             placeholder={(options?.defaultHighlights?.[form.kind] || []).join("\n")} />
-          <span style={hintStyle}>The reasons to come, as short lines. Left empty, the page shows the lines in grey above — written for a {(options?.kinds?.[form.kind] || "event").toLowerCase()}.</span>
+          <span style={hintStyle}>The reasons to come, as short lines. Left empty, the page shows the lines in grey above. Written for a {(options?.kinds?.[form.kind] || "event").toLowerCase()}.</span>
         </label>
         <div className="ge-grid-2">
           <ImageUploadField label="Cover picture" value={form.coverImage || ""} onChange={set("coverImage")} width="100%" height="160px" cropAspect={16 / 9} />
-          <PhotoGalleryField label="More pictures (optional)" value={form.images} onChange={set("images")} max={12} hint="Add photos after the event too — past events show them on the website." />
+          <PhotoGalleryField label="More pictures (optional)" value={form.images} onChange={set("images")} max={12} hint="Add photos after the event too. Past events show them on the website." />
         </div>
       </Section>
 
@@ -206,13 +206,13 @@ export default function GeneralEventFormPage() {
                   <option value="">Pick a hub…</option>
                   {options.hubs.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
                 </select>
-                {hub && <span style={hintStyle}>{hub.address ? `People see: ${hub.address}` : "This hub has no address yet — add one below or on the hub."}{hub.mapLink ? " · map link from the hub" : ""}</span>}
+                {hub && <span style={hintStyle}>{hub.address ? `People see: ${hub.address}` : "This hub has no address yet. Add one below or on the hub."}{hub.mapLink ? " · map link from the hub" : ""}</span>}
               </label>
             ) : (
               <label style={labelStyle}>Place<input style={inputStyle} {...field("venueName")} placeholder="E.g. Kilimani Community Hall" /></label>
             )}
             <div className="ge-grid-2">
-              <label style={labelStyle}>Address{venueMode === "hub" ? " (optional — the hub's is used)" : ""}<input style={inputStyle} {...field("venueAddress")} placeholder="Street, area, town" /></label>
+              <label style={labelStyle}>Address{venueMode === "hub" ? " (optional: the hub's is used)" : ""}<input style={inputStyle} {...field("venueAddress")} placeholder="Street, area, town" /></label>
               <label style={labelStyle}>Map link (optional)<input style={inputStyle} {...field("mapUrl")} placeholder="https://maps.app.goo.gl/…" /></label>
             </div>
           </>
@@ -220,7 +220,7 @@ export default function GeneralEventFormPage() {
         {form.format !== "in_person" && (
           <label style={labelStyle}>Online link
             <input style={inputStyle} {...field("meetingLink")} placeholder="https://meet.google.com/…" />
-            <span style={hintStyle}>Only sent to people registered — in their reminders and on their registration page the day before.</span>
+            <span style={hintStyle}>Only sent to people registered. In their reminders and on their registration page the day before.</span>
           </label>
         )}
       </Section>
@@ -240,7 +240,7 @@ export default function GeneralEventFormPage() {
           </label>
         </div>
         {form.capacity !== "" && <Toggle checked={form.waitlistOn} onChange={set("waitlistOn")} label="Keep a waiting list when it's full" hint="Places freed by cancellations go to the list in order, and each person is emailed." />}
-        <Toggle checked={form.askAboutYou} onChange={set("askAboutYou")} label="Ask the optional “about you” questions" hint="Asked after they've registered, all taps — skipping them is fine." />
+        <Toggle checked={form.askAboutYou} onChange={set("askAboutYou")} label="Ask the optional “about you” questions" hint="Asked after they've registered, all taps. Skipping them is fine." />
         {editing && <Toggle checked={form.registrationOpen} onChange={set("registrationOpen")} label="Registration is open" hint="Close it any time; the page and pop-ups say so." />}
         <label style={labelStyle}>For a bootcamp (optional)
           <select style={inputStyle} {...field("bootcampId")}>
@@ -264,7 +264,7 @@ export default function GeneralEventFormPage() {
                 <button key={g} type="button" className="ge-chip" aria-pressed={!everyone && form.systemAudience.includes(g)} onClick={() => toggleGroup(g)}>{label}</button>
               ))}
             </div>
-            <span style={hintStyle}>Children&rsquo;s own logins see the event and are asked to tell their parent — they can&rsquo;t register.</span>
+            <span style={hintStyle}>Children&rsquo;s own logins see the event and are asked to tell their parent. They can&rsquo;t register.</span>
           </div>
         )}
         {(form.systemPopup || (form.isPublic && form.websitePopup)) && (

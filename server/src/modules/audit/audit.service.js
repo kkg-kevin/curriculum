@@ -156,7 +156,7 @@ function summarise({ ctx, label, parentLabel, linkedLabel, body, requestBody }) 
   if (/^\/api\/my-events\/registrations\/[^/]+\/cancel$/.test(path)) return "Cancelled their event registration";
   if (path === "/api/email-settings") {
     const named = (on) => Object.entries(requestBody?.types || {}).filter(([, value]) => value === on).map(([type]) => type.replace(/_/g, " ")).join(", ");
-    return `Changed which emails the workspace sends${named(false) ? ` — switched off: ${named(false)}` : ""}${named(true) ? ` — switched on: ${named(true)}` : ""}`;
+    return `Changed which emails the workspace sends${named(false) ? `. Switched off: ${named(false)}` : ""}${named(true) ? `. Switched on: ${named(true)}` : ""}`;
   }
   if (ctx.root === "public") return `Website: ${ctx.words.join(" ") || "form"} submitted${quote(label)}`;
 

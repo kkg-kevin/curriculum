@@ -40,7 +40,7 @@ function addDays(day, n) {
 function startDateProblem(startDate, today) {
   if (!startDate) return null;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) return "Choose the day billing starts";
-  if (startDate < today) return "Billing can't start in the past — choose today or later";
+  if (startDate < today) return "Billing can't start in the past. Choose today or later";
   if (startDate > addDays(today, MAX_START_DAYS)) return "Billing must start within the next year";
   return null;
 }
@@ -56,7 +56,7 @@ function moveProblems({ places = [], endKeys = [], destination }) {
   if (!destination || !PROGRAMMES.includes(destination.programme)) return ["Choose where they're moving to"];
   const byKey = new Map(places.map((p) => [p.key, p]));
   for (const key of endKeys) {
-    if (!byKey.has(key)) problems.push("One of the places chosen to leave isn't theirs any more — reload and try again");
+    if (!byKey.has(key)) problems.push("One of the places chosen to leave isn't theirs any more. Reload and try again");
   }
   // Already in it: moving into a place they hold (and keep) changes nothing.
   if (destination.sameAs && byKey.has(destination.sameAs) && !endKeys.includes(destination.sameAs)) {
@@ -66,14 +66,14 @@ function moveProblems({ places = [], endKeys = [], destination }) {
   // hold. (A pathway plan sits beside a hub class, so it never clashes.)
   const clash = destination.hubClash && byKey.get(destination.hubClash);
   if (clash && destination.hubClash !== destination.sameAs && !endKeys.includes(clash.key)) {
-    problems.push(`They already have a place there (${clash.label}) — tick it under "Where they are now" to leave it`);
+    problems.push(`They already have a place there (${clash.label}). Tick it under "Where they are now" to leave it`);
   }
   // Home Learning is one place per child (one enrolment row); moving within it is the Home
   // Learning page's job, so a child already there (and staying) can't be moved in again.
   if (destination.programme === "home_learning" && places.some((p) => p.programme === "home_learning" && p.status !== "ended")) {
     const held = places.find((p) => p.programme === "home_learning");
-    if (!endKeys.includes(held.key)) problems.push("They're already in Home Learning — change their place from the Home Learning page");
-    else problems.push("They're already in Home Learning — change their household or class from the Home Learning page instead");
+    if (!endKeys.includes(held.key)) problems.push("They're already in Home Learning. Change their place from the Home Learning page");
+    else problems.push("They're already in Home Learning. Change their household or class from the Home Learning page instead");
   }
   return [...new Set(problems)];
 }

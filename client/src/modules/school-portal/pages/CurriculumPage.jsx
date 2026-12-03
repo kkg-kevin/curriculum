@@ -206,7 +206,7 @@ export default function CurriculumPage() {
       ) : gradeGroups.length === 0 ? (
         <div style={{ textAlign: "center", padding: "60px 24px", backgroundColor: "#fff", borderRadius: 16, border: "1.5px solid #E5E7EB" }}>
           <h3 style={{ margin: "0 0 8px", fontSize: 16, fontWeight: 700, color: "#111827" }}>No classes set up yet</h3>
-          <p style={{ margin: 0, fontSize: 13, color: "#6B7280" }}>Curriculum content follows your school's classes — set up a class to see its grades and courses here.</p>
+          <p style={{ margin: 0, fontSize: 13, color: "#6B7280" }}>Curriculum content follows your school's classes. Set up a class to see its grades and courses here.</p>
         </div>
       ) : coursesLoading ? (
         <div style={{ padding: "60px 20px", textAlign: "center", color: "#9CA3AF", fontSize: 14 }}>Loading…</div>

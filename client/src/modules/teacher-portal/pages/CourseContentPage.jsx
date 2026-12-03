@@ -190,7 +190,7 @@ export default function CourseContentPage() {
       ) : myClasses.length === 0 ? (
         <div style={{ textAlign: "center", padding: "60px 24px", backgroundColor: "#fff", borderRadius: 16, border: "1.5px solid #E5E7EB" }}>
           <h3 style={{ margin: "0 0 8px", fontSize: 16, fontWeight: 700, color: "#111827" }}>No classes assigned yet</h3>
-          <p style={{ margin: 0, fontSize: 13, color: "#6B7280" }}>Course content follows your assigned class's grade — ask your school admin to set you as a class teacher.</p>
+          <p style={{ margin: 0, fontSize: 13, color: "#6B7280" }}>Course content follows your assigned class's grade. Ask your school admin to set you as a class teacher.</p>
         </div>
       ) : coursesLoading ? (
         <div style={{ padding: "60px 20px", textAlign: "center", color: "#9CA3AF", fontSize: 14 }}>Loading…</div>

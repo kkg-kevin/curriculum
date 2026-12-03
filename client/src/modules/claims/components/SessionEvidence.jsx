@@ -23,7 +23,7 @@ const ASSIGNMENT = {
 
 const REPORT = {
   done: { label: "Done", bg: "#ECFDF5", color: "#047857", Icon: FiCheckCircle },
-  not_submitted: { label: "Closed — no work", bg: "#F5F3FF", color: "#6D28D9", Icon: FiCheckCircle },
+  not_submitted: { label: "Closed. No work", bg: "#F5F3FF", color: "#6D28D9", Icon: FiCheckCircle },
   pending: { label: "Not done", bg: "#FEF2F2", color: "#B91C1C", Icon: FiXCircle },
   none: { label: "Not needed", bg: "#F9FAFB", color: "#9CA3AF", Icon: FiMinus },
 };
@@ -108,7 +108,7 @@ export default function SessionEvidence({ course }) {
             <button
               key={s.id}
               type="button"
-              title={`${s.moduleName ? `${s.moduleName} · ` : ""}Session ${s.number} — ${SESSION_STATE[s.state].label}${s.date ? `, ${formatDate(s.date)}` : ""}`}
+              title={`${s.moduleName ? `${s.moduleName} · ` : ""}Session ${s.number} · ${SESSION_STATE[s.state].label}${s.date ? `, ${formatDate(s.date)}` : ""}`}
               onClick={() => setIndex(i)}
               style={{ width: 26, height: 26, borderRadius: 8, fontSize: 11, fontWeight: 800, cursor: "pointer", fontFamily: "Inter, sans-serif", border: i === index ? `2px solid ${T.accent}` : "2px solid transparent", background: s.state === "delivered" ? "#DCFCE7" : s.state === "cancelled" ? "#FEE2E2" : "#EEF2F7", color: s.state === "delivered" ? "#166534" : s.state === "cancelled" ? "#991B1B" : T.inkFaint }}
             >
@@ -128,7 +128,7 @@ export default function SessionEvidence({ course }) {
 
       {!delivered ? (
         <p style={{ margin: 0, padding: "34px 24px", textAlign: "center", fontSize: 13, color: T.inkMuted }}>
-          {session.state === "cancelled" ? "This session was cancelled, so there are no records for it and it isn't paid for." : "This session hasn't happened yet — its records will show here once it has."}
+          {session.state === "cancelled" ? "This session was cancelled, so there are no records for it and it isn't paid for." : "This session hasn't happened yet. Its records will show here once it has."}
         </p>
       ) : course.learners.length === 0 ? (
         <p style={{ margin: 0, padding: "34px 24px", textAlign: "center", fontSize: 13, color: T.inkMuted }}>No students are enrolled in this class.</p>

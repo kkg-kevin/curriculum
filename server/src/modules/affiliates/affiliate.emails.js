@@ -25,7 +25,7 @@ const accountButton = (url) => (url ? { label: "Open your account", url } : unde
 function signInParts(account) {
   if (account.setPasswordUrl) {
     return {
-      text: `Your Digifunzi account is ready: you sign in with this email address (${account.email}). Set your password first — the link below works once, until ${day(account.setPasswordExpiresAt)}. After that, sign in any time at ${account.signInUrl}.`,
+      text: `Your Digifunzi account is ready: you sign in with this email address (${account.email}). Set your password first. The link below works once, until ${day(account.setPasswordExpiresAt)}. After that, sign in any time at ${account.signInUrl}.`,
       button: { label: "Set your password", url: account.setPasswordUrl },
       after: "Your account shows who signed up through you, what you've earned and your payouts, and it's where you ask to be paid. Link expired? Use \"Forgot password?\" on the sign-in page.",
     };
@@ -46,7 +46,7 @@ module.exports = {
       tone: "info", icon: "envelope", eyebrow: "Affiliate application",
       heading: "Thanks for applying",
       paragraphs: [
-        "We've received your application to become a Digifunzi affiliate. Our team will look at it and email you once you're approved — with your own link, your code and how to sign in to your account.",
+        "We've received your application to become a Digifunzi affiliate. Our team will look at it and email you once you're approved. With your own link, your code and how to sign in to your account.",
       ],
     });
   },
@@ -55,7 +55,7 @@ module.exports = {
   welcome(affiliate, { link, offer, account }) {
     const signIn = signInParts(account);
     return send(affiliate, {
-      subject: "You're a Digifunzi affiliate — here's your link",
+      subject: "You're a Digifunzi affiliate. Here's your link",
       template: "affiliate_welcome",
       dedupeKey: `affiliate_welcome:${affiliate.id}:${affiliate.userId}`,
       sensitive: Boolean(account.setPasswordUrl), expiresAt: account.setPasswordExpiresAt || undefined,
@@ -64,7 +64,7 @@ module.exports = {
       highlight: { label: "Your code", value: affiliate.code, note: link || undefined },
       paragraphs: [
         offer ? `You earn ${offer}.` : "You earn when the families you refer pay.",
-        "Share your link — or ask families to type your code when they sign up.",
+        "Share your link, or ask families to type your code when they sign up.",
         signIn.text,
       ],
       button: signIn.button,
@@ -82,7 +82,7 @@ module.exports = {
       heading: "How to sign in",
       paragraphs: [signIn.text],
       button: signIn.button,
-      afterParagraphs: [signIn.after, "If you didn't expect this email, you can ignore it — nothing changes until the link is used."],
+      afterParagraphs: [signIn.after, "If you didn't expect this email, you can ignore it. Nothing changes until the link is used."],
     });
   },
 
@@ -147,7 +147,7 @@ module.exports = {
       heading: `We couldn't pay ${ksh(payout.amount)} yet`,
       paragraphs: [
         note ? `Our team's note: ${note}` : "Our team couldn't pay this request.",
-        "The amount is still yours — it's available again in your account. Reply to this email if anything needs changing.",
+        "The amount is still yours. It's available again in your account. Reply to this email if anything needs changing.",
       ],
       button: accountButton(accountUrl),
     });

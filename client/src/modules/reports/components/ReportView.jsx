@@ -127,7 +127,7 @@ function Summary({ view, showMarks, title }) {
       <LevelScale current={view.level} />
       {view.pending > 0 && (
         <p style={{ margin: "14px 0 0", padding: "10px 14px", borderRadius: 12, backgroundColor: "#FFF5E1", border: "1px solid #FDD89A", fontSize: 13, fontWeight: 600, color: "#7A4F00" }}>
-          {view.pending} more {view.pending === 1 ? "assessment" : "assessments"} from this session {view.pending === 1 ? "is" : "are"} still to be marked — this report updates as {view.pending === 1 ? "it is" : "they are"}.
+          {view.pending} more {view.pending === 1 ? "assessment" : "assessments"} from this session {view.pending === 1 ? "is" : "are"} still to be marked. This report updates as {view.pending === 1 ? "it is" : "they are"}.
         </p>
       )}
     </div>
@@ -229,11 +229,11 @@ function Glance({ view }) {
     <div className="rv-pair rv-o3">
       <div style={card}>
         <CardTitle icon={<FiStar size={16} />} color="#25476a">Doing well</CardTitle>
-        <GlanceList items={view.strengths} color="#2e7db5" empty={`Nothing stands out yet — keep going and ${v.their} strengths will show here.`} />
+        <GlanceList items={view.strengths} color="#2e7db5" empty={`Nothing stands out yet. Keep going and ${v.their} strengths will show here.`} />
       </div>
       <div style={card}>
         <CardTitle icon={<FiTarget size={16} />} color="#9A6300">To practise next</CardTitle>
-        <GlanceList items={view.practise} color="#feb139" empty="Nothing below halfway — nice work. Keep practising to stay sharp." />
+        <GlanceList items={view.practise} color="#feb139" empty="Nothing below halfway. Nice work. Keep practising to stay sharp." />
       </div>
     </div>
   );
@@ -262,7 +262,7 @@ export function CompetencyCard({ c, showMarks, showBand }) {
           <span style={{ fontSize: 13, fontWeight: 800, color: T.ink, width: 40, textAlign: "right" }}>{c.percent}%</span>
           {hasIndicators && (open ? <FiChevronUp color={T.faint} /> : <FiChevronDown color={T.faint} />)}
         </div>
-        {hasIndicators && !open && <p style={{ margin: "6px 0 0", fontSize: 12, color: T.faint }}>{c.indicators.length} {c.indicators.length === 1 ? "skill" : "skills"} — tap to see each</p>}
+        {hasIndicators && !open && <p style={{ margin: "6px 0 0", fontSize: 12, color: T.faint }}>{c.indicators.length} {c.indicators.length === 1 ? "skill" : "skills"}. Tap to see each</p>}
       </button>
       {open && (
         <div style={{ display: "flex", flexDirection: "column", gap: 9, marginTop: 12, paddingTop: 10, borderTop: `1px dashed ${T.border}` }}>
@@ -372,7 +372,7 @@ function nextLines(view, audience) {
   if (view.isSession && view.sessionNumber && view.sessionCount && view.sessionNumber === view.sessionCount) lines.push(view.sessionModuleName ? `This is the last session of ${view.sessionModuleName}.` : "This is the last session of the course.");
   if (view.isModule && view.moduleNumber && view.moduleCount) lines.push(`Module ${view.moduleNumber} of ${view.moduleCount} in ${view.courseName || "the course"}.`);
   if (view.isModule && view.nextModuleName) lines.push(`Up next: ${view.nextModuleName}.`);
-  if (view.isModule && view.moduleNumber && view.moduleCount && view.moduleNumber === view.moduleCount) lines.push("This is the last module — the course report comes once everything is marked.");
+  if (view.isModule && view.moduleNumber && view.moduleCount && view.moduleNumber === view.moduleCount) lines.push("This is the last module. The course report comes once everything is marked.");
   if (view.practise.length) lines.push(`${audience === "learner" ? "Practise" : "Practising"} ${view.practise[0].name} will help most.`);
   return lines;
 }
@@ -429,7 +429,7 @@ function MissingWork({ view, audience }) {
       </p>
       <ul style={{ margin: "10px 0 0", paddingLeft: 18, fontSize: 13.5, color: T.muted }}>
         {view.missingWork.map((a) => (
-          <li key={a.assessmentId}>{a.name}{a.sessionTitle ? ` (${a.sessionTitle})` : ""} — {a.reason === "not_marked" ? "handed in, not marked yet" : "not handed in"}</li>
+          <li key={a.assessmentId}>{a.name}{a.sessionTitle ? ` (${a.sessionTitle})` : ""} · {a.reason === "not_marked" ? "handed in, not marked yet" : "not handed in"}</li>
         ))}
       </ul>
     </div>

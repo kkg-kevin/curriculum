@@ -161,7 +161,7 @@ function Posts({ me }) {
   const items = [...(pages[0]?.pinned || []), ...pages.flatMap((p) => p.items)];
   return (
     <div style={{ display: "grid", gap: 12 }}>
-      <p style={{ margin: 0, color: C.muted, fontSize: 13.5 }}>Posts go up straight away. Use ⋯ on a post or comment to take it down — the learner is told why. Pin a post to keep it at the top.</p>
+      <p style={{ margin: 0, color: C.muted, fontSize: 13.5 }}>Posts go up straight away. Use ⋯ on a post or comment to take it down. The learner is told why. Pin a post to keep it at the top.</p>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <select aria-label="Community" value={chosen} onChange={(e) => setCommunityId(e.target.value)} style={{ ...input, width: "auto", maxWidth: "100%" }}>
           {all && <option value="">Everything (main feed and every community)</option>}
@@ -206,7 +206,7 @@ function Review({ me }) {
   const refresh = () => { qc.invalidateQueries({ queryKey: ["connect", "admin"] }); qc.invalidateQueries({ queryKey: ["connect", "me"] }); };
   const approve = async (p) => { try { await connectApi.admin.approve(p.id); toast.success("It's up"); refresh(); } catch (e) { toast.error(errorOf(e)); } };
   const reject = async (p) => {
-    const reason = await askText({ title: "Don't post this?", message: "The learner is told it wasn't posted. Say why kindly — they'll read it.", label: "Reason", required: false, tone: "danger", confirmLabel: "Don't post" });
+    const reason = await askText({ title: "Don't post this?", message: "The learner is told it wasn't posted. Say why kindly. They'll read it.", label: "Reason", required: false, tone: "danger", confirmLabel: "Don't post" });
     if (reason === null) return;
     try { await connectApi.admin.reject(p.id, reason); refresh(); } catch (e) { toast.error(errorOf(e)); }
   };
@@ -295,7 +295,7 @@ function ReportCard({ r, me, onDone }) {
           {(me.kind === "staff" || me.canModerateAll) && r.about && <button type="button" style={btn("danger")} onClick={() => setDeciding("suspend")}>Take down + pause posting</button>}
         </div>
       ) : (
-        <div style={{ marginTop: 10, fontSize: 13, color: C.muted }}>{r.action === "dismiss" ? "Left up" : r.action === "suspend" ? "Taken down, posting paused" : "Taken down"} by {r.decidedByName} {timeAgo(r.decidedAt)}{r.decisionNote ? ` — ${r.decisionNote}` : ""}</div>
+        <div style={{ marginTop: 10, fontSize: 13, color: C.muted }}>{r.action === "dismiss" ? "Left up" : r.action === "suspend" ? "Taken down, posting paused" : "Taken down"} by {r.decidedByName} {timeAgo(r.decidedAt)}{r.decisionNote ? ` · ${r.decisionNote}` : ""}</div>
       )}
       <Modal open={!!deciding} title={deciding === "dismiss" ? "Leave it up" : deciding === "suspend" ? "Take down and pause posting" : "Take it down"} onClose={() => setDeciding(null)}
         footer={<><button type="button" style={btn("ghost")} onClick={() => setDeciding(null)}>Cancel</button><button type="button" style={btn(deciding === "dismiss" ? "primary" : "danger")} onClick={decide}>Confirm</button></>}>
@@ -380,7 +380,7 @@ function MemberCardRow({ m, me, onSuspend, onRestore }) {
         <span>Seen {m.lastSeenAt ? timeAgo(m.lastSeenAt) : "never"}</span>
         {!m.directMessages && <span>No DMs</span>}
       </div>
-      {m.status === "suspended" && <div style={{ fontSize: 13, color: C.goldText }}>Paused until {new Date(m.suspendedUntil).toLocaleDateString("en-GB")}{m.suspendedReason ? ` — ${m.suspendedReason}` : ""}</div>}
+      {m.status === "suspended" && <div style={{ fontSize: 13, color: C.goldText }}>Paused until {new Date(m.suspendedUntil).toLocaleDateString("en-GB")}{m.suspendedReason ? ` · ${m.suspendedReason}` : ""}</div>}
       {mod && m.status === "active" && <button type="button" style={btn("ghost", { justifySelf: "start" })} onClick={() => onSuspend(m)}>Pause posting</button>}
       {mod && m.status === "suspended" && <button type="button" style={btn("ghost", { justifySelf: "start" })} onClick={() => onRestore(m)}>Restore</button>}
     </div>
@@ -460,7 +460,7 @@ function CommunityForm({ c, me, options, onClose }) {
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{catalogue.interests.map((i) => <Chip key={i.key} active={f.topics.includes(i.key)} onClick={() => setF((x) => ({ ...x, topics: x.topics.includes(i.key) ? x.topics.filter((t) => t !== i.key) : [...x.topics, i.key].slice(0, 6) }))}>{i.label}</Chip>)}</div>
       {me.kind === "staff" && me.canManage && (
         <>
-          <span style={label}>Moderators (educators and staff — never learners)</span>
+          <span style={label}>Moderators (educators and staff, never learners)</span>
           {!isNew && mods === null ? "Loading…" : (
             <div style={{ maxHeight: 200, overflowY: "auto", border: `1px solid ${C.border}`, borderRadius: 12, padding: 6 }}>
               {options.map((o) => (
@@ -517,7 +517,7 @@ function Challenges({ me }) {
           <span style={pill(c.status === "open" ? "good" : c.status === "draft" ? "waiting" : "neutral")}>{c.status === "open" ? "Open" : c.status === "draft" ? "Draft" : "Closed"}</span>
           <span style={{ fontSize: 13, color: C.muted }}>{c.entries} entries</span>
         </button>
-      )) : <Empty icon="flag" title="No challenges yet">Create a coding, robotics or AI challenge — individuals or teams can take part.</Empty>}
+      )) : <Empty icon="flag" title="No challenges yet">Create a coding, robotics or AI challenge. Individuals or teams can take part.</Empty>}
       {editing && <ChallengeForm c={editing} me={me} onClose={() => { setEditing(null); refresh(); }} />}
     </div>
   );
@@ -541,7 +541,7 @@ function ChallengeManage({ id, me, onBack, onEdit }) {
       <ChallengeHeader c={c} me={me} />
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <button type="button" style={btn("ghost")} onClick={() => onEdit(c)}>Edit</button>
-        {c.status !== "open" && <button type="button" style={btn("gold")} onClick={() => act(() => connectApi.publishChallenge(c.id), c.status === "draft" ? "Open — every learner on Connect was told" : "Open again")}>{c.status === "draft" ? "Open and announce" : "Open again"}</button>}
+        {c.status !== "open" && <button type="button" style={btn("gold")} onClick={() => act(() => connectApi.publishChallenge(c.id), c.status === "draft" ? "Open. Every learner on Connect was told" : "Open again")}>{c.status === "draft" ? "Open and announce" : "Open again"}</button>}
         {c.status === "open" && <button type="button" style={btn("ghost")} onClick={() => act(() => connectApi.closeChallenge(c.id), "Closed")}>Close entries</button>}
         {!c.entries.length && <button type="button" style={btn("danger")} onClick={remove}>Delete</button>}
       </div>
@@ -554,7 +554,7 @@ function ChallengeManage({ id, me, onBack, onEdit }) {
               <Chip key={a || "none"} active={(e.award || null) === a} onClick={async () => {
                 const feedback = a ? await askText({ title: `${AWARD_LABEL[a]}: feedback`, message: "The team reads this on the challenge page.", label: "Feedback (optional)", required: false, placeholder: e.feedback || "" }) : "";
                 if (feedback === null) return;
-                act(() => connectApi.award(c.id, e.id, { award: a, feedback: feedback || undefined }), a ? "Award given — the team was told" : "Award cleared");
+                act(() => connectApi.award(c.id, e.id, { award: a, feedback: feedback || undefined }), a ? "Award given. The team was told" : "Award cleared");
               }}>{a ? AWARD_LABEL[a] : "None"}</Chip>
             ))}
           </div>
@@ -573,7 +573,7 @@ function ChallengeForm({ c, me, onClose }) {
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
   const save = async () => {
     const body = { ...f, teamMin: f.teamMin ? Number(f.teamMin) : null, teamMax: f.teamMax ? Number(f.teamMax) : null, startsOn: f.startsOn || null, endsOn: f.endsOn || null, communityId: f.communityId || null, competitionId: f.competitionId || null };
-    try { if (isNew) await connectApi.createChallenge(body); else await connectApi.updateChallenge(c.id, body); toast.success(isNew ? "Saved as a draft — open it when ready" : "Saved"); onClose(); } catch (e) { toast.error(errorOf(e)); }
+    try { if (isNew) await connectApi.createChallenge(body); else await connectApi.updateChallenge(c.id, body); toast.success(isNew ? "Saved as a draft. Open it when ready" : "Saved"); onClose(); } catch (e) { toast.error(errorOf(e)); }
   };
   return (
     <Modal open title={isNew ? "New challenge" : "Edit challenge"} onClose={onClose} width={680}
@@ -625,7 +625,7 @@ function History() {
       {q.data.items.map((r) => (
         <div key={r.id} style={{ display: "flex", gap: 10, padding: "10px 14px", borderBottom: `1px solid ${C.line}`, alignItems: "baseline", flexWrap: "wrap" }}>
           <span style={{ fontSize: 12, color: C.muted, minWidth: 110 }}>{new Date(r.createdAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
-          <span style={{ flex: 1, minWidth: 200 }}><strong>{r.actorName || "Someone"}</strong>{r.actorRole ? ` (${r.actorRole})` : ""} {ACTIONS[r.action] || r.action.replace(/_/g, " ")}{r.member ? <> — <em>{r.member.displayName}</em></> : null}{r.note ? <span style={{ color: C.muted }}> · {r.note}</span> : null}</span>
+          <span style={{ flex: 1, minWidth: 200 }}><strong>{r.actorName || "Someone"}</strong>{r.actorRole ? ` (${r.actorRole})` : ""} {ACTIONS[r.action] || r.action.replace(/_/g, " ")}{r.member ? <> · <em>{r.member.displayName}</em></> : null}{r.note ? <span style={{ color: C.muted }}> · {r.note}</span> : null}</span>
         </div>
       ))}
       {!q.data.items.length && <p style={{ padding: 16, color: C.muted }}>Nothing yet.</p>}

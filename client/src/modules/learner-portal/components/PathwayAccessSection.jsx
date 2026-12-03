@@ -19,13 +19,13 @@ export default function PathwayAccessSection({ pathways, isParent = false }) {
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ["pathway-subscriptions"] });
       if (result?.invoice?.id) {
-        toast.success("Renewal invoice ready — pay it to open the courses again");
+        toast.success("Renewal invoice ready. Pay it to open the courses again");
         navigate(`/parent/invoices/${result.invoice.id}`);
       } else {
         toast.success("Renewed");
       }
     },
-    onError: (err) => toast.error(err?.response?.data?.message || "Couldn't renew — please contact us"),
+    onError: (err) => toast.error(err?.response?.data?.message || "Couldn't renew. Please contact us"),
   });
 
   if (!pathways?.length) return null;
@@ -33,7 +33,7 @@ export default function PathwayAccessSection({ pathways, isParent = false }) {
     <div style={{ display: "grid", gap: 16, gridTemplateColumns: "100%" }}>
       {pathways.map((p) => {
         const lifetime = p.source === "purchase";
-        const until = lifetime ? "Yours to keep" : p.open ? `Open until ${formatDay(p.paidThrough || p.accessUntil)}` : p.subscriptionStatus === "pending" ? "Opens once the first payment is in" : "Locked — renew to carry on";
+        const until = lifetime ? "Yours to keep" : p.open ? `Open until ${formatDay(p.paidThrough || p.accessUntil)}` : p.subscriptionStatus === "pending" ? "Opens once the first payment is in" : "Locked. Renew to carry on";
         return (
           <section key={p.id} style={{ background: "#fff", borderRadius: 16, border: "1px solid #E5E7EB", boxShadow: "0 1px 4px rgba(0,0,0,0.06)", padding: "16px 18px", display: "grid", gap: 12, gridTemplateColumns: "100%" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
@@ -58,7 +58,7 @@ export default function PathwayAccessSection({ pathways, isParent = false }) {
                 </div>
                 <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
                   <p style={{ margin: 0, fontSize: 12.5, color: "#6B7280", flex: "1 1 240px" }}>
-                    {p.subscriptionStatus === "pending" ? "These courses open as soon as the first payment is recorded." : "Your work so far is kept — it's all here again once the subscription is renewed."}
+                    {p.subscriptionStatus === "pending" ? "These courses open as soon as the first payment is recorded." : "Your work so far is kept. It's all here again once the subscription is renewed."}
                   </p>
                   {isParent && p.subscriptionId && p.subscriptionStatus !== "pending" && (
                     <button type="button" disabled={renew.isPending} onClick={() => renew.mutate(p.subscriptionId)} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 14px", borderRadius: 9, border: 0, background: "#25476a", color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>

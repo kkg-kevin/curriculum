@@ -79,7 +79,7 @@ export function DiscoverPage() {
               <div style={{ fontSize: 12.5, color: C.muted }}>{c.endsOn ? `Until ${c.endsOn}` : "Open now"} · {c.entries} taking part {c.myEntry && <span style={pill("good")}>You're in</span>}</div>
             </Link>
           ))}
-          {challenges.data && !challenges.data.length && <p style={{ color: C.muted, margin: 0 }}>No challenges right now — watch this space.</p>}
+          {challenges.data && !challenges.data.length && <p style={{ color: C.muted, margin: 0 }}>No challenges right now. Watch this space.</p>}
         </section>
 
         <section style={card}>
@@ -105,7 +105,7 @@ export function CommunityTile({ c }) {
   const qc = useQueryClient();
   const join = useMutation({
     mutationFn: () => connectApi.join(c.id),
-    onSuccess: (r) => { toast.success(r.myStatus === "pending" ? "Asked to join — a moderator will say yes soon." : `You joined ${c.name}!`); qc.invalidateQueries({ queryKey: ["connect", "communities"] }); },
+    onSuccess: (r) => { toast.success(r.myStatus === "pending" ? "Asked to join. A moderator will say yes soon." : `You joined ${c.name}!`); qc.invalidateQueries({ queryKey: ["connect", "communities"] }); },
     onError: (err) => toast.error(errorOf(err)),
   });
   return (

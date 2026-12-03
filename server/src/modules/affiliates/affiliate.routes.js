@@ -217,7 +217,7 @@ publicRouter.post("/affiliate-applications", limiter, asyncHandler(async (req, r
 const dashboardMoved = (req, res) => res.status(410).json({
   success: false,
   code: "AFFILIATE_DASHBOARD_MOVED",
-  message: "Your affiliate dashboard is now your Digifunzi account — sign in with your email. First time? Use \"Forgot password?\" to set your password.",
+  message: "Your affiliate dashboard is now your Digifunzi account. Sign in with your email. First time? Use \"Forgot password?\" to set your password.",
   data: { signInUrl: appUrl("/login"), setPasswordUrl: appUrl("/forgot-password") },
 });
 publicRouter.get("/affiliate-dashboard", dashboardMoved);

@@ -92,8 +92,8 @@ export default function RemovePersonDialog({ open, kind, id, name, onClose, onRe
     setFailed(Object.fromEntries(results.filter((r) => !r.ok).map((r) => [r.key, r.message])));
     const moved = results.filter((r) => r.ok).length;
     const notMoved = results.length - moved;
-    if (moved) toast.success(`${moved} handed over${notMoved ? ` — ${notMoved} couldn't go, see why below` : ""}`);
-    else if (notMoved) toast.error(`Nothing could go — see why below`);
+    if (moved) toast.success(`${moved} handed over${notMoved ? ` · ${notMoved} couldn't go, see why below` : ""}`);
+    else if (notMoved) toast.error(`Nothing could go. See why below`);
     else toast("Choose who each thing goes to first");
     setOverrides((prev) => Object.fromEntries(Object.entries(prev).filter(([key]) => (next.items || []).some((i) => i.key === key))));
     queryClient.invalidateQueries();
@@ -110,7 +110,7 @@ export default function RemovePersonDialog({ open, kind, id, name, onClose, onRe
       tone: "danger",
     });
     if (!ok) return;
-    const done = await run(() => removalApi.remove(kind, id), { success: `${name || "Removed"} — removed` });
+    const done = await run(() => removalApi.remove(kind, id), { success: `${name || "Removed"}: removed` });
     if (done) {
       queryClient.invalidateQueries();
       onRemoved?.(done);
@@ -184,13 +184,13 @@ export default function RemovePersonDialog({ open, kind, id, name, onClose, onRe
               {plan.items.length > 0 && (
                 <>
                   {candidates.length === 0 ? (
-                    <Notice tone="waiting">There's nobody else to give it to yet — add {words.another} first (or switch one back on), then come back.</Notice>
+                    <Notice tone="waiting">There's nobody else to give it to yet. Add {words.another} first (or switch one back on), then come back.</Notice>
                   ) : (
                     <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, padding: "12px 14px", borderRadius: 12, background: BRAND.canvas, border: `1px solid ${BRAND.border}`, marginBottom: 14 }}>
                       <label htmlFor="rm-to" style={{ fontSize: 13.5, fontWeight: 800, color: BRAND.ink }}>Give everything to</label>
                       <select id="rm-to" className="rm-select" value={to} onChange={(e) => setTo(e.target.value)} style={selectStyle({ minWidth: 220, flex: "1 1 220px" })}>
                         <option value="">Choose {words.another}…</option>
-                        {candidates.map((c) => <option key={c.id} value={c.id}>{c.name}{c.detail ? ` — ${c.detail}` : ""}</option>)}
+                        {candidates.map((c) => <option key={c.id} value={c.id}>{c.name}{c.detail ? ` · ${c.detail}` : ""}</option>)}
                       </select>
                       <span style={{ fontSize: 12, color: BRAND.muted, flexBasis: "100%" }}>Anything below can go to someone else instead.</span>
                     </div>
@@ -234,7 +234,7 @@ export default function RemovePersonDialog({ open, kind, id, name, onClose, onRe
                       {s.href && <Link to={s.href} onClick={onClose} style={{ fontSize: 12.5, fontWeight: 800, color: BRAND.navy, whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: 4 }}>Open <FiExternalLink size={12} /></Link>}
                     </div>
                   ))}
-                  <p style={{ margin: "4px 0 0", fontSize: 12, color: BRAND.muted }}>Come back here once they're done — this list updates by itself.</p>
+                  <p style={{ margin: "4px 0 0", fontSize: 12, color: BRAND.muted }}>Come back here once they're done. This list updates by itself.</p>
                 </section>
               )}
               <Lists plan={plan} />
@@ -243,7 +243,7 @@ export default function RemovePersonDialog({ open, kind, id, name, onClose, onRe
 
           {plan && step === "delete" && (
             <>
-              <Notice tone="good" icon={FiCheckCircle}>Nothing is left with them — they can be deleted.</Notice>
+              <Notice tone="good" icon={FiCheckCircle}>Nothing is left with them. They can be deleted.</Notice>
               <Lists plan={plan} />
             </>
           )}
@@ -279,11 +279,11 @@ function Summary({ plan, words }) {
     <>
       {counts.size > 0 ? (
         <section style={{ marginTop: 14 }}>
-          <h3 style={headingStyle}>Still with them — handed over next</h3>
+          <h3 style={headingStyle}>Still with them. Handed over next</h3>
           <ul style={listStyle}>{[...counts.entries()].map(([group, n]) => <li key={group}><strong>{n}</strong> · {group}</li>)}</ul>
         </section>
       ) : (
-        <p style={{ fontSize: 13.5, color: BRAND.inkSoft, marginTop: 14 }}>Nothing to hand over — once switched off, {words.the} can be deleted straight away.</p>
+        <p style={{ fontSize: 13.5, color: BRAND.inkSoft, marginTop: 14 }}>Nothing to hand over. Once switched off, {words.the} can be deleted straight away.</p>
       )}
       {plan.toSettle.length > 0 && (
         <section style={{ marginTop: 12 }}>

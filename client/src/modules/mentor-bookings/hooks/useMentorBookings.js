@@ -38,8 +38,8 @@ export function useBookingMutation(mutationFn, success) {
 export const useSaveBookingSettings = () => useBookingMutation(A.saveSettings, "Mentor booking rules saved");
 export const useBook = () => useBookingMutation(A.book, null);
 export const useCancelBooking = () => useBookingMutation(({ id, ...body }) => A.cancel(id, body), "Booking cancelled");
-export const useRescheduleBooking = () => useBookingMutation(({ id, ...body }) => A.reschedule(id, body), "New time booked — nothing more to pay");
-export const useMarkBooking =() => useBookingMutation(({ id, ...body }) => A.mark(id, body), (r) => (r.status === "no_show" ? "Marked: didn't join" : "Marked as held — the family can read your note"));
+export const useRescheduleBooking = () => useBookingMutation(({ id, ...body }) => A.reschedule(id, body), "New time booked. Nothing more to pay");
+export const useMarkBooking =() => useBookingMutation(({ id, ...body }) => A.mark(id, body), (r) => (r.status === "no_show" ? "Marked: didn't join" : "Marked as held. The family can read your note"));
 export const useSetBookingLink = () => useBookingMutation(({ id, meetingLink }) => A.setLink(id, meetingLink), "Join link saved");
 export const useMarkRefunded = () => useBookingMutation(({ id, ...body }) => A.refunded(id, body), "Marked refunded");
 export const useAskForHelp = () => useBookingMutation(A.askForHelp, null);

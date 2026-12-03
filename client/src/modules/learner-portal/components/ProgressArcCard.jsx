@@ -162,7 +162,7 @@ export default function ProgressArcCard({ curriculumId, learnerId, hubId }) {
 
       {noThresholdsConfigured && nothingAchievedYet && (
         <p style={{ margin: "18px 0 0", fontSize: 11.5, color: T.inkFaint, fontStyle: "italic" }}>
-          No advancement threshold is set on these levels yet, so a level only counts as "Completed" (and the next one unlocks) once it's 100% complete — an admin can set a lower bar per level in Performance Bands.
+          No advancement threshold is set on these levels yet, so a level only counts as "Completed" (and the next one unlocks) once it's 100% complete. An admin can set a lower bar per level in Performance Bands.
         </p>
       )}
     </div>

@@ -206,7 +206,7 @@ const EducatorProfileService = {
         profileAbout: JSON.stringify(draft(teacher)), profilePublic: true, profileSlug: teacher.profileSlug || await uniqueSlug(teacher),
         profilePublishedAt: teacher.profilePublishedAt || now, profileApprovedBy: req.user.id, profileReviewNote: null, updatedAt: now,
       });
-      await tell("educator_profile_published", "Your profile is published", "Your educator profile is live — share its link with families.");
+      await tell("educator_profile_published", "Your profile is published", "Your educator profile is live. Share its link with families.");
     } else if (action === "send_back") {
       const text = String(note || "").trim().slice(0, 500);
       if (!text) fail("Say what to change, so they can fix it");
@@ -256,7 +256,7 @@ const EducatorProfileService = {
     const listed = (await EducatorProfileService.directory(req)).find((c) => c.teacherId === teacherId);
     if (!listed) fail("This educator isn't available to request", 404);
     const open = await db("mentor_requests").where({ parentUserId: req.user.id, learnerId, teacherId, status: "open" }).first("id");
-    if (open) fail(`You've already asked for ${listed.name} for ${learner.firstName} — the team will be in touch`, 409);
+    if (open) fail(`You've already asked for ${listed.name} for ${learner.firstName}. The team will be in touch`, 409);
     const hubId = (await db("learner_hub_links").where({ learnerId }).first("hubId"))?.hubId;
     const ownerAdminId = hubId ? (await db("learning_hubs").where({ id: hubId }).first("ownerAdminId"))?.ownerAdminId || null : null;
     const id = generateId();

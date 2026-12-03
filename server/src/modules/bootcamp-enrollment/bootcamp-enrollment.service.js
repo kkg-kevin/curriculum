@@ -79,8 +79,8 @@ async function resolveBootcampOffering(bootcampIdOrSlug, hubId, { audience = "le
   // educator-enrollment.service.js — each sign-up only for its own kind of bootcamp.
   if ((bootcamp.audience || "learners") !== audience) {
     throw badRequest(audience === "educators"
-      ? "This bootcamp is for learners — enrol a child instead."
-      : "This is a training of trainers bootcamp for educators — use the educator sign-up.");
+      ? "This bootcamp is for learners. Enrol a child instead."
+      : "This is a training of trainers bootcamp for educators. Use the educator sign-up.");
   }
   const offerings = (await BootcampHubModel.findByBootcampId(bootcamp.id))
     .filter((o) => Array.isArray(o.classIds) && o.classIds.length > 0);
@@ -88,12 +88,12 @@ async function resolveBootcampOffering(bootcampIdOrSlug, hubId, { audience = "le
   let offering;
   if (hubId) {
     offering = offerings.find((o) => o.hubId === hubId);
-    if (!offering) throw badRequest("That hub isn't available for this bootcamp — pick another.");
+    if (!offering) throw badRequest("That hub isn't available for this bootcamp. Pick another.");
   } else {
     offering = offerings.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))[0];
   }
   if (!offering) {
-    throw badRequest("This bootcamp isn't set up to enroll learners yet — contact the school.");
+    throw badRequest("This bootcamp isn't set up to enroll learners yet. Contact the school.");
   }
   return { bootcamp, offering };
 }
@@ -128,7 +128,7 @@ async function cohortClassFor(offering, curriculumId, { attemptId = null, age = 
 // before an enrolment writes anything.
 async function assertUsernameFree(username) {
   if (await LearnerModel.findByUsername(username) || await UserModel.findByUsername(username)) {
-    const err = new Error(`The username "${username}" is already taken — choose another.`);
+    const err = new Error(`The username "${username}" is already taken. Choose another.`);
     err.statusCode = 409;
     throw err;
   }
@@ -334,7 +334,7 @@ const BootcampEnrollmentService = {
     }
 
     const bootcamp = lead.bootcampId ? await BootcampModel.findById(lead.bootcampId) : null;
-    const description = data.description || `${bootcamp?.name || "Bootcamp"} — cash payment`;
+    const description = data.description || `${bootcamp?.name || "Bootcamp"}: cash payment`;
     const now = new Date();
 
     let invoice;
@@ -521,7 +521,7 @@ async function raiseEnrollmentInvoice({ enrolled, hubId, bootcamp, amount, curre
     for (const { child, lead, learner } of enrolled) {
       await BillingModel.createItem({
         invoiceId: invoice.id, learnerId: learner.id, courseId: null,
-        description: enrolled.length > 1 ? `${bootcamp.name} — enrolment (${child.learnerName})` : `${bootcamp.name} — enrolment`,
+        description: enrolled.length > 1 ? `${bootcamp.name}: enrolment (${child.learnerName})` : `${bootcamp.name}: enrolment`,
         quantity: 1, unitAmount: amount, totalAmount: amount, metadata: { leadId: lead.id, bootcampId: bootcamp.id },
       }, trx);
     }
@@ -547,7 +547,7 @@ async function activateLead(leadId, { amount, currency, paidByUserId = null, inv
     await NotificationService.notifyLearner(lead.learnerId, {
       type: "tot_training_on",
       title: "Your training is on",
-      message: `Your payment of ${currency || "KES"} ${amount} has been recorded. Your training is open — sign in and open it as TOT learner.`,
+      message: `Your payment of ${currency || "KES"} ${amount} has been recorded. Your training is open. Sign in and open it as TOT learner.`,
       payload: { invoiceId: invoice.id, invoiceNumber: invoice.invoiceNumber, route: "/learner-portal" },
       dedupeKey: `tot_training_on:${lead.id}`,
     }).catch(() => {});

@@ -470,7 +470,7 @@ export default function ProfilePage() {
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <DetailRow icon={iconMail} label="Login Email" value={email} />
               <p style={{ margin: 0, fontSize: 11.5, color: "#9CA3AF" }}>
-                This is the email you sign in with — it can differ from the school's public contact email above.
+                This is the email you sign in with. It can differ from the school's public contact email above.
               </p>
             </div>
           </Section>

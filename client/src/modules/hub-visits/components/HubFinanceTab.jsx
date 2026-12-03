@@ -119,7 +119,7 @@ export default function HubFinanceTab({ hubId, learners, spaces, readOnly = fals
               onClick={() => setShowGenerateCharges((s) => !s)}
               style={{ padding: "9px 16px", backgroundColor: "transparent", color: "#C2410C", border: "1.5px solid #FED7AA", borderRadius: 10, fontSize: 12.5, fontWeight: 700, fontFamily: "Inter, sans-serif", cursor: "pointer" }}
             >
-              {showGenerateCharges ? "Hide" : `${formatMoney(summary.unbilledAmount)} still unbilled — generate charges`}
+              {showGenerateCharges ? "Hide" : `${formatMoney(summary.unbilledAmount)} still unbilled. Generate charges`}
             </button>
           )}
         </div>
@@ -179,7 +179,7 @@ export default function HubFinanceTab({ hubId, learners, spaces, readOnly = fals
                 : readOnly
                   ? "This hub hasn't logged any visits yet."
                   : hasSpaces
-                    ? "Log a visit each time a learner uses one of this hub's spaces — it's billed automatically as long as their guardian is on file."
+                    ? "Log a visit each time a learner uses one of this hub's spaces. It's billed automatically as long as their guardian is on file."
                     : "Add a space to this hub in Settings → Learning Hubs before you can log a visit."
             }
           />

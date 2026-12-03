@@ -333,7 +333,7 @@ const CHECKS = {
   // A general event with registrations is cancelled, never deleted (the people are kept).
   generalEvent: {
     name: "general_events",
-    alternative: "cancel it instead — everyone registered is told, and their details are kept",
+    alternative: "cancel it instead. Everyone registered is told, and their details are kept",
     uses: (id) => [
       usage("registrations", ["registration", "registrations"], db("general_event_registrations").where({ eventId: id }), { table: "general_event_registrations" }),
     ],
@@ -343,7 +343,7 @@ const CHECKS = {
   // and payments are kept).
   competition: {
     name: "competitions",
-    alternative: "close it instead — its registrations and invoices are kept",
+    alternative: "close it instead. Its registrations and invoices are kept",
     uses: (id) => [
       usage("registrations", ["registration", "registrations"], db("competition_registrations").where({ competitionId: id }), { table: "competition_registrations" }),
     ],
@@ -457,7 +457,7 @@ const UsageService = {
     }
     if (result.inUse) {
       const list = result.usages.map((u) => u.label).join(", ");
-      throw Object.assign(new Error(`${what} is still in use (${list}) — remove or reassign those first.`), {
+      throw Object.assign(new Error(`${what} is still in use (${list}). Remove or reassign those first.`), {
         statusCode: 409, code: "IN_USE", usage: result,
       });
     }

@@ -33,7 +33,7 @@ export default function RuleDialog({ rule = null, onClose }) {
   const course = courses.find((c) => c.id === form.courseId) || null;
   const save = useMentorMutation(
     (body) => (rule ? mentorCheckinsApi.updateRule(rule.id, body) : mentorCheckinsApi.createRule(body)),
-    rule ? "Rule saved — it applies to check-ins set up from now on" : "Rule made — it runs now, and every hour",
+    rule ? "Rule saved. It applies to check-ins set up from now on" : "Rule made. It runs now, and every hour",
     { toastErrors: false },
   );
   const moment = useMemo(() => {
@@ -72,7 +72,7 @@ export default function RuleDialog({ rule = null, onClose }) {
               <option value="">{isLoading ? "Loading…" : "Choose the course…"}</option>
               {courses.map((c) => <option key={c.id} value={c.id}>{c.name} · {c.sessions.length} session{c.sessions.length === 1 ? "" : "s"}{c.onTimetable ? "" : " (no class timetable yet)"}</option>)}
             </select>
-            {rule && <p style={hint}>A rule stays with its course and trigger — make a new rule for another.</p>}
+            {rule && <p style={hint}>A rule stays with its course and trigger. Make a new rule for another.</p>}
           </div>
           {course && (
             <div>
@@ -102,7 +102,7 @@ export default function RuleDialog({ rule = null, onClose }) {
                 </button>
               );
             })}
-            {course && form.trigger === "class" && !course.onTimetable && <p style={{ ...hint, color: "#7A4F00", margin: 0 }}>No class has {course.name} on its timetable yet — the rule waits until one does.</p>}
+            {course && form.trigger === "class" && !course.onTimetable && <p style={{ ...hint, color: "#7A4F00", margin: 0 }}>No class has {course.name} on its timetable yet. The rule waits until one does.</p>}
           </div>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <div style={{ flex: "1 1 180px" }}>
@@ -162,7 +162,7 @@ export default function RuleDialog({ rule = null, onClose }) {
           <div>
             <label htmlFor="ar-template" style={label}>Report template <span style={{ fontWeight: 500, color: T.inkFaint }}>(optional)</span></label>
             <select id="ar-template" value={form.templateId} onChange={(e) => set("templateId")(e.target.value)} style={input}>
-              <option value="">No template — the two written parts only</option>
+              <option value="">No template. The two written parts only</option>
               {templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>
           </div>

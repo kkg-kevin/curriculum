@@ -47,7 +47,7 @@ export default function ReportDetailPage() {
   // Distinct from not-found — a network/server failure shouldn't tell a learner their report
   // doesn't exist when it does.
   if (isError) {
-    return <div style={{ padding: 40, fontFamily: "Inter, sans-serif", color: "#B91C1C" }}>Couldn't load this report — try refreshing the page.</div>;
+    return <div style={{ padding: 40, fontFamily: "Inter, sans-serif", color: "#B91C1C" }}>Couldn't load this report. Try refreshing the page.</div>;
   }
   if (!report) {
     return <div style={{ padding: 40, fontFamily: "Inter, sans-serif", color: "#EF4444" }}>Report not found.</div>;
@@ -69,7 +69,7 @@ export default function ReportDetailPage() {
     try {
       await downloadElementAsPdf(PRINT_DOC_ID, filename, { backgroundColor: "#ffffff" });
     } catch {
-      toast.error("Couldn't generate the PDF — you can still use Print instead.");
+      toast.error("Couldn't generate the PDF. You can still use Print instead.");
     } finally {
       setDownloading(false);
     }

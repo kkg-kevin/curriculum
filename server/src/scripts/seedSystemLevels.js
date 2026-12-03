@@ -9,7 +9,7 @@ const SystemLevelModel = require("../modules/settings/system-levels/system-level
 async function seed() {
   const admin = await db("users").where({ role: "admin" }).orderBy("createdAt", "asc").first();
   if (!admin) {
-    console.error("No admin account exists yet — create one before seeding system levels.");
+    console.error("No admin account exists yet. Create one before seeding system levels.");
     process.exitCode = 1;
     return;
   }

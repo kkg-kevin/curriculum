@@ -103,8 +103,8 @@ export function WorkspaceDraftNote({ status, style }) {
   const text = {
     saving: "Saving draft…",
     saved: `Draft saved${time ? ` · ${time}` : ""}`,
-    error: "Draft not saved yet — retrying",
-    failed: "Draft couldn't be saved — save to keep your work",
+    error: "Draft not saved yet. Retrying",
+    failed: "Draft couldn't be saved. Save to keep your work",
   }[state];
   const color = state === "error" || state === "failed" ? "#B45309" : "#9CA3AF";
   return (

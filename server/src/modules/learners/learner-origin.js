@@ -28,7 +28,7 @@ async function originOf(learner) {
     const bootcamp = await db("bootcamps").where({ id: lead.bootcampId }).first("name");
     const tookDiagnostic = /Diagnostic attempt:/.test(lead.message || "");
     return {
-      via: "website", kind: "bootcamp", title: "Website — bootcamp enrolment", detail: bootcamp?.name || null, at: lead.createdAt,
+      via: "website", kind: "bootcamp", title: "Website. Bootcamp enrolment", detail: bootcamp?.name || null, at: lead.createdAt,
       note: tookDiagnostic ? "Took the website diagnostic before enrolling" : null,
     };
   }
@@ -45,7 +45,7 @@ async function originOf(learner) {
     const website = homeLearning.source === "website";
     return {
       via: website ? "website" : "system", kind: "home_learning",
-      title: addedByParent(homeLearning.placementNotes) ? "Home Learning — added by the parent" : website ? "Website — Home Learning sign-up" : "Home Learning — added by staff",
+      title: addedByParent(homeLearning.placementNotes) ? "Home Learning. Added by the parent" : website ? "Website. Home Learning sign-up" : "Home Learning. Added by staff",
       detail: homeLearning.packageName || null, at: learner.createdAt, note: parentSays(homeLearning.placementNotes),
     };
   }
@@ -61,14 +61,14 @@ async function originOf(learner) {
     const website = club.source === "website";
     return {
       via: website ? "website" : "system", kind: "tech_club",
-      title: addedByParent(club.placementNotes) ? "Tech Club — added by the parent" : website ? "Website — Tech Club sign-up" : "Tech Club — added by staff",
+      title: addedByParent(club.placementNotes) ? "Tech Club. Added by the parent" : website ? "Website. Tech Club sign-up" : "Tech Club. Added by staff",
       detail: club.hubName || null, at: learner.createdAt, note: parentSays(club.placementNotes),
     };
   }
 
   const order = await db("orders").where({ learnerId: learner.id }).orderBy("createdAt").first("orderNumber", "createdAt");
   if (order && Math.abs(new Date(order.createdAt) - new Date(learner.createdAt)) <= SAME_SIGNUP_MS) {
-    return { via: "website", kind: "shop", title: "Website — shop order", detail: order.orderNumber, at: order.createdAt, note: null };
+    return { via: "website", kind: "shop", title: "Website. Shop order", detail: order.orderNumber, at: order.createdAt, note: null };
   }
 
   const created = await db("audit_log")
@@ -78,7 +78,7 @@ async function originOf(learner) {
   const bulk = /bulk-import/.test(created?.path || "");
   return {
     via: "system", kind: bulk ? "import" : "staff",
-    title: bulk ? "Added in the system — spreadsheet import" : "Added in the system",
+    title: bulk ? "Added in the system. Spreadsheet import" : "Added in the system",
     detail: created?.actorName ? `by ${created.actorName}` : null, at: learner.createdAt, note: null,
   };
 }

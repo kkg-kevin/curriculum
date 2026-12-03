@@ -31,12 +31,12 @@ function sendPasswordResetEmail(target, token, expiresAt) {
       ];
   const { html, text } = renderEmail({
     tone: "info", icon: "refresh", eyebrow: "Account security",
-    preview: `Choose a new password — the link is valid for ${validFor()}.`,
+    preview: `Choose a new password. The link is valid for ${validFor()}.`,
     heading: "Reset your password",
     greeting: `Hi ${firstName(recipientName)},`,
     paragraphs,
     button: { label: "Choose a new password", url: appUrl(`/reset-password?token=${token}`) },
-    afterParagraphs: ["If you didn't ask for this, you can ignore this email — the password stays as it is."],
+    afterParagraphs: ["If you didn't ask for this, you can ignore this email. The password stays as it is."],
   });
   return queueMail({
     to, subject: `Reset your ${MAIL_BRAND_NAME} password`, html, text,

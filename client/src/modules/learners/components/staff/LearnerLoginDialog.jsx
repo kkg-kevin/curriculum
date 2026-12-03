@@ -13,7 +13,7 @@ const copy = async (text, what) => {
     await navigator.clipboard.writeText(text);
     toast.success(`${what} copied`);
   } catch {
-    toast.error("Couldn't copy — your browser blocked it");
+    toast.error("Couldn't copy. Your browser blocked it");
   }
 };
 
@@ -97,8 +97,8 @@ export default function LearnerLoginDialog({ learner, onClose }) {
               ) : (
                 <p style={{ margin: 0, padding: "10px 12px", borderRadius: 10, backgroundColor: "#FFFBEB", border: "1px solid #FDE68A", color: "#92400E", fontSize: 13 }}>
                   {shown.hasLogin
-                    ? "This password was set before passwords were kept, so it can't be shown. Set a new one below — it can be shown from then on."
-                    : `${name} has no login of their own yet — set a password below to create it.`}
+                    ? "This password was set before passwords were kept, so it can't be shown. Set a new one below. It can be shown from then on."
+                    : `${name} has no login of their own yet. Set a password below to create it.`}
                 </p>
               )}
               <p style={{ margin: "6px 0 0", fontSize: 11.5, color: T.inkFaint }}>Each time a password is shown it&rsquo;s recorded in the Activity log.</p>

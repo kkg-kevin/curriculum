@@ -149,7 +149,7 @@ async function saveContent(ctx, claim, rawItems, settings) {
   const byId = new Map(files.map((f) => [f.id, f]));
   for (const fid of fileIds) {
     const f = byId.get(fid);
-    if (!f || f.uploadedBy !== ctx.userId || (f.claimId && f.claimId !== claim.id) || f.removedAt) fail("One of the attached files can't be used — upload it again", 409);
+    if (!f || f.uploadedBy !== ctx.userId || (f.claimId && f.claimId !== claim.id) || f.removedAt) fail("One of the attached files can't be used. Upload it again", 409);
   }
   const saved = await ExpenseModel.saveItems(claim.id, claim.ownerAdminId, items);
   const keepFiles = new Set();
@@ -328,7 +328,7 @@ const ExpenseService = {
 
   async update(ctx, id, data) {
     const claim = await loadOwn(ctx, id);
-    if (!R.EDITABLE.has(claim.status)) fail("This claim has been sent — withdraw it first to change it", 409);
+    if (!R.EDITABLE.has(claim.status)) fail("This claim has been sent. Withdraw it first to change it", 409);
     const settings = await settingsFor(ctx.ownerAdminId);
     const hub = await hubFor(ctx, data.hubId);
     const { total } = await saveContent(ctx, claim, data.items, settings);
@@ -358,7 +358,7 @@ const ExpenseService = {
     const items = await ExpenseModel.itemsOf(id);
     if (!items.length) fail("Add at least one expense");
     const unlinked = R.unlinkedLines(await settingsFor(ctx.ownerAdminId), items);
-    if (unlinked.length) fail(`Say what ${unlinked.length === 1 ? `expense ${unlinked[0]} was` : `expenses ${unlinked.join(", ")} were`} for — a record, or "General work"`);
+    if (unlinked.length) fail(`Say what ${unlinked.length === 1 ? `expense ${unlinked[0]} was` : `expenses ${unlinked.join(", ")} were`} for. A record, or "General work"`);
     const supervisor = ctx.teacher ? await activeSupervisor(ctx.teacher) : null;
     const status = R.routeFor({ claimantRole: claim.claimantRole, supervisorId: supervisor?.id });
     const name = await actorName(ctx);
@@ -383,7 +383,7 @@ const ExpenseService = {
       firstSubmittedAt: claim.firstSubmittedAt || now,
       timeline: [...claim.timeline, entry(ctx, name, claim.firstSubmittedAt ? "resubmitted" : "submitted", { amount: total, note: status === "pending_supervisor" ? `Sent to ${nameOf(supervisor)}` : "Sent for approval" })],
     });
-    if (!updated) fail("This claim has just changed — reload it", 409);
+    if (!updated) fail("This claim has just changed. Reload it", 409);
     await Notify.submitted(updated);
     return ExpenseService.get(ctx, id);
   },
@@ -406,7 +406,7 @@ const ExpenseService = {
     const sole = own ? await soleApproverFor(claim) : false;
     const viewer = { userId: ctx.userId, role: ctx.role, canApprove: ctx.canApprove };
     if (!R.canDecide(claim, viewer, { soleApprover: sole })) {
-      fail(own ? "You can't approve your own expense claim — another approver must" : "This claim isn't yours to decide at this stage", 403);
+      fail(own ? "You can't approve your own expense claim. Another approver must" : "This claim isn't yours to decide at this stage", 403);
     }
     const items = await ExpenseModel.itemsOf(id);
     const itemIds = new Set(items.map((i) => i.id));
@@ -419,14 +419,14 @@ const ExpenseService = {
     let patch;
     let event;
     if (decision === "approve") {
-      if (stage === "approved") fail("This claim is already approved — pay it, or send it back", 409);
+      if (stage === "approved") fail("This claim is already approved. Pay it, or send it back", 409);
       const rejectedIds = new Set(lineDecisions.filter((l) => l.rejected).map((l) => l.id));
       const after = items.map((i) => ({ ...i, status: rejectedIds.has(i.id) ? "rejected" : "open" }));
-      if (after.every((i) => i.status === "rejected")) fail("Every expense is turned down — decline the claim instead");
+      if (after.every((i) => i.status === "rejected")) fail("Every expense is turned down. Decline the claim instead");
       await ExpenseModel.setItemDecisions(id, items.map((i) => ({ id: i.id, rejected: rejectedIds.has(i.id), reason: lineDecisions.find((l) => l.id === i.id)?.reason })));
       const { approved } = R.totalsOf(after);
       patch = { ...stamp, status: "approved", approvedAmount: approved, selfApproved: own };
-      event = entry(ctx, name, "approved", { amount: approved, note: [rejectedIds.size ? `${rejectedIds.size} ${rejectedIds.size === 1 ? "expense" : "expenses"} turned down` : null, reason].filter(Boolean).join(" — ") || null });
+      event = entry(ctx, name, "approved", { amount: approved, note: [rejectedIds.size ? `${rejectedIds.size} ${rejectedIds.size === 1 ? "expense" : "expenses"} turned down` : null, reason].filter(Boolean).join(" · ") || null });
     } else if (decision === "return") {
       // Lines marked here tell the claimant which to fix; sending again clears them.
       if (lineDecisions.length) await ExpenseModel.setItemDecisions(id, lineDecisions);
@@ -449,7 +449,7 @@ const ExpenseService = {
     const own = claim.claimantUserId === ctx.userId;
     const sole = own ? await soleApproverFor(claim) : false;
     if (!R.canPay(claim, { userId: ctx.userId, role: ctx.role, canApprove: ctx.canApprove }, { soleApprover: sole })) {
-      fail(!["approved", "partially_paid"].includes(claim.status) ? "Only an approved claim can be paid" : own ? "You can't pay your own expense claim — another approver must" : "Your role can't pay expenses", 403);
+      fail(!["approved", "partially_paid"].includes(claim.status) ? "Only an approved claim can be paid" : own ? "You can't pay your own expense claim. Another approver must" : "Your role can't pay expenses", 403);
     }
     if (R.REFERENCE_REQUIRED.has(method) && !reference) fail(method === "mpesa" ? "Give the M-Pesa transaction code of the payment" : "Give the bank reference of the payment");
     if (paidAt && paidAt > R.kenyaDay()) fail("The payment date can't be in the future");
@@ -470,7 +470,7 @@ const ExpenseService = {
     }, [...claim.timeline, entry(ctx, name, paymentAmount >= remaining ? "paid" : "partially_paid", {
       amount: paymentAmount, note: [paymentMethod, reference, paymentNote].filter(Boolean).join(" · "),
     })]);
-    if (!recorded) fail("This claim has just changed — reload it", 409);
+    if (!recorded) fail("This claim has just changed. Reload it", 409);
     if (recorded.claim.status === "paid") await Notify.paid(recorded.claim);
     else await Notify.partiallyPaid(recorded.claim, { amount: paymentAmount, remaining: recorded.balanceAmount });
     return ExpenseService.get(ctx, id);

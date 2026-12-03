@@ -33,7 +33,7 @@ function MentorCard({ m, onOpen }) {
           {m.badges.slice(0, 3).map((b) => <span key={b.key} style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 9px", borderRadius: 999, background: "#FFF5E1", color: "#7A4F00", fontSize: 11.5, fontWeight: 800 }}><FiAward size={11} /> {b.label}</span>)}
         </div>
       )}
-      <p style={{ margin: 0, fontSize: 12, color: "#6B7280" }}>{[m.courses.slice(0, 3).map((c) => c.course).join(", "), m.places.slice(0, 2).join(" · ")].filter(Boolean).join(" — ")}</p>
+      <p style={{ margin: 0, fontSize: 12, color: "#6B7280" }}>{[m.courses.slice(0, 3).map((c) => c.course).join(", "), m.places.slice(0, 2).join(" · ")].filter(Boolean).join(" · ")}</p>
     </button>
   );
 }
@@ -129,7 +129,7 @@ export default function FindMentorPage() {
     <div style={{ fontFamily: "Inter, sans-serif", display: "flex", flexDirection: "column", gap: 16 }}>
       <div style={{ background: "linear-gradient(135deg, #1a3550 0%, #25476a 45%, #2e7db5 100%)", borderRadius: 20, padding: "24px 28px", color: "#fff" }}>
         <h1 style={{ margin: "0 0 6px", fontSize: 23, fontWeight: 900 }}>Find a mentor</h1>
-        <p style={{ margin: 0, fontSize: 13.5, color: "rgba(255,255,255,0.8)", maxWidth: 640, lineHeight: 1.6 }}>Educators at your children&apos;s learning centres — their verified teaching, what parents say and their quality reviews. Found one you like? Ask for them.</p>
+        <p style={{ margin: 0, fontSize: 13.5, color: "rgba(255,255,255,0.8)", maxWidth: 640, lineHeight: 1.6 }}>Educators at your children&apos;s learning centres. Their verified teaching, what parents say and their quality reviews. Found one you like? Ask for them.</p>
       </div>
       <div style={{ background: "#fff", borderRadius: 12, padding: "12px 14px", display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}>
         <label style={{ flex: "1 1 220px", display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", borderRadius: 9, border: "1.5px solid #E5E7EB", minWidth: 0 }}>

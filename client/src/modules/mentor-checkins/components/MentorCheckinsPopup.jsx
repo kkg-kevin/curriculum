@@ -156,7 +156,7 @@ export default function MentorCheckinsPopup() {
   const { data: hubDue = [], isFetched: hubFetched } = useDueCheckins({ enabled: allowed && !hubClosed });
   const hubShowing = !hubClosed && (!hubFetched || hubDue.length > 0);
   const { data: due = [] } = useMentorDue({ enabled: allowed && !dismissed, refetchInterval: 60_000 });
-  const confirm = useMentorMutation((id) => mentorCheckinsApi.confirm(id), "Thanks — your time is confirmed");
+  const confirm = useMentorMutation((id) => mentorCheckinsApi.confirm(id), "Thanks. Your time is confirmed");
   const [picking, setPicking] = useState(null);
   const navigate = useNavigate();
   const dialogRef = useRef(null);
@@ -193,8 +193,8 @@ export default function MentorCheckinsPopup() {
     ? lead.kind === "approve" ? `Your mentor has written up your check-in about ${kids}` : `You have a check-in about ${kids} with their mentor`
     : lead.kind === "write" ? `Time to write up your check-in with ${lead.parentName}` : `You're meeting ${lead.parentName} about ${kids}`;
   const subheading = parent
-    ? lead.kind === "approve" ? "Read what was discussed and agreed, then approve it — it only takes a minute." : "A one-to-one about how they're doing — their progress, what they enjoy and what's next."
-    : lead.kind === "write" ? "Share how the child is doing and what you agreed — the parent reads it and approves it." : "One family at a time. Have the child's latest report to hand.";
+    ? lead.kind === "approve" ? "Read what was discussed and agreed, then approve it. It only takes a minute." : "A one-to-one about how they're doing. Their progress, what they enjoy and what's next."
+    : lead.kind === "write" ? "Share how the child is doing and what you agreed. The parent reads it and approves it." : "One family at a time. Have the child's latest report to hand.";
 
   return createPortal(
     <div role="presentation" data-signin-popup="" className="mcp-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget && !picking) close(); }} style={{ position: "fixed", inset: 0, zIndex: 10000, background: "rgba(10,22,40,0.62)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, fontFamily: FONT }}>
@@ -241,7 +241,7 @@ export default function MentorCheckinsPopup() {
             <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 210px), 1fr))" }}>
               <Fact icon={FiCalendar} label="When">{longDay(lead.date)}<br /><span style={{ color: BRAND.mid }}>{lead.startTime} – {lead.endTime}</span></Fact>
               <Fact icon={lead.format === "online" ? FiVideo : FiMapPin} label="Where">
-                {lead.format === "online" ? "Online — join from the link" : lead.location || "In person"}
+                {lead.format === "online" ? "Online. Join from the link" : lead.location || "In person"}
                 <br /><span style={{ fontSize: 12.5, fontWeight: 600, color: BRAND.muted }}>{lead.className}{lead.hubName ? ` · ${lead.hubName}` : ""}</span>
               </Fact>
               <div style={{ display: "flex", gap: 10, alignItems: "center", minWidth: 0 }}>
@@ -305,7 +305,7 @@ export default function MentorCheckinsPopup() {
                 })}
                 {rest.length > 3 && (
                   <button type="button" onClick={() => open(base)} style={{ border: "none", background: "none", color: BRAND.mid, fontSize: 13, fontWeight: 800, cursor: "pointer", fontFamily: FONT, padding: 4 }}>
-                    + {rest.length - 3} more — see them all
+                    + {rest.length - 3} more. See them all
                   </button>
                 )}
               </div>

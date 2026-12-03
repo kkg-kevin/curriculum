@@ -23,7 +23,7 @@ function WarningBody({ lead, points }) {
   );
 }
 
-const classLabel = (cls) => (cls ? `${formatClassName(cls)} — ${cls.academicYear}` : null);
+const classLabel = (cls) => (cls ? `${formatClassName(cls)} · ${cls.academicYear}` : null);
 
 const STATUS_LABELS = { active: "Active", inactive: "Inactive", transferred: "Transferred", graduated: "Graduated" };
 const STATUS_STYLES = {
@@ -91,8 +91,8 @@ function EnrollmentRow({ learnerId, learnerName, enrollment, isAdmin, onRequestU
             onChange={(e) => updateLink({ learnerId, hubId: enrollment.id, data: { classId: e.target.value } })}
             style={{ padding: "6px 8px", borderRadius: 8, border: "1.5px solid #E5E7EB", fontSize: 12, fontFamily: "Inter, sans-serif", color: "#374151", flex: 1, minWidth: 140 }}
           >
-            <option value="">— No class —</option>
-            {classes.map((c) => <option key={c.id} value={c.id}>{formatClassName(c)} — {c.academicYear}</option>)}
+            <option value="">No class</option>
+            {classes.map((c) => <option key={c.id} value={c.id}>{formatClassName(c)} · {c.academicYear}</option>)}
           </select>
           <select
             value={enrollment.status}
@@ -115,7 +115,7 @@ function EnrollmentRow({ learnerId, learnerName, enrollment, isAdmin, onRequestU
       {isAdmin && transferOpen && (
         <div style={{ marginTop: 4, paddingTop: 10, borderTop: "1px dashed #E5E7EB", display: "flex", flexDirection: "column", gap: 8 }}>
           <p style={{ margin: 0, fontSize: 11.5, color: "#9CA3AF" }}>
-            Enrolls the learner at the new hub, then ends this enrollment (kept as Transferred) — their history at {enrollment.name} stays, and the move is in their History. To move them into another programme, use Move learner at the top.
+            Enrolls the learner at the new hub, then ends this enrollment (kept as Transferred). Their history at {enrollment.name} stays, and the move is in their History. To move them into another programme, use Move learner at the top.
           </p>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <select
@@ -132,8 +132,8 @@ function EnrollmentRow({ learnerId, learnerName, enrollment, isAdmin, onRequestU
               disabled={!targetHubId}
               style={{ flex: 1, minWidth: 140, padding: "6px 8px", borderRadius: 8, border: "1.5px solid #E5E7EB", fontSize: 12, fontFamily: "Inter, sans-serif", color: "#374151", opacity: targetHubId ? 1 : 0.5 }}
             >
-              <option value="">— Auto-assign class —</option>
-              {targetClasses.map((c) => <option key={c.id} value={c.id}>{formatClassName(c)} — {c.academicYear}</option>)}
+              <option value="">Auto-assign class</option>
+              {targetClasses.map((c) => <option key={c.id} value={c.id}>{formatClassName(c)} · {c.academicYear}</option>)}
             </select>
           </div>
           <div style={{ display: "flex", gap: 8 }}>
@@ -161,7 +161,7 @@ function EnrollmentRow({ learnerId, learnerName, enrollment, isAdmin, onRequestU
             lead={<>{learnerName} will move from <strong>{enrollment.name}</strong> to <strong>{targetHub?.name}</strong>.</>}
             points={[
               <>At {targetHub?.name}: {targetClass ? <>the class <strong>{classLabel(targetClass)}</strong></> : "the hub's first active class (you didn't pick one)"}, a new admission number, and a developmental stage set from their age.</>,
-              <>They leave {enrollment.name}{currentClass ? <> and the class <strong>{currentClass}</strong></> : ""} — that class's courses, assessments and timetable stop showing for them. This enrollment stays on their record as Transferred, with admission number {enrollment.admissionNumber || "—"}.</>,
+              <>They leave {enrollment.name}{currentClass ? <> and the class <strong>{currentClass}</strong></> : ""}. That class's courses, assessments and timetable stop showing for them. This enrollment stays on their record as Transferred, with admission number {enrollment.admissionNumber || "—"}.</>,
               "The move is written to their History, and their marked work, reports and certificates stay on their record.",
             ]}
           />
@@ -178,7 +178,7 @@ function EnrollmentRow({ learnerId, learnerName, enrollment, isAdmin, onRequestU
 
       {!isAdmin && (
         <p style={{ margin: 0, fontSize: 12, color: "#6B7280" }}>
-          {enrollment.class ? `${formatClassName(enrollment.class)} — ${enrollment.class.academicYear}` : "No class assigned yet"}
+          {enrollment.class ? `${formatClassName(enrollment.class)} · ${enrollment.class.academicYear}` : "No class assigned yet"}
         </p>
       )}
     </div>
@@ -230,8 +230,8 @@ function EnrollLearnerControl({ learnerId, enrollments }) {
           disabled={!selectedHubId}
           style={{ flex: 1, minWidth: 140, padding: "8px 10px", borderRadius: 8, border: "1.5px solid #E5E7EB", fontSize: 13, fontFamily: "Inter, sans-serif", color: "#374151", opacity: selectedHubId ? 1 : 0.5 }}
         >
-          <option value="">{isActiveHere ? "Choose the new class…" : "— No class yet —"}</option>
-          {classes.map((c) => <option key={c.id} value={c.id}>{formatClassName(c)} — {c.academicYear}</option>)}
+          <option value="">{isActiveHere ? "Choose the new class…" : "No class yet"}</option>
+          {classes.map((c) => <option key={c.id} value={c.id}>{formatClassName(c)} · {c.academicYear}</option>)}
         </select>
         <button
           type="button"
@@ -282,10 +282,10 @@ export default function LearnerHubsManager({ learnerId, learnerName, enrollments
           <WarningBody
             lead={<>{learnerName} will no longer be enrolled at <strong>{unlinkTarget.name}</strong>.</>}
             points={[
-              <>They leave {classLabel(unlinkTarget.class) ? <>the class <strong>{classLabel(unlinkTarget.class)}</strong></> : "the hub"} — its courses, assessments and timetable stop showing for them.</>,
+              <>They leave {classLabel(unlinkTarget.class) ? <>the class <strong>{classLabel(unlinkTarget.class)}</strong></> : "the hub"}. Its courses, assessments and timetable stop showing for them.</>,
               <>Admission number {unlinkTarget.admissionNumber || "—"} and their developmental stage at this hub are removed; enrolling them again gives a new admission number.</>,
               enrollments.length === 1
-                ? <strong style={{ color: "#B91C1C" }}>This is their only hub — they'll be in no class at all until you enrol them again.</strong>
+                ? <strong style={{ color: "#B91C1C" }}>This is their only hub. They'll be in no class at all until you enrol them again.</strong>
                 : "Their other hub enrolments aren't affected.",
               "Their marked work, reports and certificates stay on their record. To move them to another hub instead, use Transfer.",
             ]}

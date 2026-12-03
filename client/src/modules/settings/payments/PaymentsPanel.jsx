@@ -25,7 +25,7 @@ function Text({ id, title, value, onChange, placeholder, maxLength = 100, help }
 function Secret({ id, title, value, onChange, saved, unreadable }) {
   return (
     <Field label={title} htmlFor={id} warning={unreadable ? "Saved, but this server can no longer read it (its MPESA_SECRETS_KEY changed). Enter it again." : null}>
-      <input id={id} className="stg-input" type="password" value={value} onChange={(e) => onChange(e.target.value)} autoComplete="new-password" placeholder={saved ? "Saved — type to replace" : "Not set"} />
+      <input id={id} className="stg-input" type="password" value={value} onChange={(e) => onChange(e.target.value)} autoComplete="new-password" placeholder={saved ? "Saved. Type to replace" : "Not set"} />
     </Field>
   );
 }

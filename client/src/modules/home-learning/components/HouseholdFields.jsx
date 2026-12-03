@@ -60,7 +60,7 @@ export function HouseholdFields({ values, setValue, packages, currentPackageId, 
     <label style={labelStyle}>Landmark / directions<input style={inputStyle} {...bind("landmark")} /></label>
     <label style={labelStyle}>Google Maps link<input style={inputStyle} type="url" maxLength={2048} placeholder="https://maps.app.goo.gl/…" {...bind("mapUrl")} /></label>
     <div style={{ gridColumn: "1/-1" }}>
-      <PhotoGalleryField label="Location photos (up to 2)" max={2} hint="e.g. the gate, building or a nearby landmark — helps the educator find the home" value={values.locationPhotos || []} onChange={(photos) => setValue("locationPhotos", photos)} />
+      <PhotoGalleryField label="Location photos (up to 2)" max={2} hint="e.g. the gate, building or a nearby landmark. Helps the educator find the home" value={values.locationPhotos || []} onChange={(photos) => setValue("locationPhotos", photos)} />
     </div>
     <label style={{ ...labelStyle, gridColumn: "1/-1" }}>Internal notes<textarea style={{ ...inputStyle, minHeight: 70, resize: "vertical" }} {...bind("notes")} /></label>
   </>;

@@ -159,7 +159,7 @@ export default function EditClassPage() {
       <div style={{ maxWidth: 640, margin: "0 auto" }}>
         {/* Read-only context */}
         <div style={{ backgroundColor: "#F8FAFF", border: "1.5px solid #a8d5ee", borderRadius: 14, padding: "18px 20px", marginBottom: 24 }}>
-          <p style={{ margin: "0 0 14px", fontSize: 12, fontWeight: 700, color: "#6B7280", textTransform: "uppercase", letterSpacing: "0.05em" }}>Class — read only</p>
+          <p style={{ margin: "0 0 14px", fontSize: 12, fontWeight: 700, color: "#6B7280", textTransform: "uppercase", letterSpacing: "0.05em" }}>Class (read only)</p>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
             {[
               { label: "Grade",         value: cls.gradeName },
@@ -215,13 +215,13 @@ export default function EditClassPage() {
             <div style={S.field}>
               <label style={S.label}>Tag</label>
               <input {...register("tag")} style={S.input} className="ec-input" placeholder="e.g. HUB-A-G1 (optional, must be unique)" />
-              <span style={S.hint}>A short code unique to this class instance — lets you tell it apart from same-named classes at other hubs.</span>
+              <span style={S.hint}>A short code unique to this class instance. Lets you tell it apart from same-named classes at other hubs.</span>
               {errors.tag && <span style={S.error}>{errors.tag.message}</span>}
             </div>
 
             <div style={S.field}>
               <label style={S.label}>Stream</label>
-              <input {...register("streamName")} style={S.input} className="ec-input" placeholder="e.g. Blue, A, East — leave blank if this grade has only one class" />
+              <input {...register("streamName")} style={S.input} className="ec-input" placeholder="e.g. Blue, A, East. Leave blank if this grade has only one class" />
               <span style={S.hint}>Required only if this grade already has another class at this school for this year.</span>
               {errors.streamName && <span style={S.error}>{errors.streamName.message}</span>}
             </div>
@@ -236,7 +236,7 @@ export default function EditClassPage() {
                   placeholder={hub?.meetingLink || "https://meet.google.com/abc-defg-hij or https://zoom.us/j/..."}
                 />
                 <span style={S.hint}>
-                  This class's own online room — its educators, learners and parents get it on their Join buttons.
+                  This class's own online room. Its educators, learners and parents get it on their Join buttons.
                   {hub?.meetingLink ? " Leave blank to use the hub's link (shown greyed in the box)." : " Leave blank and this class has no Join button, since the hub has no link either."}
                 </span>
                 {errors.meetingLink && <span style={S.error}>{errors.meetingLink.message}</span>}

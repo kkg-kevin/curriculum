@@ -46,7 +46,7 @@ export default function SettingsPanel() {
       </section>
       <section style={{ ...card, padding: 18, display: "grid", gap: 10, gridTemplateColumns: "100%" }}>
         <h3 style={cardHeading}><FiLink2 size={13} /> What each expense was for</h3>
-        <p style={hint}>Everyone links each expense to what it was spent on — a Home Learning family, a class, a hub, a bootcamp, an event, a QA visit, a mentor session… — and that record's page then lists what was spent on it. Educators only see their own families, classes and visits to choose from.</p>
+        <p style={hint}>Everyone links each expense to what it was spent on (a Home Learning family, a class, a hub, a bootcamp, an event, a QA visit, a mentor session…), and that record's page then lists what was spent on it. Educators only see their own families, classes and visits to choose from.</p>
         <label style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 13.5, fontWeight: 700, color: BRAND.ink }}>
           <input type="checkbox" checked={form.requireLink} onChange={(e) => setForm((f) => ({ ...f, requireLink: e.target.checked }))} style={{ marginTop: 3 }} />
           <span>Every expense must say what it was for before the claim is sent<span style={{ display: "block", fontWeight: 500, fontSize: 12.5, color: BRAND.muted }}>"General work (not one record)" counts as an answer. Drafts can still be saved without it.</span></span>

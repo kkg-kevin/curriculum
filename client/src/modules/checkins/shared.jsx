@@ -84,8 +84,8 @@ export const STATE = {
 
 // The report's three parts, in order.
 export const REPORT_PARTS = [
-  { key: "highs", label: "Highs", help: "What went well — progress, wins, what's working." },
-  { key: "lows", label: "Lows", help: "What didn't — problems, gaps, concerns." },
+  { key: "highs", label: "Highs", help: "What went well. Progress, wins, what's working." },
+  { key: "lows", label: "Lows", help: "What didn't. Problems, gaps, concerns." },
   { key: "resolutions", label: "Resolutions", help: "What was agreed to do about them, and by whom." },
 ];
 

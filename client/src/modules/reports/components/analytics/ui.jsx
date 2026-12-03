@@ -248,7 +248,7 @@ export function Heatmap({ grid }) {
           <div key={d} style={{ display: "flex", alignItems: "center", gap: 2, marginBottom: 2 }}>
             <span style={{ width: 34, fontSize: 11, color: T.muted, flexShrink: 0 }}>{DAYS[d]}</span>
             {grid[d].map((v, h) => (
-              <div key={h} title={`${DAYS[d]} ${String(h).padStart(2, "0")}:00 — ${v} sign-in${v === 1 ? "" : "s"}`} style={{ flex: 1, height: 18, borderRadius: 3, background: shade(v) }} />
+              <div key={h} title={`${DAYS[d]} ${String(h).padStart(2, "0")}:00 · ${v} sign-in${v === 1 ? "" : "s"}`} style={{ flex: 1, height: 18, borderRadius: 3, background: shade(v) }} />
             ))}
           </div>
         ))}

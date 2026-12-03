@@ -198,7 +198,7 @@ export default function AssessmentResultView({
   const hasTeacher = Boolean(submission.overallFeedback?.trim());
   const nextLines = [];
   if (!survey && view.practise.length) nextLines.push(`${audience === "learner" ? "Practise" : "Practising"} ${view.practise[0].name} will help most.`);
-  if (!survey && !view.practise.length && view.percent >= 80) nextLines.push(audience === "learner" ? "Great work — keep it up in your next session." : `Great work — ${v.name} can keep it up in the next session.`);
+  if (!survey && !view.practise.length && view.percent >= 80) nextLines.push(audience === "learner" ? "Great work. Keep it up in your next session." : `Great work. ${v.name} can keep it up in the next session.`);
   if (!nextLines.length) nextLines.push(audience === "learner" ? "Your reports show how this fits with the rest of your work." : `The reports show how this fits with the rest of ${v.name}'s work.`);
 
   const questions = items.length > 0 && (
@@ -322,7 +322,7 @@ export default function AssessmentResultView({
           <span style={{ width: 52, height: 52, borderRadius: 16, display: "grid", placeItems: "center", backgroundColor: T.tint, color: T.navy, flexShrink: 0 }}><FiCheckCircle size={24} /></span>
           <div style={{ minWidth: 0 }}>
             <p style={{ margin: 0, fontSize: 22, fontWeight: 900, color: T.navy }}>Answers recorded</p>
-            <p style={{ margin: "4px 0 0", fontSize: 14, color: T.muted }}>Sent {markedOn}. A survey isn&rsquo;t marked — thank you for sharing.</p>
+            <p style={{ margin: "4px 0 0", fontSize: 14, color: T.muted }}>Sent {markedOn}. A survey isn&rsquo;t marked. Thank you for sharing.</p>
           </div>
         </div>
         <div className="rv-col">{questions}{handedIn}</div>
@@ -357,11 +357,11 @@ export default function AssessmentResultView({
           <div className="rv-pair rv-o3">
             <div style={card}>
               <CardTitle icon={<FiStar size={16} />}>Doing well</CardTitle>
-              <GlanceList items={view.strengths} color="#2e7db5" empty={`Nothing stands out yet — keep going and ${v.their} strengths will show here.`} />
+              <GlanceList items={view.strengths} color="#2e7db5" empty={`Nothing stands out yet. Keep going and ${v.their} strengths will show here.`} />
             </div>
             <div style={card}>
               <CardTitle icon={<FiTarget size={16} />} color="#9A6300">To practise next</CardTitle>
-              <GlanceList items={view.practise} color="#feb139" empty="Nothing below halfway — nice work. Keep practising to stay sharp." />
+              <GlanceList items={view.practise} color="#feb139" empty="Nothing below halfway. Nice work. Keep practising to stay sharp." />
             </div>
           </div>
         )}

@@ -150,7 +150,7 @@ async function assertUniqueName(name, ownerAdminId, excludeId = null) {
   );
   if (clash) {
     const err = new Error(
-      `A curriculum named "${clash.name}" already exists — please choose a different name.`
+      `A curriculum named "${clash.name}" already exists. Please choose a different name.`
     );
     err.statusCode = 409;
     throw err;

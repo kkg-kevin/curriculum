@@ -38,7 +38,7 @@ function ReplyBox({ visit, canReply }) {
       </div>
       {canReply && editing ? (
         <div style={{ display: "grid", gap: 10, gridTemplateColumns: "100%" }}>
-          <p style={{ ...hint, margin: 0 }}>Your reviewer and supervisor read this — thank them, add context, or say what you&apos;ll do next.</p>
+          <p style={{ ...hint, margin: 0 }}>Your reviewer and supervisor read this. Thank them, add context, or say what you&apos;ll do next.</p>
           <RichTextEditor value={text} onChange={setText} minHeight={100} maxHeight={300} />
           <div className="qa-actions" style={{ display: "flex", gap: 8, justifyContent: "flex-end", flexWrap: "wrap" }}>
             {visit.reply && <button type="button" className="ci-btn" onClick={() => { setEditing(false); setText(visit.reply); }} style={btn("secondary")}>Cancel</button>}
@@ -142,7 +142,7 @@ export default function VisitPage() {
   const [editingReport, setEditingReport] = useState(false);
   const [changing, setChanging] = useState(false);
   const [handingOver, setHandingOver] = useState(false);
-  const save = useQaMutation((body) => qaApi.saveReview(id, body), (r, body) => (body.submit && !editingReport ? `Report sent to ${r.teacherName}` : editingReport ? "Report updated" : "Review saved — finish it any time"));
+  const save = useQaMutation((body) => qaApi.saveReview(id, body), (r, body) => (body.submit && !editingReport ? `Report sent to ${r.teacherName}` : editingReport ? "Report updated" : "Review saved. Finish it any time"));
   const cancel = useQaMutation(() => qaApi.cancelVisit(id), "Visit cancelled");
   const remind = useQaMutation(() => qaApi.remindReviewer(id), (r) => (r.alreadyToday ? "Already reminded today" : `${visit?.reviewerName || "The reviewer"} has been reminded`));
 
@@ -224,7 +224,7 @@ export default function VisitPage() {
           <div style={{ minWidth: 0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
               <h1 className="qa-title" style={{ margin: 0, fontSize: 20, fontWeight: 900, color: T.ink, minWidth: 0 }}>
-                {isEducator ? `QA visit — ${formatDate(visit.scheduledDate)}` : isReviewer ? <Link to={educatorPagePath(user?.role, visit.teacherId)} style={{ color: "inherit", textDecoration: "none" }}>{visit.teacherName}</Link> : visit.teacherName}
+                {isEducator ? `QA visit: ${formatDate(visit.scheduledDate)}` : isReviewer ? <Link to={educatorPagePath(user?.role, visit.teacherId)} style={{ color: "inherit", textDecoration: "none" }}>{visit.teacherName}</Link> : visit.teacherName}
               </h1>
               {isReviewer
                 ? <StatePill state={workState} label={workState === "overdue" && visit.daysLate ? `Overdue · ${lateText(visit.daysLate)}` : undefined} />

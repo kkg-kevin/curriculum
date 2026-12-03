@@ -71,7 +71,7 @@ export default function AssessmentsTab({ data, links, isHub }) {
         total={data.overdueCount}
         filename="missed-work.csv"
         initialSort={{ key: "daysOverdue", dir: "desc" }}
-        empty={h.withoutDueDate ? "Nothing missed — but work without a due date can never count as missed." : "Nothing missed in this period."}
+        empty={h.withoutDueDate ? "Nothing missed, but work without a due date can never count as missed." : "Nothing missed in this period."}
       />
 
       <DataTable title="By class" columns={[

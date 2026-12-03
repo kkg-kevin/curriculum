@@ -66,10 +66,10 @@ function attentionItems(children, billing) {
       items.push({ key: `${child.id}-overdue`, tone: "red", icon: <FiClipboard />, text: `${child.firstName} has ${plural(child.work.overdueCount, "piece")} of work past the due date`, to: childPath(child.id) });
     }
     child.diagnosticsWaiting.forEach((d) => {
-      items.push({ key: `${child.id}-${d.issueId}`, tone: "amber", icon: <FiAlertCircle />, text: `${child.firstName} hasn't taken the placement test "${d.name}" yet — they do it on their own login`, to: childPath(child.id, "/login") });
+      items.push({ key: `${child.id}-${d.issueId}`, tone: "amber", icon: <FiAlertCircle />, text: `${child.firstName} hasn't taken the placement test "${d.name}" yet. They do it on their own login`, to: childPath(child.id, "/login") });
     });
     if (!child.hasOwnLogin) {
-      items.push({ key: `${child.id}-login`, tone: "blue", icon: <FiKey />, text: `${child.firstName} has no login of their own yet — set one up so they can do their work`, to: childPath(child.id, "/login") });
+      items.push({ key: `${child.id}-login`, tone: "blue", icon: <FiKey />, text: `${child.firstName} has no login of their own yet. Set one up so they can do their work`, to: childPath(child.id, "/login") });
     }
   });
   if (billing?.next) {
@@ -128,7 +128,7 @@ function ChildCard({ child, index, ranking }) {
             {child.work.overdueCount > 0 && <span style={{ color: "#B91C1C" }}> · {child.work.overdueCount} overdue</span>}
           </Fact>
           <Fact icon={<FiCheckCircle />} label="Latest result">
-            {result ? `${result.name}${result.percent != null ? ` — ${result.percent}%` : ""}` : "None yet"}
+            {result ? `${result.name}${result.percent != null ? ` · ${result.percent}%` : ""}` : "None yet"}
           </Fact>
           <Fact icon={<FiCalendar />} label="Next session">
             {child.nextSession

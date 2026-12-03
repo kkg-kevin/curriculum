@@ -77,7 +77,7 @@ export default function BootcampParticipants({ bootcamp }) {
       await navigator.clipboard.writeText(emails.join(", "));
       toast.success(`${emails.length} parent email${emails.length === 1 ? "" : "s"} copied`);
     } catch {
-      toast.error("Couldn't copy — your browser blocked it");
+      toast.error("Couldn't copy. Your browser blocked it");
     }
   };
   const fileBase = `${bootcamp.name.replace(/[^\w-]+/g, "-").replace(/-+/g, "-")}${series ? "-all-runs" : ""}`;
@@ -101,7 +101,7 @@ export default function BootcampParticipants({ bootcamp }) {
         <div>
           <h3 style={{ margin: "0 0 4px", fontSize: 13, fontWeight: 600, color: "#38aae1", textTransform: "uppercase", letterSpacing: "0.05em", display: "inline-flex", alignItems: "center", gap: 6 }}><FiUsers size={13} /> Learners &amp; parents</h3>
           <p style={{ margin: 0, fontSize: 13, color: "#6B7280" }}>
-            {isLoading ? "Loading…" : `${participants.length} learner${participants.length === 1 ? "" : "s"} from ${familyCount} famil${familyCount === 1 ? "y" : "ies"}${series ? ` across ${data?.runs?.length || runs.length} runs` : ""} — reach out to them when it runs again.`}
+            {isLoading ? "Loading…" : `${participants.length} learner${participants.length === 1 ? "" : "s"} from ${familyCount} famil${familyCount === 1 ? "y" : "ies"}${series ? ` across ${data?.runs?.length || runs.length} runs` : ""}. Reach out to them when it runs again.`}
           </p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

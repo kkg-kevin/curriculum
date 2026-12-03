@@ -156,7 +156,7 @@ export default function DashboardPage() {
 
   const recentActivity = [
     ...teachers.map((t) => ({ id: `t-${t.id}`, initials: `${t.firstName?.[0] || ""}${t.lastName?.[0] || ""}`.toUpperCase(), photo: t.photo, name: `${t.firstName} ${t.lastName}`, sub: "Educator added", createdAt: t.createdAt })),
-    ...learners.map((l) => ({ id: `l-${l.id}`, initials: `${l.firstName?.[0] || ""}${l.lastName?.[0] || ""}`.toUpperCase(), photo: l.photo, name: `${l.firstName} ${l.lastName}`, sub: `Enrolled — ${classesMap[l.classId]?.gradeName || "No class"}`, createdAt: l.createdAt })),
+    ...learners.map((l) => ({ id: `l-${l.id}`, initials: `${l.firstName?.[0] || ""}${l.lastName?.[0] || ""}`.toUpperCase(), photo: l.photo, name: `${l.firstName} ${l.lastName}`, sub: `Enrolled: ${classesMap[l.classId]?.gradeName || "No class"}`, createdAt: l.createdAt })),
   ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
 
   if (!schoolLoading && !school) {
@@ -233,7 +233,7 @@ export default function DashboardPage() {
             {learnersMissingGuardianEmail.length > 0 && (
               <AttentionItem
                 icon={<FiMail size={15} strokeWidth={2} />}
-                text={`${learnersMissingGuardianEmail.length} learner${learnersMissingGuardianEmail.length === 1 ? "" : "s"} missing a guardian email — they won't be able to access the learner portal`}
+                text={`${learnersMissingGuardianEmail.length} learner${learnersMissingGuardianEmail.length === 1 ? "" : "s"} missing a guardian email. They won't be able to access the learner portal`}
                 actionLabel="Review"
                 onAction={() => navigate(learnersListPath("school", school.id))}
               />
@@ -351,7 +351,7 @@ export default function DashboardPage() {
                     </div>
                   )}
                   <div>
-                    <p style={{ margin: 0, fontSize: 12.5 }}><span style={{ fontWeight: 700, color: T.ink }}>{a.name}</span> {a.sub.startsWith("Enrolled") ? `— ${a.sub.replace("Enrolled — ", "enrolled — ")}` : `— ${a.sub}`}</p>
+                    <p style={{ margin: 0, fontSize: 12.5 }}><span style={{ fontWeight: 700, color: T.ink }}>{a.name}</span> {a.sub.startsWith("Enrolled") ? `· ${a.sub.replace("Enrolled: ", "enrolled: ")}` : `· ${a.sub}`}</p>
                     <p style={{ margin: "1px 0 0", fontSize: 11, color: T.inkFaint }}>{timeAgo(a.createdAt)}</p>
                   </div>
                 </div>

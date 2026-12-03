@@ -122,7 +122,7 @@ export default function CompetenciesTabContent({ competencies, isLoading, learne
         {isLoading ? (
           <p style={{ margin: 0, fontSize: 13, color: T.inkFaint, textAlign: "center", padding: "20px 0" }}>Loading…</p>
         ) : (competencies || []).length === 0 ? (
-          <EmptyState icon={FiGrid}>No skills to show yet — they appear once your curriculum adds them.</EmptyState>
+          <EmptyState icon={FiGrid}>No skills to show yet. They appear once your curriculum adds them.</EmptyState>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {competencies.map((c, i) => (

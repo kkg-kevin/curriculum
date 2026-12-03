@@ -18,7 +18,7 @@ const router = express.Router();
 async function guard(req, res, next) {
   try {
     if (settings.callbackIps && !settings.callbackIps.includes(String(req.ip || "").replace(/^::ffff:/, ""))) {
-      console.warn(`[mpesa] callback from ${req.ip}, which isn't on MPESA_CALLBACK_IPS — refused`);
+      console.warn(`[mpesa] callback from ${req.ip}, which isn't on MPESA_CALLBACK_IPS, refused`);
       return res.status(404).json({ success: false, message: "Not found" });
     }
     const account = await MpesaAccounts.byCallbackToken(req.params.token);

@@ -26,7 +26,7 @@ import { T, KID, cardStyle, EmptyState, KidHeading } from "./profile/theme";
 const STATUS = {
   not_started: { label: "Not started", color: T.inkMuted, bg: "#F3F4F6", border: "#E5E7EB" },
   in_progress: { label: "Being worked on", color: "#B45309", bg: "#FFFBEB", border: "#FDE68A" },
-  submitted: { label: "Handed in — waiting to be marked", color: T.accent, bg: T.tintBg, border: T.tintBorder },
+  submitted: { label: "Handed in. Waiting to be marked", color: T.accent, bg: T.tintBg, border: T.tintBorder },
   graded: { label: "Marked", color: "#047857", bg: "#ECFDF5", border: "#A7F3D0" },
 };
 
@@ -56,7 +56,7 @@ export default function ProjectsOverview({ classId, staffLearnerId, learner }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div style={{ ...cardStyle(), padding: "20px 22px" }}>
-        <KidHeading icon={FiTool} tone={KID.sky} sub={you ? "Everything you've built — what each project asked, what you handed in and what your teacher said." : `Everything ${name} has built — what each project asked, what was handed in and the educator's feedback.`}>
+        <KidHeading icon={FiTool} tone={KID.sky} sub={you ? "Everything you've built. What each project asked, what you handed in and what your teacher said." : `Everything ${name} has built. What each project asked, what was handed in and the educator's feedback.`}>
           {you ? "My projects" : "Projects"}
         </KidHeading>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12 }}>
@@ -68,7 +68,7 @@ export default function ProjectsOverview({ classId, staffLearnerId, learner }) {
 
       {projects.length === 0 ? (
         <div style={{ ...cardStyle(), padding: "12px 24px" }}>
-          <EmptyState icon={FiTool}>{you ? "No projects yet — when your teacher gives you one, it shows up here." : `No projects yet — once ${name} is given one, it shows up here.`}</EmptyState>
+          <EmptyState icon={FiTool}>{you ? "No projects yet. When your teacher gives you one, it shows up here." : `No projects yet. Once ${name} is given one, it shows up here.`}</EmptyState>
         </div>
       ) : projects.map((row) => (
         <ProjectCard key={row.issue.id} row={row} learner={learner} audience={audience} staff={!!staffLearnerId}
@@ -131,7 +131,7 @@ function ProjectCard({ row, learner, audience, staff, open, onToggle }) {
           {!graded && submission.status !== "submitted" && (
             <p style={{ margin: 0, fontSize: 13.5, color: T.inkMuted }}>
               {submission.status === "in_progress"
-                ? (audience === "learner" ? "You've started — hand it in when it's ready, and your teacher's feedback appears here." : "Started — the feedback appears here once it's handed in and marked.")
+                ? (audience === "learner" ? "You've started. Hand it in when it's ready, and your teacher's feedback appears here." : "Started. The feedback appears here once it's handed in and marked.")
                 : "Not started yet."}
             </p>
           )}
@@ -165,7 +165,7 @@ function ProjectBrief({ assessment }) {
           <ul style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 4 }}>
             {deliverables.map((d) => (
               <li key={d.id} style={{ fontSize: 13.5, color: T.ink }}>
-                <strong>{d.name}</strong>{d.description ? <span style={{ color: T.inkMuted }}> — {d.description}</span> : null}
+                <strong>{d.name}</strong>{d.description ? <span style={{ color: T.inkMuted }}> · {d.description}</span> : null}
               </li>
             ))}
           </ul>
@@ -176,7 +176,7 @@ function ProjectBrief({ assessment }) {
           <ol style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 4 }}>
             {milestones.map((m) => (
               <li key={m.id} style={{ fontSize: 13.5, color: T.ink }}>
-                <strong>{m.name}</strong>{m.description ? <span style={{ color: T.inkMuted }}> — {m.description}</span> : null}
+                <strong>{m.name}</strong>{m.description ? <span style={{ color: T.inkMuted }}> · {m.description}</span> : null}
               </li>
             ))}
           </ol>

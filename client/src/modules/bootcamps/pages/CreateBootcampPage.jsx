@@ -420,7 +420,7 @@ export default function CreateBootcampPage() {
               </div>
               <span style={S.hint}>
                 {audience === "educators"
-                  ? "Training of trainers: educators learn on a TOT curriculum while they teach. Enrol them from the educator's page (Training (TOT)) — families can't sign children up for it on the website."
+                  ? "Training of trainers: educators learn on a TOT curriculum while they teach. Enrol them from the educator's page (Training (TOT)). Families can't sign children up for it on the website."
                   : "For the children and young people you teach."}
               </span>
             </div>
@@ -457,7 +457,7 @@ export default function CreateBootcampPage() {
                     width="260px"
                     height="162px"
                     cropAspect={16 / 10}
-                    guide="A landscape photo of the bootcamp (learners building, the venue) works best — at least 1200 × 750 px. You can crop it to the website's shape."
+                    guide="A landscape photo of the bootcamp (learners building, the venue) works best. At least 1200 × 750 px. You can crop it to the website's shape."
                   />
                 )}
               />
@@ -486,7 +486,7 @@ export default function CreateBootcampPage() {
             <div style={S.field}>
               <label style={S.label}>Curriculum</label>
               <select {...register("curriculumId")} style={S.select}>
-                <option value="">Standalone — not linked to a curriculum</option>
+                <option value="">Standalone. Not linked to a curriculum</option>
                 {curriculaForAudience.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
               <span style={S.hint}>

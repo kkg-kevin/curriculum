@@ -180,7 +180,7 @@ export function usePublicToken() {
 export function useRegeneratePublicToken() {
   return useMutation({
     mutationFn: learnerApi.regeneratePublicToken,
-    onSuccess: () => toast.success("Share link regenerated — the old QR code no longer works"),
+    onSuccess: () => toast.success("Share link regenerated. The old QR code no longer works"),
     onError: (err) => toast.error(err.response?.data?.message || err.message || "Failed to regenerate share link"),
   });
 }

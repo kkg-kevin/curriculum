@@ -66,7 +66,7 @@ function SpecListEditor({ items, onChange }) {
       {items.map((s, i) => (
         <div key={i} className="stg-ind-row" style={{ marginBottom: 0 }}>
           <span style={{ flex: 1, fontSize: "12.5px", color: "#374151" }}>
-            <strong>{s.label}</strong>{" — "}{s.value}
+            <strong>{s.label}</strong>{" · "}{s.value}
           </span>
           <button type="button" className="stg-ind-x" onClick={() => onChange(items.filter((_, j) => j !== i))}>
             <FiX size={14} />
@@ -111,8 +111,7 @@ function SellingSection({ form, setField }) {
         <span>
           <span style={{ fontSize: "13px", fontWeight: 700, color: "#111827" }}>For sale on the website</span>
           <span style={{ display: "block", fontSize: "11.5px", color: "#9CA3AF", marginTop: "1px" }}>
-            Appears in the public Store (africa.digifunzi.com/store). Off = internal catalog only —
-            Projects can still link it.
+            Appears in the public Store (africa.digifunzi.com/store). Off = internal catalog only. Projects can still link it.
           </span>
         </span>
       </label>
@@ -123,7 +122,7 @@ function SellingSection({ form, setField }) {
             <div>
               <Label>Store category</Label>
               <select className="stg-input" value={form.storeCategory || ""} onChange={(e) => setField("storeCategory", e.target.value || null)}>
-                <option value="">— pick one —</option>
+                <option value="">Pick one</option>
                 {Object.entries(STORE_CATEGORY_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select>
             </div>
@@ -179,7 +178,7 @@ function SellingSection({ form, setField }) {
 
           <p style={{ margin: 0, fontSize: "11px", color: "#9CA3AF", lineHeight: 1.5 }}>
             The Store also shows this item&rsquo;s <strong>Image</strong> and <strong>Description</strong> above.
-            &ldquo;Enquire to buy&rdquo; sends a lead to Enquiries — there&rsquo;s no online checkout.
+            &ldquo;Enquire to buy&rdquo; sends a lead to Enquiries. There&rsquo;s no online checkout.
           </p>
         </div>
       )}
@@ -195,7 +194,7 @@ function InvoicingSection({ form, setField }) {
     <div style={{ borderTop: "1px solid #F3F4F6", paddingTop: "16px", marginTop: "4px" }}>
       <p style={{ margin: "0 0 2px", fontSize: "13px", fontWeight: 700, color: "#111827" }}>Invoicing</p>
       <p style={{ margin: "0 0 12px", fontSize: "11.5px", color: "#9CA3AF" }}>
-        Optional — offer this item on the invoice form. A blank invoice price uses the website price, if there is one.
+        Optional: offer this item on the invoice form. A blank invoice price uses the website price, if there is one.
       </p>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
         <div>
@@ -315,7 +314,7 @@ function GoodsItemModal({ editTarget, onClose }) {
   return (
     <Modal
       title={editTarget ? "Edit Goods Item" : "Add Goods Item"}
-      subtitle="Physical item — Courses and Projects link materials from here; flip it &ldquo;for sale&rdquo; to show it in the website Store"
+      subtitle="Physical item. Courses and Projects link materials from here; flip it &ldquo;for sale&rdquo; to show it in the website Store"
       onClose={onClose}
       footer={<>
         <button type="button" className="stg-btn-secondary" onClick={onClose}>Cancel</button>
@@ -474,7 +473,7 @@ export default function GoodsPanel() {
           </div>
           <p style={{ margin: "0 0 6px", fontSize: "16px", fontWeight: "800", color: "#374151" }}>No goods yet</p>
           <p style={{ margin: "0 0 20px", fontSize: "13px", color: "#9CA3AF", maxWidth: "360px", marginInline: "auto", lineHeight: "1.6" }}>
-            Define robots, components, consumables, and tools here so Courses and Projects can pull materials from a shared catalog — and flip any item &ldquo;for sale&rdquo; to list it in the website Store.
+            Define robots, components, consumables, and tools here so Courses and Projects can pull materials from a shared catalog, and flip any item &ldquo;for sale&rdquo; to list it in the website Store.
           </p>
           <button type="button" className="stg-btn-primary" onClick={() => { setEditTarget(null); setModalOpen(true); }}>
             + Add Goods Item

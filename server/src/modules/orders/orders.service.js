@@ -109,20 +109,20 @@ async function resolveLines(ownerAdminId, lines) {
     if (line.type === "store_item") {
       const item = goodById.get(line.id);
       if (!item) fail("Something in your cart is no longer sold. Please remove it and try again.", 409);
-      if (item.priceAmount == null) fail(`${item.name} has no price yet — please enquire about it instead.`, 409);
+      if (item.priceAmount == null) fail(`${item.name} has no price yet. Please enquire about it instead.`, 409);
       if (item.stockStatus === "coming_soon") fail(`${item.name} isn't available yet.`, 409);
       const unit = money(item.priceAmount);
       out.push({ kind: "store_item", refId: item.id, name: item.name, image: item.image || null, unitPrice: unit, quantity: line.quantity, lineTotal: money(unit * line.quantity), currency: item.priceCurrency || "KES" });
     } else {
       const project = projectById.get(line.id);
       if (!project) fail("A project in your cart is no longer sold. Please remove it and try again.", 409);
-      if (project.priceAmount == null) fail(`${project.name} has no price yet — please enquire about it instead.`, 409);
+      if (project.priceAmount == null) fail(`${project.name} has no price yet. Please enquire about it instead.`, 409);
       const unit = money(project.priceAmount);
       out.push({ kind: "project", refId: project.id, name: project.name, image: project.coverImage || null, unitPrice: unit, quantity: 1, lineTotal: unit, currency: project.priceCurrency || "KES" });
       if (line.withKit) {
         if (project.kitPriceAmount == null) fail(`${project.name} isn't sold with a kit.`, 409);
         const kit = money(project.kitPriceAmount);
-        out.push({ kind: "project_kit", refId: project.id, name: `${project.name} — materials kit`, image: project.coverImage || null, unitPrice: kit, quantity: 1, lineTotal: kit, currency: project.priceCurrency || "KES" });
+        out.push({ kind: "project_kit", refId: project.id, name: `${project.name} (materials kit)`, image: project.coverImage || null, unitPrice: kit, quantity: 1, lineTotal: kit, currency: project.priceCurrency || "KES" });
       }
     }
   }
@@ -250,11 +250,11 @@ const OrdersService = {
     const hubs = options.pickup.enabled ? await pickupHubs(ownerAdminId) : [];
     if (hasPhysical) {
       if (method === "pickup") {
-        if (!options.pickup.enabled || !hubs.length) fail("Collecting from a hub isn't available right now — choose delivery.");
+        if (!options.pickup.enabled || !hubs.length) fail("Collecting from a hub isn't available right now. Choose delivery.");
         if (!hubs.some((h) => h.id === f.hubId)) fail("Choose the hub you'll collect your order from.");
         pickupHubId = f.hubId;
       } else if (method === "delivery") {
-        if (!options.delivery.enabled) fail("Delivery isn't available right now — choose to collect from a hub.");
+        if (!options.delivery.enabled) fail("Delivery isn't available right now. Choose to collect from a hub.");
         if (!f.address || !f.town || !f.county) fail("Enter the delivery address, town and county.");
         deliveryFee = money(options.delivery.fee);
       } else {
@@ -267,7 +267,7 @@ const OrdersService = {
     // Projects need a parent login and a child to give them to.
     let existingParent = null;
     if (hasProjects) {
-      if (!data.parentPassword) fail("Choose a password for your parent account — you'll use it to follow your child's projects.");
+      if (!data.parentPassword) fail("Choose a password for your parent account. You'll use it to follow your child's projects.");
       if (!data.child) fail("Tell us which child the projects are for.");
       existingParent = await parentLoginFor(data.customer.email, data.parentPassword);
     }
@@ -359,7 +359,7 @@ const OrdersService = {
     await NotificationService._notify(order.ownerAdminId, {
       type: "store_order_placed",
       title: "New website order",
-      message: `${order.customerName} ordered ${items.length} ${items.length === 1 ? "item" : "items"} (${formatKes(total, currency)}) — ${order.orderNumber}. It shows as paid once the money is in.`,
+      message: `${order.customerName} ordered ${items.length} ${items.length === 1 ? "item" : "items"} (${formatKes(total, currency)}): ${order.orderNumber}. It shows as paid once the money is in.`,
       payload: { route: `/billing?tab=orders&order=${order.id}` },
       dedupeKey: `store_order_placed:${order.id}`,
       ownerAdminId: order.ownerAdminId,
@@ -396,7 +396,7 @@ const OrdersService = {
       type: "store_order_paid",
       title: "Website order paid",
       message: physical
-        ? `${order.orderNumber} (${order.customerName}) is paid — ready to prepare for ${order.fulfilment === "pickup" ? "pickup" : "delivery"}.`
+        ? `${order.orderNumber} (${order.customerName}) is paid. Ready to prepare for ${order.fulfilment === "pickup" ? "pickup" : "delivery"}.`
         : `${order.orderNumber} (${order.customerName}) is paid and the projects are in the child's account.`,
       payload: { route: `/billing?tab=orders&order=${order.id}` },
       dedupeKey: `store_order_paid:${order.id}`,

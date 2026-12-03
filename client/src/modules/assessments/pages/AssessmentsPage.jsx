@@ -364,7 +364,7 @@ export default function AssessmentsPage() {
 
   const createFolder = useAssessmentFolderMutation(assessmentApi.createFolder, (folder) => `Folder “${folder.name}” created`, "Could not create the folder");
   const updateFolder = useAssessmentFolderMutation(({ id, data: changes }) => assessmentApi.updateFolder(id, changes), "Folder saved", "Could not save the folder");
-  const deleteFolder = useAssessmentFolderMutation(assessmentApi.deleteFolder, "Folder deleted — its assessments are still in Assessments", "Could not delete the folder");
+  const deleteFolder = useAssessmentFolderMutation(assessmentApi.deleteFolder, "Folder deleted. Its assessments are still in Assessments", "Could not delete the folder");
   const addToFolder = useAssessmentFolderMutation(({ id, assessmentIds }) => assessmentApi.addAssessmentsToFolder(id, assessmentIds), ({ moved }) => `${moved} assessment${moved === 1 ? "" : "s"} added`, "Could not add the assessments");
   const moveAssessment = useAssessmentFolderMutation(
     ({ assessment, folderId }) => (folderId ? assessmentApi.addAssessmentsToFolder(folderId, [assessment.id]) : assessmentApi.removeAssessmentFromFolder(assessment.folderId, assessment.id)),
@@ -416,7 +416,7 @@ export default function AssessmentsPage() {
               Assessments
             </h1>
             <p style={{ margin: 0, fontSize: "13px", color: "rgba(255,255,255,0.72)", lineHeight: "1.5", maxWidth: "480px" }}>
-              Create and manage assessments — quizzes, assignments, projects, and teacher observations — and group them into folders.
+              Create and manage assessments (quizzes, assignments, projects and teacher observations) and group them into folders.
             </p>
           </div>
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
@@ -550,7 +550,7 @@ export default function AssessmentsPage() {
           <button type="button" onClick={() => setDialog({ kind: "add", folder: openFolder })} style={{ ...outlineBtn, backgroundColor: "#25476a", color: "#fff", borderColor: "#25476a" }}><FiPlus size={14} /> Add assessments</button>
         </div>
       ) : visibleAssessments.length === 0 && visibleDrafts.length === 0 && showFolders && folders.length > 0 && !typeFilter ? (
-        <p style={{ margin: "4px 0 0", fontSize: "13px", color: "#9CA3AF", textAlign: "center" }}>Every assessment is in a folder — open one above.</p>
+        <p style={{ margin: "4px 0 0", fontSize: "13px", color: "#9CA3AF", textAlign: "center" }}>Every assessment is in a folder. Open one above.</p>
       ) : visibleAssessments.length === 0 && visibleDrafts.length === 0 ? (
         <div style={{ textAlign: "center", padding: "48px 24px", backgroundColor: "#fff", borderRadius: "16px", border: "1.5px solid #E5E7EB", color: "#9CA3AF", fontSize: "14px" }}>
           {onlyDrafts && !search
@@ -625,7 +625,7 @@ export default function AssessmentsPage() {
       <ConfirmDialog
         isOpen={dialog?.kind === "delete"}
         title="Delete folder"
-        message={dialog?.kind === "delete" ? `Delete the folder “${dialog.folder.name}”? Its ${dialog.folder.itemCount} assessment${dialog.folder.itemCount === 1 ? "" : "s"} won't be deleted — they'll show in Assessments outside any folder.` : ""}
+        message={dialog?.kind === "delete" ? `Delete the folder “${dialog.folder.name}”? Its ${dialog.folder.itemCount} assessment${dialog.folder.itemCount === 1 ? "" : "s"} won't be deleted. They'll show in Assessments outside any folder.` : ""}
         confirmLabel="Delete folder"
         cancelLabel="Cancel"
         variant="danger"

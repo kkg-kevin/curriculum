@@ -61,12 +61,12 @@ export default function TechClubsPage() {
   const mutation = (mutationFn, success, failure) => ({ mutationFn, onSuccess: (data) => { refresh(); toast.success(typeof success === "function" ? success(data) : success); }, onError: (error) => toast.error(errorMessage(error, failure)) });
   const updateMutation = useMutation(mutation(({ id, data }) => techClubApi.updateMembership(id, data), "Membership updated", "Could not update membership"));
   const placeMutation = useMutation(mutation(({ id, learnerId, classId }) => techClubApi.placeChild(id, learnerId, classId), "Child placed", "Could not place child"));
-  const removeMutation = useMutation(mutation(({ id, learnerId }) => techClubApi.removeChild(id, learnerId), "Removed — they can be added back later", "Could not remove child"));
+  const removeMutation = useMutation(mutation(({ id, learnerId }) => techClubApi.removeChild(id, learnerId), "Removed. They can be added back later", "Could not remove child"));
   const restoreMutation = useMutation(mutation(({ id, learnerId }) => techClubApi.restoreChild(id, learnerId), "Child added back", "Could not add child back"));
   const invoiceMutation = useMutation(mutation(({ id, dueDate }) => techClubApi.generateInvoice(id, { dueDate }), ({ created, invoice }) => (created ? `Invoice ${invoice.invoiceNumber} issued` : `Already invoiced (${invoice.invoiceNumber})`), "Could not raise invoice"));
-  const approveMutation = useMutation(mutation(({ id, data }) => techClubApi.approveSignup(id, data), "Payment approved — the family can now log in", "Could not approve the payment"));
+  const approveMutation = useMutation(mutation(({ id, data }) => techClubApi.approveSignup(id, data), "Payment approved. The family can now log in", "Could not approve the payment"));
   const declineMutation = useMutation(mutation((id) => techClubApi.declineSignup(id), "Sign-up declined", "Could not decline the sign-up"));
-  const bulkMutation = useMutation(mutation((data) => techClubApi.generateDueInvoices(data), ({ created }) => (created ? `${created} invoice${created === 1 ? "" : "s"} issued` : "Nothing due — every membership is invoiced up to today"), "Could not raise invoices"));
+  const bulkMutation = useMutation(mutation((data) => techClubApi.generateDueInvoices(data), ({ created }) => (created ? `${created} invoice${created === 1 ? "" : "s"} issued` : "Nothing due. Every membership is invoiced up to today"), "Could not raise invoices"));
 
   // Handed to every card; `done` runs only when the request succeeds (e.g. to close a form).
   const actions = {
@@ -92,9 +92,9 @@ export default function TechClubsPage() {
       <div style={{ width: 48, height: 48, borderRadius: 14, background: "#E8F5FB", color: "#25476a", display: "grid", placeItems: "center" }}><FiCpu size={23} /></div>
       <div style={{ flex: 1, minWidth: 240 }}>
         <h1 style={{ margin: 0, fontSize: 25, fontWeight: 800 }}>Tech Clubs</h1>
-        <p style={{ margin: "4px 0 0", color: "#6B7280", fontSize: 14 }}>Families who joined an Estate Tech Club on the website. Approve their first payment, place each child in one of the club's classes — from then on attendance, assessments and reports work as usual — their invoices go out automatically for each billing period (daily packages at month end, for the days attended). Packages are set up in <Link to="/billing?tab=packages" style={{ color: "#25476a", fontWeight: 700 }}>Billing → Packages</Link>.</p>
+        <p style={{ margin: "4px 0 0", color: "#6B7280", fontSize: 14 }}>Families who joined an Estate Tech Club on the website. Approve their first payment, place each child in one of the club's classes (from then on attendance, assessments and reports work as usual). Their invoices go out automatically for each billing period (daily packages at month end, for the days attended). Packages are set up in <Link to="/billing?tab=packages" style={{ color: "#25476a", fontWeight: 700 }}>Billing → Packages</Link>.</p>
       </div>
-      {canBill && <button type="button" title="Invoices are raised automatically every hour — this does it now" disabled={bulkMutation.isPending} onClick={() => bulkMutation.mutate(clubFilter !== "all" ? { hubId: clubFilter } : {})} style={{ ...primaryButton, padding: "9px 14px", fontSize: 13 }}>{bulkMutation.isPending ? "Invoicing…" : clubFilter === "all" ? "Invoice what's due now" : "Invoice this club's due now"}</button>}
+      {canBill && <button type="button" title="Invoices are raised automatically every hour. This does it now" disabled={bulkMutation.isPending} onClick={() => bulkMutation.mutate(clubFilter !== "all" ? { hubId: clubFilter } : {})} style={{ ...primaryButton, padding: "9px 14px", fontSize: 13 }}>{bulkMutation.isPending ? "Invoicing…" : clubFilter === "all" ? "Invoice what's due now" : "Invoice this club's due now"}</button>}
     </header>
 
     {!packagesLoading && !packages.some((p) => p.status === "active" && p.isPublished) && (

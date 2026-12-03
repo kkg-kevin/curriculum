@@ -56,7 +56,7 @@ import RecordStamp from "../../activity/components/RecordStamp";
 function NoClassNotice() {
   return (
     <div style={{ ...cardStyle(), padding: "12px 24px" }}>
-      <EmptyState icon={FiClipboard}>This learner hasn't been assigned to a class in this hub yet — assessment data will appear here once they are.</EmptyState>
+      <EmptyState icon={FiClipboard}>This learner hasn't been assigned to a class in this hub yet. Assessment data will appear here once they are.</EmptyState>
     </div>
   );
 }
@@ -201,7 +201,7 @@ export default function LearnerPage() {
 
       {isEducatorTrainee && !preview && (
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", padding: "10px 14px", borderRadius: 12, backgroundColor: T.tintBg, border: `1px solid ${T.tintBorder}`, color: T.accent, fontSize: 13 }}>
-          <span style={{ flex: 1, minWidth: 220 }}>This is an <strong>educator in training (TOT)</strong> — their own learning record. They sign in as the educator and learn in their teacher portal; their supervisor marks their work. No parent.</span>
+          <span style={{ flex: 1, minWidth: 220 }}>This is an <strong>educator in training (TOT)</strong>. Their own learning record. They sign in as the educator and learn in their teacher portal; their supervisor marks their work. No parent.</span>
           {isAdmin && <button type="button" onClick={() => navigate(`/teachers/${learner.teacherId}/view`)} style={{ padding: "6px 12px", borderRadius: 8, border: `1.5px solid ${T.accent}`, background: "#fff", color: T.accent, fontSize: 12.5, fontWeight: 700, fontFamily: "Inter, sans-serif", cursor: "pointer" }}>Open the educator</button>}
         </div>
       )}
@@ -355,7 +355,7 @@ export default function LearnerPage() {
           accountStatus === "active"
             ? `"${fullName}" will be marked inactive and lose learner portal access.`
             : accountStatus === "pending_payment"
-              ? `"${fullName}" signed up on the website and their invoice isn't paid yet. Activating gives them portal access now; the invoice stays open. To take a payment, record it on the invoice instead — that activates them.`
+              ? `"${fullName}" signed up on the website and their invoice isn't paid yet. Activating gives them portal access now; the invoice stays open. To take a payment, record it on the invoice instead. That activates them.`
               : `"${fullName}" will be marked active again and regain learner portal access.`
         }
         confirmLabel={accountStatus === "active" ? "Deactivate" : "Activate"}

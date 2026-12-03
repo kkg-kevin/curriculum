@@ -310,7 +310,7 @@ export default function ReportPrintDocument({ report, learner, hub, gradeName, a
                 key: x.assessmentId, name: x.name, percent: x.percent, level: x.level,
                 // A project's milestones, in a line under it (16 Nov 2026).
                 sub: [x.gradedAt ? `Marked ${fmtDate(x.gradedAt)}` : null,
-                  Array.isArray(x.milestones) && x.milestones.length ? `Milestones: ${x.milestones.map((m) => `${m.name} — ${m.marked ? `${m.percent}%` : "not marked"}`).join(" · ")}` : null].filter(Boolean).join(" · ") || null,
+                  Array.isArray(x.milestones) && x.milestones.length ? `Milestones: ${x.milestones.map((m) => `${m.name} · ${m.marked ? `${m.percent}%` : "not marked"}`).join(" · ")}` : null].filter(Boolean).join(" · ") || null,
               }))]]
               .filter(([, rows]) => rows.length > 0)
               .map(([label, rows]) => (

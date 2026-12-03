@@ -51,7 +51,7 @@ async function assertStreamAvailable(schoolId, curriculumId, gradeId, academicYe
   if (group.length === 0) return;
   const norm = (s) => (s || "").trim().toLowerCase();
   if (!norm(streamName)) {
-    const err = new Error("A class for this grade already exists at this hub — give this one a stream name to tell them apart");
+    const err = new Error("A class for this grade already exists at this hub. Give this one a stream name to tell them apart");
     err.statusCode = 409;
     throw err;
   }
@@ -351,7 +351,7 @@ const ClassService = {
       const err = new Error(
         readiness.nextGradeId
           ? `Set up classes for ${readiness.nextAcademicYear} first`
-          : "This is the final grade — there's no next class to promote into"
+          : "This is the final grade. There's no next class to promote into"
       );
       err.statusCode = 409;
       throw err;

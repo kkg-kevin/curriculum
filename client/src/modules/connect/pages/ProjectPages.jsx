@@ -41,7 +41,7 @@ export function ProjectsPage() {
       ) : (
         <Empty icon="tool" title={view === "mine" ? "No projects yet" : view === "invites" ? "No invitations" : "Nothing here yet"}
           action={view === "mine" && me.status === "active" && <button type="button" style={btn("primary")} onClick={() => setCreating(true)}><FiPlus /> Start a project</button>}>
-          {view === "mine" ? "Start one and invite learners you met in any class or bootcamp — or join a team that's looking for members." : ""}
+          {view === "mine" ? "Start one and invite learners you met in any class or bootcamp, or join a team that's looking for members." : ""}
         </Empty>
       )}
       <ProjectForm open={creating} onClose={() => setCreating(false)} me={me} />
@@ -172,7 +172,7 @@ export function ProjectPage() {
               <button type="button" style={btn("gold")} onClick={() => run(() => connectApi.answerInvite(p.id, true), "Welcome to the team!")}>Join the team</button>
               <button type="button" style={btn("ghost")} onClick={() => run(() => connectApi.answerInvite(p.id, false))}>No thanks</button>
             </>}
-            {!p.myStatus && p.lookingForMembers && p.status !== "done" && active && <button type="button" style={btn("gold")} onClick={() => run(() => connectApi.requestJoin(p.id), "Asked to join — the owner will answer.")}><FiUserPlus /> Ask to join</button>}
+            {!p.myStatus && p.lookingForMembers && p.status !== "done" && active && <button type="button" style={btn("gold")} onClick={() => run(() => connectApi.requestJoin(p.id), "Asked to join. The owner will answer.")}><FiUserPlus /> Ask to join</button>}
             {p.myStatus === "requested" && <span style={pill("waiting")}>Asked to join</span>}
             {p.conversationId && <Link to={`${CONNECT_BASE}/messages/${p.conversationId}`} style={{ ...btn("primary"), textDecoration: "none" }}><FiMessageCircle /> Team chat</Link>}
             {canWork && p.status === "done" && !p.showcased && p.visibility === "community" && <button type="button" style={btn("gold")} onClick={showOff}><FiStar /> Show it off</button>}
@@ -365,7 +365,7 @@ function InviteDialog({ open, onClose, p, run }) {
   return (
     <Modal open={open} title="Invite people to your team" onClose={onClose}
       footer={<><button type="button" style={btn("ghost")} onClick={onClose}>Cancel</button><button type="button" style={btn("primary")} disabled={!chosen.length} onClick={send}>Send invitations</button></>}>
-      <p style={{ marginTop: 0, color: C.muted }}>Anyone on Connect can join your team — whichever class or bootcamp they're in.</p>
+      <p style={{ marginTop: 0, color: C.muted }}>Anyone on Connect can join your team. Whichever class or bootcamp they're in.</p>
       <input aria-label="Search people" placeholder="Search by name" value={q} onChange={(e) => setQ(e.target.value)} style={input} />
       <div style={{ marginTop: 10, maxHeight: 340, overflowY: "auto" }}>
         {(people.data?.items || []).filter((m) => !onTeam.has(m.id)).map((m) => (

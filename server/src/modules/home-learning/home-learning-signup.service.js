@@ -51,7 +51,7 @@ async function assertEmailFree(email) {
 async function assertUsernamesFree(children) {
   for (const child of children) {
     const taken = (await UserModel.findByUsername(child.username)) || (await LearnerModel.findByUsername(child.username));
-    if (taken) fail(`The username "${child.username}" is already taken — choose another for ${child.firstName}.`, 409);
+    if (taken) fail(`The username "${child.username}" is already taken. Choose another for ${child.firstName}.`, 409);
   }
 }
 
@@ -121,14 +121,14 @@ const HomeLearningSignupService = {
 
     const pkg = await HomeLearningPackageModel.findBySlug(data.packageSlug, ownerAdminId);
     // A daily package is never published (it's billed at month end, nothing to pay up front).
-    if (!pkg || pkg.status !== "active" || !pkg.isPublished || !sellableOnline(pkg)) fail("That package is no longer available — please choose another.", 404);
+    if (!pkg || pkg.status !== "active" || !pkg.isPublished || !sellableOnline(pkg)) fail("That package is no longer available. Please choose another.", 404);
     // The period chosen on the package card; it must be one the package is offered for.
-    if (data.billingPeriod && !priceForPackage(pkg, pkg.childrenIncluded, data.billingPeriod)) fail(`${pkg.name} isn't offered ${periodWord(data.billingPeriod)} — please choose another option.`);
+    if (data.billingPeriod && !priceForPackage(pkg, pkg.childrenIncluded, data.billingPeriod)) fail(`${pkg.name} isn't offered ${periodWord(data.billingPeriod)}. Please choose another option.`);
     const price = priceForPackage(pkg, data.children.length, data.billingPeriod || null);
     if (!price) {
       fail(pkg.allowExtraChildren
         ? `${pkg.name} takes up to ${pkg.maxChildren} children`
-        : `${pkg.name} covers ${pkg.childrenIncluded} ${pkg.childrenIncluded === 1 ? "child" : "children"} — choose a larger package for more`);
+        : `${pkg.name} covers ${pkg.childrenIncluded} ${pkg.childrenIncluded === 1 ? "child" : "children"}. Choose a larger package for more`);
     }
     await assertEmailFree(data.parent.email);
     await assertUsernamesFree(data.children);
@@ -340,7 +340,7 @@ const HomeLearningSignupService = {
     const household = await HouseholdModel.findById(householdId, ownerAdminId);
     if (!household) fail("Household not found", 404);
     if (household.status !== "pending") fail("Only a household awaiting payment can be approved");
-    if (!household.signupInvoiceId) fail("This household has no sign-up invoice — record its payment in Billing, then set it to Active");
+    if (!household.signupInvoiceId) fail("This household has no sign-up invoice. Record its payment in Billing, then set it to Active");
     const invoice = await BillingModel.findInvoiceById(household.signupInvoiceId);
     if (!invoice) fail("The sign-up invoice couldn't be found", 404);
 
@@ -386,7 +386,7 @@ const HomeLearningSignupService = {
     if (!household) fail("Household not found", 404);
     if (household.source !== "website" || household.status !== "pending") fail("Only a website sign-up awaiting payment can be declined");
     const invoice = household.signupInvoiceId ? await BillingModel.findInvoiceById(household.signupInvoiceId) : null;
-    if (invoice && Number(invoice.amountPaid) > 0) fail("A payment has already been recorded for this sign-up — approve it instead, or sort the payment out in Billing first");
+    if (invoice && Number(invoice.amountPaid) > 0) fail("A payment has already been recorded for this sign-up. Approve it instead, or sort the payment out in Billing first");
     if (invoice && invoice.status === "issued") await BillingService.cancelInvoice(invoice.id, req);
 
     for (const enrollment of await HouseholdModel.findEnrollmentsByHousehold(household.id, ownerAdminId)) {
@@ -418,7 +418,7 @@ const HomeLearningSignupService = {
     const pkg = household.packageId ? await HomeLearningPackageModel.findById(household.packageId, household.ownerAdminId) : null;
     return {
       kind: "home_learning",
-      itemName: `Home Learning — ${pkg?.name || "family package"}`,
+      itemName: `Home Learning: ${pkg?.name || "family package"}`,
       amount: Math.max(0, Number(invoice.total) - Number(invoice.amountPaid || 0)),
       currency: invoice.currency || CURRENCY,
       invoiceId: invoice.id,

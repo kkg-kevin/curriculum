@@ -82,7 +82,7 @@ export default function BillingHome() {
 function ItemOptions({ items }) {
   const label = (item) => {
     const price = invoicePriceOf(item);
-    return `${item.name}${price !== null ? ` — KES ${price.toLocaleString()}` : ""}`;
+    return `${item.name}${price !== null ? ` · KES ${price.toLocaleString()}` : ""}`;
   };
   return [["service", "Services"], ["goods", "Goods"]].map(([kind, groupLabel]) => {
     const group = items.filter((item) => (item.kind || "service") === kind);

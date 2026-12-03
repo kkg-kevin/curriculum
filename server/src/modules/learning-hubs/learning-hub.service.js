@@ -75,7 +75,7 @@ const LearningHubService = {
     const before = await LearningHubModel.findById(id);
     // A removed hub (modules/removals/) is kept only for its history — never changed again.
     if (before?.status === "removed") {
-      throw Object.assign(new Error("This learning hub has been removed — its record is kept for history only"), { statusCode: 409 });
+      throw Object.assign(new Error("This learning hub has been removed. Its record is kept for history only"), { statusCode: 409 });
     }
     // The Home Learning hub must stay a top-level, class-based ("school") hub — its per-child
     // classes and the Home Learning page depend on it. Name, description etc. stay editable.
@@ -351,7 +351,7 @@ const LearningHubService = {
     // The Home Learning hub holds every home-learning child's hub link and class — deleting it
     // would silently strip all of them. It's managed from the Home Learning page instead.
     if ((await LearningHubModel.findById(id))?.isHomeLearning) {
-      const err = new Error("The Home Learning hub can't be deleted — manage home learners from the Home Learning page");
+      const err = new Error("The Home Learning hub can't be deleted. Manage home learners from the Home Learning page");
       err.statusCode = 409;
       throw err;
     }

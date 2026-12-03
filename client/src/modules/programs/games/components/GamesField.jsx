@@ -54,7 +54,7 @@ export default function GamesField({ value = [], onChange }) {
         </div>
       ) : (
         <p style={{ margin: 0, padding: "12px 14px", borderRadius: 10, background: "#F9FAFB", border: "1.5px dashed #E5E7EB", fontSize: 13, color: "#6B7280", lineHeight: 1.5 }}>
-          No games on this bootcamp yet. Add some below and the website shows them as part of what a child gets — leave it empty and nothing about games appears.
+          No games on this bootcamp yet. Add some below and the website shows them as part of what a child gets. Leave it empty and nothing about games appears.
         </p>
       )}
 

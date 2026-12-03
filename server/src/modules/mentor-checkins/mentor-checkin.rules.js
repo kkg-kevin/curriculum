@@ -158,7 +158,7 @@ function reminderTarget(meeting, today) {
   if (state === "report_due" || (state === "today" && !meeting.reportSubmittedAt)) return { who: "educators", about: "report" };
   if (state === "awaiting_approval") return { who: "parent", about: "approve" };
   if ((state === "upcoming" || state === "today") && !meeting.confirmedAt) return { who: "parent", about: "confirm" };
-  return { who: null, reason: state === "approved" ? "This check-in is finished" : state === "cancelled" ? "This check-in was cancelled" : state === "missed" ? "This check-in was missed — rebook it instead" : "There's nothing to remind anyone about" };
+  return { who: null, reason: state === "approved" ? "This check-in is finished" : state === "cancelled" ? "This check-in was cancelled" : state === "missed" ? "This check-in was missed. Rebook it instead" : "There's nothing to remind anyone about" };
 }
 
 // A manager can rebook a check-in that didn't happen (missed, or past with no report) onto a free

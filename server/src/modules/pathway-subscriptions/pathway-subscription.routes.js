@@ -68,7 +68,7 @@ router.post("/mine/:id/renew", authorize("learner"), asyncHandler(async (req, re
     return res.status(404).json({ success: false, message: "Subscription not found" });
   }
   if (sub.status === "cancelled" && sub.cancelledAt && !sub.pausedAt && sub.source === "staff") {
-    return res.status(400).json({ success: false, message: "This subscription was ended — contact us to start again." });
+    return res.status(400).json({ success: false, message: "This subscription was ended. Contact us to start again." });
   }
   const result = await PathwaySubscriptionService.renew(sub.ownerAdminId, sub.id, { actorUserId: req.user.id });
   const pay = result.invoice ? await PaymentLinks.forWebsite(result.invoice, "pathway_subscription").catch(() => null) : null;
@@ -101,7 +101,7 @@ router.put("/:id/plan", authorize("admin"), asyncHandler(async (req, res) => {
 router.post("/:id/invoices", authorize("admin"), asyncHandler(async (req, res) => {
   const sub = await PathwaySubscriptionModel.findById(req.params.id, own(req));
   if (!sub) return res.status(404).json({ success: false, message: "Subscription not found" });
-  if (sub.status !== "active") return res.status(400).json({ success: false, message: "Only an active subscription is invoiced — switch it back on first." });
+  if (sub.status !== "active") return res.status(400).json({ success: false, message: "Only an active subscription is invoiced. Switch it back on first." });
   const result = await require("../billing/package-billing").invoiceNextPeriod("pathway_subscription", sub, { actorUserId: req.user.id });
   res.json({ success: true, data: result });
 }));

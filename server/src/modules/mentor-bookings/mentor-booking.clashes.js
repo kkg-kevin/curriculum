@@ -99,7 +99,7 @@ async function noticeHoursTaken(teacherId, classId) {
   const userId = teacher?.email ? (await db("users").whereRaw("LOWER(email) = ?", [String(teacher.email).toLowerCase()]).first("id"))?.id : null;
   if (!userId) return 0;
   const hub = cls.schoolId ? await db("learning_hubs").where({ id: cls.schoolId }).first("ownerAdminId") : null;
-  const className = [cls.gradeName, cls.streamName].filter(Boolean).join(" — ") || "A class";
+  const className = [cls.gradeName, cls.streamName].filter(Boolean).join(" · ") || "A class";
   for (const s of hit) await Notify.hoursTaken({ teacherId, userId, classId, className, slot: s, ownerAdminId: hub?.ownerAdminId || null });
   return hit.length;
 }

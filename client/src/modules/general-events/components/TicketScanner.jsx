@@ -25,7 +25,7 @@ function useCamera(videoRef, active) {
     let stream = null;
     let stopped = false;
     (async () => {
-      if (!navigator.mediaDevices?.getUserMedia) { setProblem("This browser can't use the camera here — type the ticket code instead."); return; }
+      if (!navigator.mediaDevices?.getUserMedia) { setProblem("This browser can't use the camera here. Type the ticket code instead."); return; }
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
         if (stopped) { stream.getTracks().forEach((t) => t.stop()); return; }
@@ -35,7 +35,7 @@ function useCamera(videoRef, active) {
       } catch (err) {
         setProblem(err?.name === "NotAllowedError"
           ? "Camera access was blocked. Allow the camera for this site in the browser's settings, or type the ticket code."
-          : "The camera couldn't start — type the ticket code instead.");
+          : "The camera couldn't start. Type the ticket code instead.");
       }
     })();
     return () => { stopped = true; stream?.getTracks().forEach((t) => t.stop()); };
@@ -132,7 +132,7 @@ export default function TicketScanner({ event, canLetIn, onClose }) {
     e.preventDefault();
     const code = codeFromText(typed) || codeFromText(`EV${typed.replace(/[^a-z0-9]/gi, "")}`);
     if (code) look(code);
-    else setResult({ code: typed.trim().toUpperCase(), error: "That isn't a ticket code — it looks like EV-7K3M9Q." });
+    else setResult({ code: typed.trim().toUpperCase(), error: "That isn't a ticket code. It looks like EV-7K3M9Q." });
   };
 
   const d = result?.data;
@@ -175,7 +175,7 @@ export default function TicketScanner({ event, canLetIn, onClose }) {
                 {tone === "bad" || tone === "warn" ? <FiAlertTriangle size={24} /> : <FiCheckCircle size={24} />}
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: 18, fontWeight: 900, lineHeight: 1.2 }}>
-                    {!d && !result.error ? "Checking…" : result.error ? "Can't let in" : result.justIn ? "Checked in — welcome!" : otherEvent ? "A ticket for another event" : d.ticket.label}
+                    {!d && !result.error ? "Checking…" : result.error ? "Can't let in" : result.justIn ? "Checked in. Welcome!" : otherEvent ? "A ticket for another event" : d.ticket.label}
                   </div>
                   <div style={{ fontSize: 12, fontFamily: "Consolas, monospace", fontWeight: 700, letterSpacing: "0.08em", opacity: 0.85 }}>{result.code}</div>
                 </div>

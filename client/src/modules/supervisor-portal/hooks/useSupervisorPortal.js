@@ -21,7 +21,7 @@ export function useMessageEducators() {
     mutationFn: supervisorPortalApi.message,
     onSuccess: ({ sent = [], notReached = [] }) => {
       if (sent.length) toast.success(`Sent to ${sent.length === 1 ? sent[0] : `${sent.length} educators`}`);
-      if (notReached.length) toast.error(`No sign-in for ${notReached.join(", ")} — they weren't reached`, { duration: 7000 });
+      if (notReached.length) toast.error(`No sign-in for ${notReached.join(", ")}. They weren't reached`, { duration: 7000 });
     },
     onError: (err) => toast.error(errorText(err, "The message couldn't be sent")),
   });

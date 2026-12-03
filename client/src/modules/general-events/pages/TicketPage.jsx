@@ -83,7 +83,7 @@ export default function TicketPage() {
         <div style={{ background: colours[0], color: colours[1], padding: "18px 20px", display: "flex", gap: 12, alignItems: "center" }}>
           {tone === "bad" ? <FiAlertTriangle size={28} /> : <FiCheckCircle size={28} />}
           <div>
-            <div style={{ fontSize: 20, fontWeight: 900, lineHeight: 1.2 }}>{done?.justCheckedIn ? "Checked in — welcome!" : ticket.label}</div>
+            <div style={{ fontSize: 20, fontWeight: 900, lineHeight: 1.2 }}>{done?.justCheckedIn ? "Checked in. Welcome!" : ticket.label}</div>
             <div style={{ fontSize: 13, fontWeight: 700, opacity: 0.85, fontFamily: "Consolas, monospace", letterSpacing: "0.08em" }}>{data.code}</div>
           </div>
         </div>

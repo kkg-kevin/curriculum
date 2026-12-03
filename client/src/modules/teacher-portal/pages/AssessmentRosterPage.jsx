@@ -132,7 +132,7 @@ function MilestonesPanel({ assessment, submission, issueId, learnerId, onGraded 
       ))}
       <p style={{ margin: 0, fontSize: 11.5, color: T.accentMid }}>
         {allGraded
-          ? (milestonesOnly ? "Every milestone is marked — so is the project: the learner has their result and their session report." : "Every milestone is marked. Their marks count in the project's score — save the final mark below to finish it.")
+          ? (milestonesOnly ? "Every milestone is marked. So is the project: the learner has their result and their session report." : "Every milestone is marked. Their marks count in the project's score. Save the final mark below to finish it.")
           : (milestonesOnly ? "Milestone marks count in the project's score. Marking the last one marks the project." : "Milestone marks count in the project's score, together with the final mark below.")}
       </p>
     </div>
@@ -181,7 +181,7 @@ function ReissueBox({ issueId, learnerId, learnerName }) {
     <div style={{ marginTop: 12, padding: "12px 16px", borderRadius: 10, backgroundColor: "#fff", border: `1.5px solid ${T.border}`, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
       <div>
         <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: T.ink }}>Didn't perform as expected?</p>
-        <p style={{ margin: "2px 0 0", fontSize: 11.5, color: T.inkMuted }}>Reissue this assessment to give {learnerName} another attempt — they'll see your feedback above as guidance.</p>
+        <p style={{ margin: "2px 0 0", fontSize: 11.5, color: T.inkMuted }}>Reissue this assessment to give {learnerName} another attempt. They'll see your feedback above as guidance.</p>
       </div>
       <button
         type="button"
@@ -348,7 +348,7 @@ export default function AssessmentRosterPage() {
           ) : (
             <>
               {groups.length === 0 ? (
-                <p style={{ margin: 0, padding: "16px", fontSize: 12.5, color: T.inkFaint }}>No groups created yet — set them up from the class page first.</p>
+                <p style={{ margin: 0, padding: "16px", fontSize: 12.5, color: T.inkFaint }}>No groups created yet. Set them up from the class page first.</p>
               ) : (
                 groups.map(({ group, members, submission }) => (
                   <GroupRosterButton key={group.id} group={group} members={members} submission={submission} active={group.id === selectedGroupId} onClick={() => selectGroup(group.id)} />
@@ -410,7 +410,7 @@ export default function AssessmentRosterPage() {
                 Observe {selectedGroupRow ? selectedGroupRow.group.name : `${selectedLearnerRow.learner.firstName} ${selectedLearnerRow.learner.lastName}`}
               </h3>
               <p style={{ margin: "0 0 20px", fontSize: 13, color: T.inkMuted, maxWidth: 380, marginInline: "auto" }}>
-                Nothing was issued to {isGroupMode ? "the group" : "them"} — you record what you saw in this session. Once you submit it, they get your feedback in their reports.
+                Nothing was issued to {isGroupMode ? "the group" : "them"}. You record what you saw in this session. Once you submit it, they get your feedback in their reports.
               </p>
               <button
                 type="button"

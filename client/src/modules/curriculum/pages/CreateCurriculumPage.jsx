@@ -183,7 +183,7 @@ export default function CreateCurriculumPage() {
           </div>
           <h1 style={{ margin: 0, fontSize: "22px", fontWeight: "700", color: "#111827" }}>Create Curriculum</h1>
           <p style={{ margin: "4px 0 0 0", fontSize: "13px", color: "#6B7280" }}>
-            Enter basic details — you'll configure competencies and structure in the next steps.
+            Enter basic details. You'll configure competencies and structure in the next steps.
           </p>
         </div>
 

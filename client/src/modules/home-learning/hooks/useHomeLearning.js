@@ -42,7 +42,7 @@ export function useInvoiceDueNow() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: homeLearningApi.generateDueInvoices,
-    onSuccess: ({ created }) => { queryClient.invalidateQueries({ queryKey: ["home-learning"] }); toast.success(created ? `${created} invoice${created === 1 ? "" : "s"} issued` : "Nothing due — every household is invoiced up to today"); },
+    onSuccess: ({ created }) => { queryClient.invalidateQueries({ queryKey: ["home-learning"] }); toast.success(created ? `${created} invoice${created === 1 ? "" : "s"} issued` : "Nothing due. Every household is invoiced up to today"); },
     onError: (error) => toast.error(errorMessage(error, "Could not raise invoices")),
   });
 }
@@ -69,9 +69,9 @@ export function useHouseholdActions(householdId) {
   const update = useMutation(mutation(({ id, data }) => homeLearningApi.updateHousehold(id, data), "Household updated", "Could not update household"));
   const enroll = useMutation(mutation(({ householdId: id, ...data }) => homeLearningApi.enrollLearner(id, data), "Home Learning assignment saved", "Could not save assignment"));
   const createLearner = useMutation(mutation(({ householdId: id, ...data }) => homeLearningApi.createLearner(id, data), "Learner registered and assigned", "Could not register learner"));
-  const remove = useMutation(mutation(({ householdId: id, learnerId }) => homeLearningApi.removeLearner(id, learnerId), "Removed from household — they can be re-added later", "Could not remove learner"));
+  const remove = useMutation(mutation(({ householdId: id, learnerId }) => homeLearningApi.removeLearner(id, learnerId), "Removed from household. They can be re-added later", "Could not remove learner"));
   const invoice = useMutation(mutation(({ id, dueDate }) => homeLearningApi.generateInvoice(id, { dueDate }), ({ created, invoice: inv }) => (created ? `Invoice ${inv.invoiceNumber} issued` : `Already invoiced (${inv.invoiceNumber})`), "Could not raise invoice"));
-  const approve = useMutation(mutation(({ id, data }) => homeLearningApi.approveSignup(id, data), "Payment approved — the family can now log in", "Could not approve the payment"));
+  const approve = useMutation(mutation(({ id, data }) => homeLearningApi.approveSignup(id, data), "Payment approved. The family can now log in", "Could not approve the payment"));
   const decline = useMutation(mutation(homeLearningApi.declineSignup, "Sign-up declined", "Could not decline the sign-up"));
 
   const actions = {

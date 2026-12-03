@@ -163,7 +163,7 @@ test("tickets: a code to read out at the door, forgiving when typed or scanned",
 
 test("tickets: only a place lets you in, once, with the whole party", () => {
   const reg = (over = {}) => ({ status: "registered", partySize: 3, attendedAt: null, ...over });
-  assert.deepEqual(R.ticketState(reg(), event()), { valid: true, used: false, label: "Valid — admits 3" });
+  assert.deepEqual(R.ticketState(reg(), event()), { valid: true, used: false, label: "Valid, admits 3" });
   assert.equal(R.ticketState(reg({ attendedAt: "2026-12-06T07:10:00Z" }), event()).used, true);
   assert.equal(R.ticketState(reg({ status: "waitlisted" }), event()).valid, false);
   assert.equal(R.ticketState(reg({ status: "cancelled" }), event()).valid, false);

@@ -414,7 +414,7 @@ const BillingService = {
       planKey = data.planKey || "custom";
     } else if (data.planKey) {
       const plan = ((await partPaymentsOf(invoice)).plans || []).find((p) => p.key === data.planKey);
-      if (!plan) throw badRequest("That plan isn't one of this workspace's — see Settings → Payments → Part payments");
+      if (!plan) throw badRequest("That plan isn't one of this workspace's. See Settings → Payments → Part payments");
       rows = scheduleFromPlan(invoice.total, plan, data.startDate || todayInKenya());
       if (!rows) throw badRequest("This invoice is too small to split that way");
       planKey = plan.key;
@@ -438,7 +438,7 @@ const BillingService = {
       if (!plan) throw badRequest("That payment plan isn't available for this invoice any more");
       rows = plan.parts;
     } else if (Number(invoice.amountPaid || 0) > 0) {
-      throw badRequest("A payment has already been made — the plan can't change now");
+      throw badRequest("A payment has already been made. The plan can't change now");
     }
     await BillingModel.transaction(async (trx) => {
       await BillingModel.replaceInstalments(invoiceId, rows, trx);
@@ -880,7 +880,7 @@ const BillingService = {
     const inRangeInvoices = invoices.filter((inv) => inv.issuedAt && new Date(inv.issuedAt) >= fromDate && new Date(inv.issuedAt) <= toDate);
     const inRangePayments = payments.filter((p) => p.paidAt && new Date(p.paidAt) >= fromDate && new Date(p.paidAt) <= toDate);
     const lines = [
-      ...inRangeInvoices.map((inv) => ({ date: inv.issuedAt, type: "invoice", reference: inv.invoiceNumber, description: `${inv.invoiceType.replace(/_/g, " ")}${inv.periodLabel ? ` — ${inv.periodLabel}` : ""}`, debit: money(inv.total), credit: 0 })),
+      ...inRangeInvoices.map((inv) => ({ date: inv.issuedAt, type: "invoice", reference: inv.invoiceNumber, description: `${inv.invoiceType.replace(/_/g, " ")}${inv.periodLabel ? ` · ${inv.periodLabel}` : ""}`, debit: money(inv.total), credit: 0 })),
       ...inRangePayments.map((p) => ({ date: p.paidAt, type: "payment", reference: p.receiptNumber, description: p.paymentMethod || p.provider, debit: 0, credit: money(p.amount) })),
     ].sort((a, b) => new Date(a.date) - new Date(b.date));
 

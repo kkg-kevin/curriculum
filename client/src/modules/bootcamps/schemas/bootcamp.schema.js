@@ -90,7 +90,7 @@ export const bootcampSchema = z
     // bootcamp.service.js's assertPricingModeExclusive. Flagged on both fields so the error
     // shows up next to whichever one the admin touches last.
     if (d.priceAmount != null && (d.coursePricing || []).length > 0) {
-      const message = "Price the whole bootcamp or individual courses, not both — clear one before setting the other";
+      const message = "Price the whole bootcamp or individual courses, not both. Clear one before setting the other";
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["priceAmount"], message });
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["coursePricing"], message });
     }
@@ -108,7 +108,7 @@ export const bootcampSchema = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["coursePricing", i, "priceAmount"],
-          message: "Price the whole course or its modules, not both — clear one before setting the other",
+          message: "Price the whole course or its modules, not both. Clear one before setting the other",
         });
       }
     });

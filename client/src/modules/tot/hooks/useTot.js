@@ -22,7 +22,7 @@ export function usePublishTotCourseReport(teacherId) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (body) => totApi.publishCourseReport(teacherId, body),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: KEY }); toast.success("Report published — certificate issued"); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: KEY }); toast.success("Report published. Certificate issued"); },
     onError: (err) => toast.error(err?.errors?.[0]?.message || err.message || "Couldn't publish the report"),
   });
 }

@@ -29,7 +29,7 @@ const TABLE = "session_covers";
 const ACTIVE = ["pending", "accepted"];
 const fail = (message, statusCode = 400) => { throw Object.assign(new Error(message), { statusCode }); };
 const personName = (p) => [p?.firstName, p?.lastName].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
-const classLabel = (cls) => [cls?.gradeName, cls?.streamName].filter(Boolean).join(" — ").trim() || "Class";
+const classLabel = (cls) => [cls?.gradeName, cls?.streamName].filter(Boolean).join(" · ").trim() || "Class";
 const toMinutes = (t) => { const [h, m] = String(t || "0:0").split(":").map(Number); return h * 60 + (m || 0); };
 const overlaps = (aStart, aEnd, bStart, bEnd) => toMinutes(aStart) < toMinutes(bEnd) && toMinutes(bStart) < toMinutes(aEnd);
 const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
@@ -171,16 +171,16 @@ const SessionCoverService = {
 
   // Ask an educator to cover one session. `actor`: { kind: educator|hub|admin, userId, teacherId }.
   async request({ cls, courseId, sessionId, date, coverTeacherId, note, actor, ownerAdminId }) {
-    if (date < todayInKenya()) fail("That session has already happened — covers are for sessions still to come");
+    if (date < todayInKenya()) fail("That session has already happened. Covers are for sessions still to come");
     const event = await sessionOn(cls.id, courseId, sessionId, date);
     if (!event) fail("That session isn't on the class's calendar on that date", 404);
     const existing = await db(TABLE).where({ classId: cls.id, sessionId, date }).whereIn("status", ACTIVE).first("id", "status");
-    if (existing) fail(existing.status === "pending" ? "Someone has already been asked to cover this session — cancel that first" : "This session already has a cover", 409);
+    if (existing) fail(existing.status === "pending" ? "Someone has already been asked to cover this session. Cancel that first" : "This session already has a cover", 409);
     const educator = (await workspaceEducators(ownerAdminId)).find((t) => t.id === coverTeacherId);
     if (!educator) fail("Choose an active educator from this workspace", 400);
     const teaching = await db("class_course_teacher_links").where({ classId: cls.id, courseId }).select("teacherId", "isPrimary");
     if (teaching.some((l) => l.teacherId === coverTeacherId)) fail("They already teach this course in this class");
-    if (!(await teacherLoginIds([coverTeacherId])).get(coverTeacherId)) fail("They don't have a login yet, so they can't accept — give them one first, or choose someone else");
+    if (!(await teacherLoginIds([coverTeacherId])).get(coverTeacherId)) fail("They don't have a login yet, so they can't accept. Give them one first, or choose someone else");
     const primary = teaching.find((l) => Number(l.isPrimary)) || teaching[0] || null;
     const originalTeacherId = actor.kind === "educator" ? actor.teacherId : primary?.teacherId || null;
     const now = new Date();
@@ -206,7 +206,7 @@ const SessionCoverService = {
       if (cover.date < todayInKenya()) fail("That session has already happened", 409);
       if (!(await sessionOn(cover.classId, cover.courseId, cover.sessionId, cover.date))) {
         await SessionCoverService._cancel(cover, { reason: "The session moved to another date", byUserId: null, notifyCover: false });
-        fail("That session has moved to another date — the cover was cancelled", 409);
+        fail("That session has moved to another date. The cover was cancelled", 409);
       }
       const busy = await busyReason(teacherId, cover.date, cover.startTime, cover.endTime, { excludeCoverId: cover.id });
       if (busy) fail(`You can't accept: ${busy.toLowerCase()}`, 409);
@@ -335,7 +335,7 @@ const SessionCoverService = {
     const cover = await getCover(id);
     if (cover.coverTeacherId !== teacherId) fail("This cover isn't yours", 403);
     if (cover.status !== "accepted") fail("This cover isn't accepted", 409);
-    if (cover.date > todayInKenya()) fail("This session hasn't happened yet — come back on the day", 409);
+    if (cover.date > todayInKenya()) fail("This session hasn't happened yet. Come back on the day", 409);
     return cover;
   },
 

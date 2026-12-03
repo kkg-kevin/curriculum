@@ -33,7 +33,7 @@ export default function SupervisorQaCard() {
         <Link to="/supervisor-portal/qa" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 700, color: T.accentMid, textDecoration: "none" }}>All <FiArrowRight size={14} /></Link>
       </div>
       {dueList.length === 0 && upcomingList.length === 0 && due && upcoming && (
-        <p style={{ margin: "0 0 10px", fontSize: 13, color: T.inkMuted, lineHeight: 1.6 }}>No check-ins planned. Schedule one — announced, or a surprise — to see how an educator&apos;s classes are going.</p>
+        <p style={{ margin: "0 0 10px", fontSize: 13, color: T.inkMuted, lineHeight: 1.6 }}>No check-ins planned. Schedule one (announced, or a surprise) to see how an educator&apos;s classes are going.</p>
       )}
       {dueList.length > 0 && <div style={{ display: "grid", gap: 2, marginBottom: 6 }}>{dueList.map((v) => <Row key={v.id} visit={v} due />)}</div>}
       {upcomingList.length > 0 && (

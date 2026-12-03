@@ -76,7 +76,7 @@ function AdminOverview() {
   if (isError || !analytics) {
     return (
       <div style={{ fontFamily: "Inter, sans-serif", ...cardStyle, padding: "16px 18px", border: "1px solid #FECACA", backgroundColor: "#FEF2F2", color: "#B91C1C", fontSize: 13 }}>
-        Couldn't load analytics — try refreshing the page.
+        Couldn't load analytics. Try refreshing the page.
       </div>
     );
   }
@@ -181,7 +181,7 @@ export default function AdminReportsPage() {
       level="admin"
       overview={<AdminOverview />}
       onCertificates={() => navigate("/reports/certificates")}
-      description="How every learning hub is doing — logins, time to task, assessments, competencies and the learners who need help. Pick a tab, then narrow it with the filters."
+      description="How every learning hub is doing. Logins, time to task, assessments, competencies and the learners who need help. Pick a tab, then narrow it with the filters."
     />
   );
 }

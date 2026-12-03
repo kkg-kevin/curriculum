@@ -237,7 +237,7 @@ function NewChatDialog({ open, onClose, me }) {
       {!me.canDirectMessage ? (
         <div style={{ lineHeight: 1.6, fontFamily: FONT }}>
           <p style={{ marginTop: 0 }}>{me.rules?.directMessages === false ? "One-to-one messages are switched off on Connect." : "Your parent has switched messages with other learners off for you."}</p>
-          <p>You can chat with your <strong>project teams</strong> — every project has its own team chat.</p>
+          <p>You can chat with your <strong>project teams</strong>. Every project has its own team chat.</p>
           <Link to={`${CONNECT_BASE}/projects`} onClick={onClose} style={{ ...btn("primary"), textDecoration: "none" }}><FiTool /> Go to projects</Link>
         </div>
       ) : connections.isLoading ? "Loading…" : (

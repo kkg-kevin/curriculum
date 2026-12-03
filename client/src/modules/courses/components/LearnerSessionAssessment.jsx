@@ -6,7 +6,7 @@ import { TYPE_LABELS } from "../../assessments/components/AssessmentContent";
 
 const STATUS = {
   graded: { label: "Marked", color: "#047857" },
-  submitted: { label: "Submitted — waiting to be marked", color: "#2e7db5" },
+  submitted: { label: "Submitted. Waiting to be marked", color: "#2e7db5" },
   in_progress: { label: "Started", color: "#B45309" },
 };
 
@@ -56,7 +56,7 @@ export default function LearnerSessionAssessment({ assessment, sessionId }) {
 
       {observation && !observed ? (
         <p style={{ margin: 0, padding: "12px 16px", borderRadius: 12, backgroundColor: "#F8FAFF", border: "1px solid #E5E7EB", fontSize: 13.5, color: "#374151", lineHeight: 1.5 }}>
-          Your teacher watches how you work in this session and writes it up. There&apos;s nothing for you to do — their feedback appears here and in your reports once they send it.
+          Your teacher watches how you work in this session and writes it up. There&apos;s nothing for you to do. Their feedback appears here and in your reports once they send it.
         </p>
       ) : (
       <div>

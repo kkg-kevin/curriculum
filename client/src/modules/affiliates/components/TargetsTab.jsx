@@ -128,7 +128,7 @@ export default function TargetsTab({ onOpenSettings }) {
         {rows.length === 0 && <p style={{ margin: 0, padding: "28px 16px", textAlign: "center", color: BRAND.muted, fontSize: 13.5 }}><FiTarget size={14} style={{ verticalAlign: "-2px" }} /> No one here.</p>}
       </div>
       <p style={{ margin: 0, fontSize: 12.5, color: BRAND.muted, lineHeight: 1.55 }}>
-        Money brought in = every payment in the month on invoices of the families an affiliate referred (part payments too; invoice credit paid out to affiliates doesn&rsquo;t count). Families paying = families whose first invoice was paid in full in the month. Cancelled referrals don&rsquo;t count. Targets track progress only — reaching one earns nothing extra.
+        Money brought in = every payment in the month on invoices of the families an affiliate referred (part payments too; invoice credit paid out to affiliates doesn&rsquo;t count). Families paying = families whose first invoice was paid in full in the month. Cancelled referrals don&rsquo;t count. Targets track progress only. Reaching one earns nothing extra.
       </p>
     </div>
   );

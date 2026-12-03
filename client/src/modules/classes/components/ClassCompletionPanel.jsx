@@ -42,7 +42,7 @@ export default function ClassCompletionPanel({ classId }) {
       <div style={cardStyle}>
         {header}
         <p style={{ margin: 0, fontSize: 13, color: "#9CA3AF" }}>
-          Nothing to complete yet — this class needs enrolled learners, assigned courses, and at least one past session before its year can be closed out.
+          Nothing to complete yet. This class needs enrolled learners, assigned courses, and at least one past session before its year can be closed out.
         </p>
       </div>
     );
@@ -204,7 +204,7 @@ function PendingReports({ items, needsGrading, onFile, busy }) {
     <div style={{ borderTop: "1px solid #E5E7EB", padding: "8px 12px", display: "flex", flexDirection: "column", gap: 6, backgroundColor: "#F9FAFB" }}>
       {needsGrading?.length > 0 && (
         <p style={{ margin: "0 0 4px", fontSize: 11.5, color: AMBER }}>
-          {needsGrading.length} submission{needsGrading.length !== 1 ? "s" : ""} still need grading first — grade those from the assessment roster, then file the rest here.
+          {needsGrading.length} submission{needsGrading.length !== 1 ? "s" : ""} still need grading first. Grade those from the assessment roster, then file the rest here.
         </p>
       )}
       {(!items || items.length === 0) ? (
@@ -212,7 +212,7 @@ function PendingReports({ items, needsGrading, onFile, busy }) {
       ) : items.map((item) => (
         <div key={`${item.learnerId}:${item.sessionId}`} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
           <span style={{ fontSize: 12, color: "#374151" }}>
-            <strong style={{ fontWeight: 600 }}>{learnerName(item.learner)}</strong> — {sessionLabel(item)}
+            <strong style={{ fontWeight: 600 }}>{learnerName(item.learner)}</strong> · {sessionLabel(item)}
           </span>
           <button
             type="button"

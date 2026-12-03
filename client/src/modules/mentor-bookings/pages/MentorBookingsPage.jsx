@@ -95,11 +95,11 @@ export default function MentorBookingsPage() {
           ))}
         </section>
       )}
-      {earnings?.fullTime && <p style={{ margin: 0, fontSize: 12.5, color: BRAND.muted }}>You&apos;re full time, so mentor sessions are part of your salary — nothing to claim.</p>}
+      {earnings?.fullTime && <p style={{ margin: 0, fontSize: 12.5, color: BRAND.muted }}>You&apos;re full time, so mentor sessions are part of your salary. Nothing to claim.</p>}
 
       {toMark.length > 0 && (
         <>
-          <SectionHead title="Say how it went" note="The family gets your note — what you covered and what to try next." />
+          <SectionHead title="Say how it went" note="The family gets your note. What you covered and what to try next." />
           <div style={{ display: "grid", gap: 10, gridTemplateColumns: "100%" }}>{toMark.map((b) => <BookingRow key={b.id} booking={b} base="/teacher-portal/bookings" show="learner" />)}</div>
         </>
       )}

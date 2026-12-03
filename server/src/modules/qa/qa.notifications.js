@@ -63,7 +63,7 @@ const QaNotifications = {
     await deliver(userId, {
       type: "qa_review_submitted",
       title: "Your QA report is ready",
-      message: `${reviewerName} sent the report from the visit on ${day(visit.scheduledDate)}${visit.score != null ? ` — ${Number(visit.score)}%` : ""}. Read it, and reply if you'd like to.`,
+      message: `${reviewerName} sent the report from the visit on ${day(visit.scheduledDate)}${visit.score != null ? `: ${Number(visit.score)}%` : ""}. Read it, and reply if you'd like to.`,
       payload: { route: `/teacher-portal/qa/${visit.id}`, visitId: visit.id },
       dedupeKey: `qa_review_submitted:${visit.id}`,
       ownerAdminId: visit.ownerAdminId,

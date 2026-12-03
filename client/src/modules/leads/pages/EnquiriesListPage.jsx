@@ -235,10 +235,10 @@ function MarkPaidPanel({ lead, onDone }) {
     <form onSubmit={submit} style={{ marginTop: 14, paddingTop: 14, borderTop: "1px dashed #E5E7EB", display: "flex", flexDirection: "column", gap: 8 }}>
       {expected && (
         <div style={{ fontSize: 11.5, color: "#166534", fontWeight: 700 }}>
-          Expected: {formatMoney(expected.amount, expected.currency)}{expected.hubName ? ` at ${expected.hubName}` : ""} — pre-filled below, edit if a different amount was actually received.
+          Expected: {formatMoney(expected.amount, expected.currency)}{expected.hubName ? ` at ${expected.hubName}` : ""}. Pre-filled below, edit if a different amount was actually received.
           {expected.mode === "by_course" && (
             <span style={{ display: "block", fontWeight: 400, color: "#4B5563", marginTop: 2 }}>
-              This bootcamp is priced by course/module — the total above is the sum of {expected.breakdown?.length || 0} priced {expected.breakdown?.length === 1 ? "item" : "items"}, not one flat price.
+              This bootcamp is priced by course/module. The total above is the sum of {expected.breakdown?.length || 0} priced {expected.breakdown?.length === 1 ? "item" : "items"}, not one flat price.
             </span>
           )}
         </div>
@@ -296,7 +296,7 @@ function LeadRow({ lead, highlighted, rowRef }) {
             <HistoryButton type="leads" id={lead.id} label={lead.name} iconOnly />
             {/* Settings → Enquiries housekeeping (server: leads/lead.housekeeping.js). */}
             {lead.status === "closed" && lead.autoClosedAt && !lead.anonymisedAt && (
-              <span title="Nobody had touched it for a long time — change its status to reopen it" style={{ fontSize: 10.5, fontWeight: 700, padding: "1px 7px", borderRadius: 999, background: "#F3F4F6", color: "#6B7280" }}>Closed automatically</span>
+              <span title="Nobody had touched it for a long time. Change its status to reopen it" style={{ fontSize: 10.5, fontWeight: 700, padding: "1px 7px", borderRadius: 999, background: "#F3F4F6", color: "#6B7280" }}>Closed automatically</span>
             )}
             {lead.anonymisedAt && (
               <span title="Personal details removed for data protection" style={{ fontSize: 10.5, fontWeight: 700, padding: "1px 7px", borderRadius: 999, background: "#F3F4F6", color: "#6B7280" }}>Details removed</span>
@@ -340,7 +340,7 @@ function LeadRow({ lead, highlighted, rowRef }) {
               </div>
             ) : (
               <div style={{ marginTop: 8, fontSize: 11.5, color: "#B45309", fontWeight: 700 }}>
-                Account created — awaiting{" "}
+                Account created, awaiting{" "}
                 {lead.expectedPayment
                   ? `${formatMoney(lead.expectedPayment.amount, lead.expectedPayment.currency)}${lead.expectedPayment.hubName ? ` at ${lead.expectedPayment.hubName}` : ""}`
                   : "payment"}

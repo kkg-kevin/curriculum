@@ -88,7 +88,7 @@ export default function ParentsPanel() {
       await navigator.clipboard.writeText(emails.join(", "));
       toast.success(`${emails.length} parent email${emails.length === 1 ? "" : "s"} copied`);
     } catch {
-      toast.error("Couldn't copy — your browser blocked it");
+      toast.error("Couldn't copy. Your browser blocked it");
     }
   };
   const download = () => downloadCsv("parents.csv",
@@ -107,7 +107,7 @@ export default function ParentsPanel() {
         <div>
           <h2 style={{ margin: "0 0 4px", fontSize: 16, fontWeight: 800, color: "#111827" }}>Parents</h2>
           <p style={{ margin: 0, fontSize: 13, color: "#6B7280" }}>
-            {isLoading ? "Loading…" : `${families.length} famil${families.length === 1 ? "y" : "ies"} — each parent's details and login. Click a name to open their child's page, where the parent's details are edited.`}
+            {isLoading ? "Loading…" : `${families.length} famil${families.length === 1 ? "y" : "ies"}: each parent's details and login. Click a name to open their child's page, where the parent's details are edited.`}
           </p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

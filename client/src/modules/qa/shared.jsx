@@ -79,8 +79,8 @@ export const KIND_LABEL = { yes_no: "Yes / No", rubric: "Rubric", comment: "Comm
 // The summary of a report: strengths and areas to improve go to the hub too; the overall remarks
 // stay with the educator, the reviewers and the admins.
 export const SUMMARY_PARTS = [
-  { key: "strengths", label: "Strengths", help: "What's going well — what the educator should keep doing.", required: true },
-  { key: "improvements", label: "Areas to improve", help: "What to work on, and how — specific and doable.", required: true },
+  { key: "strengths", label: "Strengths", help: "What's going well. What the educator should keep doing.", required: true },
+  { key: "improvements", label: "Areas to improve", help: "What to work on, and how. Specific and doable.", required: true },
   { key: "remarks", label: "Overall remarks", help: "Anything else. Not shown to the hub.", required: false },
 ];
 

@@ -1048,17 +1048,17 @@ const ReportService = {
       return ReportModel.findOne({ learnerId, courseId, classId, sessionId });
     }
     if (state === "ready") {
-      const err = new Error("This learner's work for this session is already graded — no not-submitted report is needed.");
+      const err = new Error("This learner's work for this session is already graded. No not-submitted report is needed.");
       err.statusCode = 409;
       throw err;
     }
     if (state === "needs_grading") {
-      const err = new Error("This learner has a submission awaiting grading — grade it instead of marking it not submitted.");
+      const err = new Error("This learner has a submission awaiting grading. Grade it instead of marking it not submitted.");
       err.statusCode = 409;
       throw err;
     }
     if (state === "open") {
-      const err = new Error("This work isn't due yet — the learner can still hand it in. File it as not submitted once the due date has passed.");
+      const err = new Error("This work isn't due yet. The learner can still hand it in. File it as not submitted once the due date has passed.");
       err.statusCode = 409;
       throw err;
     }
@@ -1185,7 +1185,7 @@ const ReportService = {
     await assertModuleOfCourse(moduleId, courseId);
     const { modules: reportable } = await reportableModules(courseId);
     if (!reportable.some((m) => m.id === moduleId)) {
-      const err = new Error("This module has no report of its own — it has nothing to assess, or it's the course's only module with assessments (the final course report covers it).");
+      const err = new Error("This module has no report of its own. It has nothing to assess, or it's the course's only module with assessments (the final course report covers it).");
       err.statusCode = 409;
       throw err;
     }
@@ -1221,7 +1221,7 @@ const ReportService = {
     const report = await ReportModel.findById(id);
     if (!report) notFound("Report not found");
     if (report.status === "published") {
-      const err = new Error("This report is published and locked — withdraw it to draft first to change the remarks");
+      const err = new Error("This report is published and locked. Withdraw it to draft first to change the remarks");
       err.statusCode = 409;
       throw err;
     }

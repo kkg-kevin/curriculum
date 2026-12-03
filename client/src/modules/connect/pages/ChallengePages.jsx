@@ -134,7 +134,7 @@ function MyEntry({ c, entry, set, active }) {
   const [files, setFiles] = useState(entry.files);
   const save = useMutation({
     mutationFn: (submit) => connectApi.saveEntry(c.id, entry.id, { title, description, link, fileIds: files.map((f) => f.id), submit }),
-    onSuccess: (d, submit) => { set(d); toast.success(submit ? "Submitted — good luck!" : "Saved"); },
+    onSuccess: (d, submit) => { set(d); toast.success(submit ? "Submitted. Good luck!" : "Saved"); },
     onError: (e) => toast.error(errorOf(e, "Couldn't save")),
   });
   const withdraw = async () => {
@@ -144,7 +144,7 @@ function MyEntry({ c, entry, set, active }) {
   if (!c.open || !active) return <EntryCard e={entry} />;
   return (
     <div style={{ display: "grid", gap: 6 }}>
-      <span style={pill(entry.status === "submitted" ? "good" : "waiting", { justifySelf: "start" })}>{entry.status === "submitted" ? "Submitted — you can still change it" : "Not submitted yet"}</span>
+      <span style={pill(entry.status === "submitted" ? "good" : "waiting", { justifySelf: "start" })}>{entry.status === "submitted" ? "Submitted. You can still change it" : "Not submitted yet"}</span>
       {entry.mode === "team" && <div style={{ fontSize: 13, color: C.muted }}>Team: {entry.people.map((p) => p.displayName).join(", ")}</div>}
       <label style={label} htmlFor="entry-title">Title</label>
       <input id="entry-title" maxLength={150} value={title} onChange={(e) => setTitle(e.target.value)} style={input} />

@@ -96,7 +96,7 @@ export default function CourseInventoryPanel({ courseId }) {
           <h3 style={{ margin: 0, fontSize: "11px", fontWeight: "700", color: "#38aae1", textTransform: "uppercase", letterSpacing: "0.07em" }}>
             Materials{inventory.length ? ` · ${inventory.length}` : ""}
           </h3>
-          <p style={{ margin: "4px 0 0", fontSize: "11.5px", color: T.inkFaint }}>Robots, boards, sensors, and other materials this course needs — from Settings → Items → Goods.</p>
+          <p style={{ margin: "4px 0 0", fontSize: "11.5px", color: T.inkFaint }}>Robots, boards, sensors, and other materials this course needs. From Settings → Items → Goods.</p>
         </div>
         <AddMaterialDropdown
           catalog={catalog}

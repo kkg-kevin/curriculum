@@ -32,7 +32,7 @@ export default function SupervisorsPage() {
         <div style={{ minWidth: 0 }}>
           <h1 style={{ margin: 0, fontSize: 24, fontWeight: 900, color: "#fff", display: "flex", alignItems: "center", gap: 10 }}><FiShield size={22} /> Supervisors</h1>
           <p style={{ margin: "6px 0 0", fontSize: 13.5, color: "rgba(255,255,255,0.82)", maxWidth: 680, lineHeight: 1.5 }}>
-            People who look after a group of educators — they approve their claims, do their QA visits, mark their training work and follow their parent feedback and check-ins, in their own portal.
+            People who look after a group of educators. They approve their claims, do their QA visits, mark their training work and follow their parent feedback and check-ins, in their own portal.
           </p>
         </div>
         {canManage && (

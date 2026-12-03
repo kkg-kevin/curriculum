@@ -50,7 +50,7 @@ export default function BookingSettingsSection({ readOnly = false }) {
       as="form"
       onSubmit={submit}
       title="Mentor bookings"
-      description="Families book a mentor when their child is stuck on a session — paid before it's confirmed. What they pay and what the mentor earns, per length. A desk at a hub adds that space's own price."
+      description="Families book a mentor when their child is stuck on a session. Paid before it's confirmed. What they pay and what the mentor earns, per length. A desk at a hub adds that space's own price."
       aside={(
         <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 700, color: "#374151", cursor: readOnly ? "default" : "pointer" }}>
           <input type="checkbox" checked={form.enabled} disabled={readOnly} onChange={(e) => setForm((f) => ({ ...f, enabled: e.target.checked }))} /> Families can book

@@ -40,7 +40,7 @@ const list = (v) => {
 async function activeHub(ownerAdminId, hubId) {
   const hub = hubId ? await LearningHubModel.findById(hubId) : null;
   if (!hub || hub.ownerAdminId !== ownerAdminId || hub.status === "removed" || hub.isHomeLearning) fail("Choose one of your learning hubs", 404);
-  if (hub.status !== "active") fail(`${hub.name} isn't active — switch it on first`);
+  if (hub.status !== "active") fail(`${hub.name} isn't active. Switch it on first`);
   return hub;
 }
 
@@ -101,7 +101,7 @@ const bootcamp = {
     if (!row) fail("Choose one of your bootcamps", 404);
     if ((row.audience || "learners") !== "learners") fail(`${row.name} is a training of trainers bootcamp for educators`);
     const end = dayOf(row.endDate);
-    if (end && end < ctx.today) fail(`${row.name} has already ended — choose a run that hasn't`);
+    if (end && end < ctx.today) fail(`${row.name} has already ended. Choose a run that hasn't`);
     const h = await activeHub(ctx.ownerAdminId, input.hubId);
     const offering = await require("../bootcamps/bootcamp-hub.model").findByBootcampAndHub(row.id, h.id);
     const classIds = list(offering?.classIds);
@@ -116,12 +116,12 @@ const bootcamp = {
     let price = null;
     if (input.invoice) {
       price = resolveEffectiveBootcampPrice(row);
-      if (!(Number(price.amount) > 0)) fail(`${row.name} has no price set — move them without an invoice, or price it first`);
+      if (!(Number(price.amount) > 0)) fail(`${row.name} has no price set. Move them without an invoice, or price it first`);
     }
     return {
       programme: "bootcamp", hubId: h.id, classId: cls.id, curriculumId: row.curriculumId || cls.curriculumId || null,
       hubClash: placeAtHubKey(ctx, h.id), recordId: row.id, bootcamp: row, hubName: h.name, price,
-      label: `${row.name} — ${h.name} · ${classLabel(cls)}`,
+      label: `${row.name} · ${h.name} · ${classLabel(cls)}`,
     };
   },
   async open(ctx, plan) {
@@ -153,7 +153,7 @@ async function raiseBootcampInvoice(ctx, plan) {
     }, trx);
     await BillingModel.createItem({
       invoiceId: created.id, learnerId: ctx.learner.id, courseId: null,
-      description: `${plan.bootcamp.name} — enrolment (${fullName(ctx.learner)})`,
+      description: `${plan.bootcamp.name}: enrolment (${fullName(ctx.learner)})`,
       quantity: 1, unitAmount: amount, totalAmount: amount, metadata: { bootcampId: plan.bootcamp.id, movedBy: ctx.req.user.id },
     }, trx);
     await BillingModel.createAuditEvent({ invoiceId: created.id, actorUserId: ctx.req.user.id, eventType: "invoice_issued", newStatus: "issued", amount, metadata: { source: "learner_move" } }, trx);
@@ -179,7 +179,7 @@ const homeLearning = {
       household = await HouseholdModel.findById(input.householdId, ctx.ownerAdminId);
       if (!household || household.status === "cancelled") fail("Household not found", 404);
       if ((await HouseholdModel.countActive(household.id, ctx.ownerAdminId)) >= Number(household.childCount || 0)) {
-        fail("That household has no free child place — raise its number of children on the Home Learning page first");
+        fail("That household has no free child place. Raise its number of children on the Home Learning page first");
       }
     } else {
       // The parent's details come from the child's record, so their one login sees both programmes.
@@ -243,7 +243,7 @@ const techClub = {
   async check(ctx, input) {
     const ClubService = require("../tech-clubs/club.service");
     const club = await ClubService.assertOwnClub(ctx.ownerAdminId, input.hubId);
-    if (club.status !== "active") fail(`${club.name} isn't active — switch it on first`);
+    if (club.status !== "active") fail(`${club.name} isn't active. Switch it on first`);
     const cls = await classAt(club, input.classId);
     let membership = null;
     let newMembership = null;
@@ -255,7 +255,7 @@ const techClub = {
       const child = await ClubMembershipModel.findChild(membership.id, ctx.learner.id, ctx.ownerAdminId);
       if (child?.status === "active") sameAs = `club:${membership.id}`;
       else if ((await ClubMembershipModel.countActiveChildren(membership.id, ctx.ownerAdminId)) >= Number(membership.childCount || 0)) {
-        fail("That membership has no free child place — raise its number of children on the Tech Clubs page first");
+        fail("That membership has no free child place. Raise its number of children on the Tech Clubs page first");
       }
     } else {
       const m = input.membership || {};
@@ -372,7 +372,7 @@ const pathway = {
       if (subscription.pathwayTemplateId !== plan.pathwayTemplateId) fail(`That subscription is for ${subscription.pathwayName}, not ${template.name}`);
       const active = await PathwaySubscriptionModel.activeLearnerIds(subscription.id);
       if (!active.includes(ctx.learner.id) && active.length >= Number(subscription.childCount || 0)) {
-        fail("That subscription has no free child place — change its plan on the Pathway Subscriptions page first");
+        fail("That subscription has no free child place. Change its plan on the Pathway Subscriptions page first");
       }
     } else {
       const PathwaySubscriptionService = require("../pathway-subscriptions/pathway-subscription.service");
@@ -396,7 +396,7 @@ const pathway = {
       plan, template, row, placedAlready: placed, subscription, newSubscription,
       sameAs: onIt?.key || (subscription ? `pathway:${subscription.id}` : null),
       recordId: subscription?.id || null,
-      label: `${row.name} — ${plan.name}`,
+      label: `${row.name} · ${plan.name}`,
     };
   },
   async open(ctx, plan) {

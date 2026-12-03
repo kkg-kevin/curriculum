@@ -37,7 +37,7 @@ async function refuseSelf(userId, teacherIds) {
   const user = await db("users").where({ id: userId }).first("email");
   if (!user?.email) return;
   const own = await db("teachers").whereIn("id", teacherIds).whereRaw("LOWER(email) = ?", [lower(user.email)]).first("firstName", "lastName");
-  if (own) fail(`${fullName(own)} can't supervise themselves — leave their own educator record out`, 400);
+  if (own) fail(`${fullName(own)} can't supervise themselves. Leave their own educator record out`, 400);
 }
 
 // Each supervisor's last sign-in (the activity log's "login").

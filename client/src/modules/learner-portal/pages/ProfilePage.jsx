@@ -44,7 +44,7 @@ import ThisTermStrip from "../../rankings/components/ThisTermStrip";
 function NoClassNotice() {
   return (
     <div style={{ ...cardStyle(), padding: "12px 24px" }}>
-      <EmptyState icon={FiBriefcase}>You haven't been put in a class at this hub yet — your assessments will show up here once you are.</EmptyState>
+      <EmptyState icon={FiBriefcase}>You haven't been put in a class at this hub yet. Your assessments will show up here once you are.</EmptyState>
     </div>
   );
 }

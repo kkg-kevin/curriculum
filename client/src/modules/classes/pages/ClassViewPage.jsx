@@ -55,7 +55,7 @@ function CourseEducatorRow({ classId, course, links, hubTeachers, onAssign, onUn
           {sortedLinks.map((l) => (
             <span
               key={l.teacherId}
-              title={l.isPrimary ? "Primary — currently teaching" : "Secondary co-teacher"}
+              title={l.isPrimary ? "Primary. Currently teaching" : "Secondary co-teacher"}
               style={{
                 display: "inline-flex", alignItems: "center", gap: 6, padding: "3px 10px", borderRadius: 20, fontSize: 11.5, fontWeight: 600,
                 backgroundColor: l.isPrimary ? "#25476a" : "#e8f5fb",
@@ -69,7 +69,7 @@ function CourseEducatorRow({ classId, course, links, hubTeachers, onAssign, onUn
                   disabled={l.isPrimary || isSettingPrimary}
                   onClick={() => onSetPrimary(course.id, l.teacherId)}
                   style={{ display: "flex", background: "none", border: "none", padding: 0, color: "inherit", cursor: l.isPrimary ? "default" : "pointer" }}
-                  title={l.isPrimary ? "Primary — currently teaching" : "Make primary"}
+                  title={l.isPrimary ? "Primary. Currently teaching" : "Make primary"}
                 >
                   <FiStar size={12} strokeWidth={2} fill={l.isPrimary ? "currentColor" : "none"} />
                 </button>
@@ -250,7 +250,7 @@ export default function ClassViewPage() {
                 value={cls.meetingLink
                   ? <span style={{ wordBreak: "break-all" }}>{cls.meetingLink}</span>
                   : school.meetingLink && <span style={{ wordBreak: "break-all", color: "#6B7280" }}>Hub's link · {school.meetingLink}</span>}
-                empty="Not set — no Join button"
+                empty="Not set. No Join button"
               />
             )}
             <CapacityRow enrolled={classLearners.length} capacity={cls.capacity} />
@@ -366,7 +366,7 @@ export default function ClassViewPage() {
       <ConfirmDialog
         isOpen={confirmDelete}
         title="Delete Class"
-        message={`"${formatClassName(cls)} — ${cls.academicYear}" will be permanently deleted. This cannot be undone.`}
+        message={`"${formatClassName(cls)} · ${cls.academicYear}" will be permanently deleted. This cannot be undone.`}
         confirmLabel="Delete"
         cancelLabel="Cancel"
         variant="danger"

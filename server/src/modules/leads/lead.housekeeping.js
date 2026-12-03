@@ -110,7 +110,7 @@ async function processEnquiries({ now = new Date(), settings = null } = {}) {
         await NotificationService.notifyPerson(recipientId, {
           type: "enquiries_waiting",
           title: `${waiting.length} ${waiting.length === 1 ? "enquiry is" : "enquiries are"} still New`,
-          message: `${waiting.length === 1 ? "One enquiry has" : `${waiting.length} enquiries have`} waited more than ${rules.remindAfterDays} day${rules.remindAfterDays === 1 ? "" : "s"} for a reply — the oldest from ${formatDay(oldest.createdAt)} (${oldest.name}).`,
+          message: `${waiting.length === 1 ? "One enquiry has" : `${waiting.length} enquiries have`} waited more than ${rules.remindAfterDays} day${rules.remindAfterDays === 1 ? "" : "s"} for a reply. The oldest from ${formatDay(oldest.createdAt)} (${oldest.name}).`,
           payload: { route: "/enquiries", status: "new" },
           dedupeKey: `enquiries_waiting:${day}`,
           ownerAdminId: env.PUBLIC_CONTENT_ADMIN_ID || null,

@@ -49,7 +49,7 @@ export default function ClassesPage() {
             Classes
           </h1>
           <p style={{ margin: 0, fontSize: "13px", color: "rgba(255,255,255,0.72)", lineHeight: "1.5", maxWidth: "560px" }}>
-            Pick a school to manage its classes — set up the academic year, view rosters, and assign class teachers.
+            Pick a school to manage its classes. Set up the academic year, view rosters, and assign class teachers.
           </p>
         </div>
       </div>

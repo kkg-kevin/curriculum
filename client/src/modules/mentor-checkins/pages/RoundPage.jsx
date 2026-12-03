@@ -55,7 +55,7 @@ export default function RoundPage() {
   const { data: round, isLoading, isError, error } = useRound(id);
   const [whereOpen, setWhereOpen] = useState(false);
   const [only, setOnly] = useState("");
-  const cancelRound = useMentorMutation(() => mentorCheckinsApi.cancelRound(id), "Check-ins cancelled — the families and educators have been told");
+  const cancelRound = useMentorMutation(() => mentorCheckinsApi.cancelRound(id), "Check-ins cancelled. The families and educators have been told");
 
   if (isLoading) return <p style={{ ...hint, fontFamily: font }}>Loading…</p>;
   if (isError || !round) {
@@ -172,14 +172,14 @@ export default function RoundPage() {
           <h2 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: T.ink }}>Not in this round</h2>
           {round.leftOut.notInRound.length > 0 && (
             <div>
-              <p style={{ margin: "0 0 6px", fontSize: 13, fontWeight: 700, color: "#7A4F00" }}>Joined the class since ({round.leftOut.notInRound.length}) — they can sign in, but have no check-in here</p>
+              <p style={{ margin: "0 0 6px", fontSize: 13, fontWeight: 700, color: "#7A4F00" }}>Joined the class since ({round.leftOut.notInRound.length}). They can sign in, but have no check-in here</p>
               <p style={{ margin: 0, fontSize: 13, color: T.inkSoft || "#374151", lineHeight: 1.6 }}>{round.leftOut.notInRound.map((f) => `${f.learners.map((l) => l.name).join(" & ")} (${f.parentName})`).join(" · ")}</p>
               {can.canManage && <Link to={`${base}/rounds/new?hubId=${round.hubId}&classId=${round.classId}`} className="wb-btn" style={{ marginTop: 8 }}><FiUserPlus size={13} /> Set up check-ins for them</Link>}
             </div>
           )}
           {round.leftOut.withoutLogin.length > 0 && (
             <div>
-              <p style={{ margin: "0 0 6px", fontSize: 13, fontWeight: 700, color: T.ink }}>No parent login ({round.leftOut.withoutLogin.length}) — they can&apos;t be booked until their parent can sign in</p>
+              <p style={{ margin: "0 0 6px", fontSize: 13, fontWeight: 700, color: T.ink }}>No parent login ({round.leftOut.withoutLogin.length}). They can&apos;t be booked until their parent can sign in</p>
               <div style={{ display: "grid", gap: 4 }}>
                 {round.leftOut.withoutLogin.map((l) => (
                   <div key={l.id} style={{ fontSize: 13, color: "#374151" }}>

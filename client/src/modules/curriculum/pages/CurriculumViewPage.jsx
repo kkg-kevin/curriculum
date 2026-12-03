@@ -201,7 +201,7 @@ const CSS = `
     .cvp-date-box { min-width: unset; width: 100%; }
   }
 
-  /* In-page section nav — quick-jump, not sticky: MainLayout's shell scrolls the page via
+  /* In-page section nav. Quick-jump, not sticky: MainLayout's shell scrolls the page via
      an ancestor with overflow:hidden between this content and the real scroll container, which
      breaks position:sticky's containing-block chain. Fixing that would mean changing shared
      layout CSS every other page also depends on, so this stays a plain jump bar instead of a
@@ -901,7 +901,7 @@ export default function CurriculumViewPage() {
         <div style={{ padding: "16px 20px 0", borderBottom: "1px solid #F3F4F6" }}>
           <h2 style={{ margin: "0 0 2px", fontSize: "14px", fontWeight: "700", color: "#111827" }}>Course Assignments</h2>
           <p style={{ margin: "0 0 14px", fontSize: "11px", color: "#9CA3AF" }}>
-            {current ? "Courses assigned per class — select a period to see dates" : "No version created yet"}
+            {current ? "Courses assigned per class. Select a period to see dates" : "No version created yet"}
           </p>
           {/* Metadata row — labeled stat columns */}
           {(activeYearLabel || current) && (() => {
@@ -971,7 +971,7 @@ export default function CurriculumViewPage() {
                         <CalendarMonthIcon fontSize="inherit" style={{ verticalAlign: "-2px", marginRight: 4 }} /> {fmtDate(sel.startDate)} → {fmtDate(sel.endDate)}
                       </span>
                     ) : (
-                      <span className="cvp-date-pill cvp-date-pill-none">No dates set — configure in Academic Year</span>
+                      <span className="cvp-date-pill cvp-date-pill-none">No dates set. Configure in Academic Year</span>
                     )}
                     {hasBreak && (
                       <span className="cvp-date-pill cvp-date-pill-break">
@@ -1043,7 +1043,7 @@ export default function CurriculumViewPage() {
                       <CalendarMonthIcon fontSize="inherit" style={{ verticalAlign: "-2px", marginRight: 4 }} /> {fmtDate(pDates.startDate)} → {fmtDate(pDates.endDate)}
                     </span>
                   ) : (
-                    <span className="cvp-date-pill cvp-date-pill-none">No dates — set in Academic Year → Period Dates</span>
+                    <span className="cvp-date-pill cvp-date-pill-none">No dates. Set in Academic Year → Period Dates</span>
                   )}
                   {hasBreak && (
                     <span className="cvp-date-pill cvp-date-pill-break">
@@ -1175,7 +1175,7 @@ export default function CurriculumViewPage() {
         <div style={{ padding: "16px 20px", borderBottom: "1px solid #F3F4F6", display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
           <div>
             <h2 style={{ margin: 0, fontSize: "14px", fontWeight: "700", color: "#111827" }}>Attached Courses</h2>
-            <p style={{ margin: "2px 0 0", fontSize: "11px", color: "#9CA3AF" }}>Courses currently used by this curriculum — a course stays independent otherwise.</p>
+            <p style={{ margin: "2px 0 0", fontSize: "11px", color: "#9CA3AF" }}>Courses currently used by this curriculum. A course stays independent otherwise.</p>
           </div>
           <AddCourseDropdown
             // Only Active courses are offerable — Draft ones aren't ready and Archived ones are

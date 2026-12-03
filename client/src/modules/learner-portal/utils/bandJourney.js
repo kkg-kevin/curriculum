@@ -47,9 +47,9 @@ export function levelCaption(current, next) {
   if (next) {
     const left = Math.max(0, Math.round(effectiveThreshold(next) - next.completion));
     if (next.unlocks) {
-      return left > 0 ? `${left}% left to unlock ${next.unlocks}.` : `Almost there — ${next.unlocks} is about to unlock.`;
+      return left > 0 ? `${left}% left to unlock ${next.unlocks}.` : `Almost there. ${next.unlocks} is about to unlock.`;
     }
-    return left > 0 ? `${left}% left to complete ${next.name}.` : `Almost there — ${next.name} is nearly complete.`;
+    return left > 0 ? `${left}% left to complete ${next.name}.` : `Almost there. ${next.name} is nearly complete.`;
   }
   if (current) return `You've completed ${current.name}, the top level.`;
   return "Complete graded work to start unlocking levels.";

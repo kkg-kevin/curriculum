@@ -67,7 +67,7 @@ export default function EducatorTimetable({ teacherId, date, hubId, onPick }) {
         <div style={{ ...box, background: onDay.some((e) => e.kind === "class") ? "#F2F7FC" : "#FFFBF0", borderColor: onDay.some((e) => e.kind === "class") ? "#BFE3F7" : "#FDD89A" }}>
           <p style={heading}><FiCalendar size={12} /> {dayName(date)}</p>
           {onDay.length === 0 ? (
-            <p style={{ margin: 0, fontSize: 12.5, color: "#7A4F00" }}>No class that day{freeThatDay.length ? ` — they're free ${freeThatDay.map((a) => `${a.startTime}–${a.endTime}`).join(", ")}` : ""}. Pick a day they teach to see them in class.</p>
+            <p style={{ margin: 0, fontSize: 12.5, color: "#7A4F00" }}>No class that day{freeThatDay.length ? `. They're free ${freeThatDay.map((a) => `${a.startTime}–${a.endTime}`).join(", ")}` : ""}. Pick a day they teach to see them in class.</p>
           ) : onDay.map((e, i) => <Item key={`${e.kind}${i}`} e={e} />)}
           {onDay.some((e) => e.kind === "qa") && <p style={{ margin: 0, fontSize: 12, color: "#7A4F00" }}>They already have a QA visit that day.</p>}
         </div>
@@ -76,7 +76,7 @@ export default function EducatorTimetable({ teacherId, date, hubId, onPick }) {
       <div style={box}>
         <p style={heading}><FiClock size={12} /> Their week</p>
         {data.weekly.length === 0 ? (
-          <p style={{ margin: 0, fontSize: 12.5, color: T.inkMuted }}>{data.finished ? `Their ${data.finished === 1 ? "course on the timetable has" : `${data.finished} courses on the timetable have`} finished — no classes coming up to see them in.` : "No classes on their timetable yet."}</p>
+          <p style={{ margin: 0, fontSize: 12.5, color: T.inkMuted }}>{data.finished ? `Their ${data.finished === 1 ? "course on the timetable has" : `${data.finished} courses on the timetable have`} finished. No classes coming up to see them in.` : "No classes on their timetable yet."}</p>
         ) : (
           <div style={{ display: "grid", gap: 6, gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 150px), 1fr))" }}>
             {WEEK.filter((d) => data.weekly.some((w) => w.dayOfWeek === d)).map((d) => (
@@ -105,7 +105,7 @@ export default function EducatorTimetable({ teacherId, date, hubId, onPick }) {
           <>
             {shown.map((d) => (
               <div key={d} style={{ display: "grid", gap: 4 }}>
-                <span style={{ fontSize: 11.5, fontWeight: 800, color: d === date ? "#25476a" : T.inkMuted }}>{dayName(d)}{d === date ? " — chosen" : ""}</span>
+                <span style={{ fontSize: 11.5, fontWeight: 800, color: d === date ? "#25476a" : T.inkMuted }}>{dayName(d)}{d === date ? " (chosen)" : ""}</span>
                 {byDate.get(d).map((e, i) => <Item key={`${d}${i}`} e={e} picked={d === date && e.kind === "class" && (!hubId || e.hubId === hubId)} onPick={onPick} />)}
               </div>
             ))}

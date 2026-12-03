@@ -147,7 +147,7 @@ function mpesaAction(mutationFn, successMessage) {
 
 export const useMpesaAllocate = mpesaAction(({ id, invoice }) => billingApi.mpesaAllocate(id, invoice), "Payment put on the invoice");
 export const useMpesaIgnore = mpesaAction(({ id, note }) => billingApi.mpesaIgnore(id, note), "Payment set aside");
-export const useMpesaCheck = mpesaAction((id) => billingApi.mpesaCheck(id), "Asked M-Pesa — the answer appears here in a moment");
+export const useMpesaCheck = mpesaAction((id) => billingApi.mpesaCheck(id), "Asked M-Pesa. The answer appears here in a moment");
 export const useMpesaReverse = mpesaAction(({ id, note }) => billingApi.mpesaReverse(id, note), "Reversal sent to M-Pesa");
 export const useMpesaStatementImport = mpesaAction((csv) => billingApi.mpesaStatementImport(csv), "Statement imported");
 
@@ -180,7 +180,7 @@ function noticeAction(mutationFn, successMessage) {
 }
 
 export const useConfirmPaymentNotice = noticeAction(({ id, ...data }) => billingApi.confirmPaymentNotice(id, data), "Payment confirmed and recorded");
-export const useRejectPaymentNotice = noticeAction(({ id, reason }) => billingApi.rejectPaymentNotice(id, reason), "Payment rejected — the family has been told");
+export const useRejectPaymentNotice = noticeAction(({ id, reason }) => billingApi.rejectPaymentNotice(id, reason), "Payment rejected. The family has been told");
 
 // Billing → Orders.
 export function useOrders(params = {}) {

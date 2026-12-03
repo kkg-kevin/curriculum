@@ -14,7 +14,7 @@ async function ensureAdmin() {
   const email = process.env.ADMIN_EMAIL;
   const password = process.env.ADMIN_PASSWORD;
   if (!email || !password) {
-    console.log("ADMIN_EMAIL/ADMIN_PASSWORD not set — skipping admin bootstrap.");
+    console.log("ADMIN_EMAIL/ADMIN_PASSWORD not set. Skipping admin bootstrap.");
     return;
   }
   if (await UserModel.findByEmail(email)) return;
@@ -51,7 +51,7 @@ bootstrap()
     const shutdown = (signal) => {
       if (stopping) return;
       stopping = true;
-      console.log(`${signal} received — shutting down.`);
+      console.log(`${signal} received. Shutting down.`);
       const force = setTimeout(() => process.exit(1), 10000);
       force.unref();
       server.close(() => {

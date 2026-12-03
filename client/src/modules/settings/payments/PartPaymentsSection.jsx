@@ -100,7 +100,7 @@ export default function PartPaymentsSection() {
         {form.enabled && (
           <div style={{ padding: "14px 0", borderBottom: "1px solid #F3F4F6", display: "flex", flexDirection: "column", gap: 10 }}>
             <p style={{ margin: 0, fontSize: 13, fontWeight: 800, color: "#111827" }}>Plans</p>
-            {form.plans.length === 0 && <p style={{ margin: 0, fontSize: 12, color: "#6B7280" }}>No plans yet — families pay in full.</p>}
+            {form.plans.length === 0 && <p style={{ margin: 0, fontSize: 12, color: "#6B7280" }}>No plans yet. Families pay in full.</p>}
             {form.plans.map((p, i) => (
               <div key={p.key} style={{ display: "grid", gridTemplateColumns: "minmax(180px, 2fr) repeat(3, minmax(90px, 1fr)) auto", gap: 8, alignItems: "end" }}>
                 <Field label="Plan name" htmlFor={`pp-label-${i}`}><input id={`pp-label-${i}`} className="stg-input" value={p.label} maxLength={80} onChange={setPlan(i, "label")} /></Field>
@@ -127,13 +127,13 @@ export default function PartPaymentsSection() {
           </span>
         </Row>
 
-        <Row title="Grace days" description="How long a payment can be late before the last reminder — and, if pausing is on, before a family's access pauses.">
+        <Row title="Grace days" description="How long a payment can be late before the last reminder, and, if pausing is on, before a family's access pauses.">
           <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}>
             <input className="stg-input" type="number" min="0" max="90" value={form.graceDays} onChange={(e) => set("graceDays")(e.target.value)} aria-label="Grace days" style={{ width: 70 }} /> days
           </span>
         </Row>
 
-        <Row title="Pause access when a payment is late" description="After the grace days, the family's learners see a 'please pay' screen until the overdue amount is paid — then everything switches straight back on. Hubs are reminded, never paused.">
+        <Row title="Pause access when a payment is late" description="After the grace days, the family's learners see a 'please pay' screen until the overdue amount is paid, then everything switches straight back on. Hubs are reminded, never paused.">
           <Toggle checked={form.pauseAccess} onChange={set("pauseAccess")} label="Pause access when a payment is late" />
         </Row>
       </div>

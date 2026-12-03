@@ -10,7 +10,7 @@ import { T } from "../../claims/shared";
 const STARTERS = [
   ["Check-in reports", "Some of your parent check-ins have happened but their reports aren't written yet. Please write them up this week."],
   ["Marking", "There's work waiting to be marked in your classes. Please mark and release it so learners and parents get their reports."],
-  ["Attendance", "Please make sure attendance is taken at every session — it's how sessions count as delivered."],
+  ["Attendance", "Please make sure attendance is taken at every session. It's how sessions count as delivered."],
   ["QA visit", "I'll be visiting soon for a quality check. Nothing to prepare beyond your normal session plan."],
 ];
 

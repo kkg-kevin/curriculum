@@ -208,7 +208,7 @@ async function send(ctx, conversationId, { body, fileIds = [] }) {
   S.checkLearnerText(ctx, body);
   if (fileIds.length && !R.messageFilesAllowed(ctx.settings, conv.kind)) throw refuse(403, conv.kind === "project" || ctx.settings.messageFiles === "off" ? "Pictures and files can't be sent in messages on Connect." : "Pictures and files can only be sent in project team chats.");
   const minute = new Date(Date.now() - 60 * 1000);
-  if ((await S.countSince("connect_messages", "senderMemberId", me.id, minute)) >= ctx.settings.messagesPerMinute) throw refuse(429, "Slow down a little — wait a minute before sending more.");
+  if ((await S.countSince("connect_messages", "senderMemberId", me.id, minute)) >= ctx.settings.messagesPerMinute) throw refuse(429, "Slow down a little. Wait a minute before sending more.");
   const id = generateId();
   await S.claimFiles(fileIds, { userId: ctx.userId, ownerAdminId: ctx.ownerAdminId, attachedType: "message", attachedId: id, max: 4 });
   const at = now();
@@ -250,7 +250,7 @@ async function mute(ctx, conversationId, muted) {
 
 async function leaveConversation(ctx, conversationId) {
   const { conv, me } = await loadConversation(ctx, conversationId);
-  if (conv.kind === "project") throw refuse(400, "This is your project team's chat — leave the team to leave it.");
+  if (conv.kind === "project") throw refuse(400, "This is your project team's chat. Leave the team to leave it.");
   await db("connect_conversation_participants").where({ conversationId: conv.id, memberId: me.id }).update({ leftAt: now() });
   return { left: true };
 }

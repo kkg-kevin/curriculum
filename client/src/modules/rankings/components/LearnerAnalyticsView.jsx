@@ -113,7 +113,7 @@ function Hero({ d, name, period, setPeriod, staff }) {
           <span style={{ width: 52, height: 52, borderRadius: 16, background: "rgba(255,255,255,0.14)", border: "1.5px solid rgba(255,255,255,0.25)", display: "grid", placeItems: "center", flexShrink: 0 }}><FiPieChart size={24} /></span>
           <div style={{ minWidth: 0 }}>
             <h1 style={{ margin: 0, fontSize: "clamp(21px, 2.2vw, 28px)", fontWeight: 900, lineHeight: 1.15 }}>{title}</h1>
-            <div style={{ fontSize: 13.5, fontWeight: 700, opacity: 0.8, marginTop: 4 }}>Everything {name || staff ? "they do" : "you do"} — {d.period.label}{d.period.which === "term" ? ` (${formatDay(d.period.from)} – ${formatDay(d.period.to)})` : ""}</div>
+            <div style={{ fontSize: 13.5, fontWeight: 700, opacity: 0.8, marginTop: 4 }}>Everything {name || staff ? "they do" : "you do"} · {d.period.label}{d.period.which === "term" ? ` (${formatDay(d.period.from)} – ${formatDay(d.period.to)})` : ""}</div>
           </div>
         </div>
         <div role="group" aria-label="Period" style={{ display: "flex", gap: 4, padding: 4, borderRadius: 999, background: "rgba(10,30,55,0.3)", border: "1px solid rgba(255,255,255,0.2)" }}>
@@ -161,7 +161,7 @@ function Overview({ d, who, staff, go }) {
   return (
     <div className="rk-grid">
       <div className="rk-s7">
-        <Card icon={FiAward} tone={KID.gold} title="Place in each class" sub={`${who.possessive} Learning Score and place — ${d.period.label}.`}>
+        <Card icon={FiAward} tone={KID.gold} title="Place in each class" sub={`${who.possessive} Learning Score and place: ${d.period.label}.`}>
           {!d.overview.positions.length ? <EmptyState icon={FiAward}>No class positions to show yet.</EmptyState> : (
             <div style={rows}>
               {d.overview.positions.map((p) => (
@@ -395,7 +395,7 @@ function Growth({ d, staff }) {
           </div>
           {g.levelsMoved != null && (
             <p style={{ margin: "14px 0 0", fontSize: 14.5, fontWeight: 800, color: g.levelsMoved > 0 ? T.accentMid : T.inkMuted, lineHeight: 1.5 }}>
-              {g.levelsMoved > 0 ? `Up ${g.levelsMoved} ${g.levelsMoved === 1 ? "level" : "levels"} since starting.` : g.levelsMoved === 0 ? "At the same level as when they started — keep going." : "A little below where they started — the next steps on the position page help."}
+              {g.levelsMoved > 0 ? `Up ${g.levelsMoved} ${g.levelsMoved === 1 ? "level" : "levels"} since starting.` : g.levelsMoved === 0 ? "At the same level as when they started. Keep going." : "A little below where they started. The next steps on the position page help."}
               {staff && g.change != null ? ` (${g.change > 0 ? "+" : ""}${g.change} points)` : ""}
             </p>
           )}
@@ -474,7 +474,7 @@ function Records({ d }) {
       </div>
       <div className="rk-s6">
         <Card icon={FiAward} tone={KID.gold} title="Certificates">
-          {!r.certificates.length ? <EmptyState icon={FiAward}>No certificates yet — they come with a finished course.</EmptyState> : (
+          {!r.certificates.length ? <EmptyState icon={FiAward}>No certificates yet. They come with a finished course.</EmptyState> : (
             <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 7 }}>
               {r.certificates.map((c) => <li key={c.id} style={{ ...listItem, background: KID.gold.soft, borderColor: KID.gold.border }}><span style={{ fontWeight: 800, color: T.accentDeep }}>{c.course}</span><span style={{ color: T.inkMuted, fontWeight: 700 }}>{formatDay(c.issuedAt)} · {c.number}</span></li>)}
             </ul>

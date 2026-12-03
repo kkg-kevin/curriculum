@@ -84,7 +84,7 @@ export function claimBasis(claim) {
 export const CLAIM_STATUS = {
   pending_supervisor: { label: "With supervisor", bg: "#FFFBEB", color: "#B45309", border: "#FDE68A" },
   pending_admin: { label: "With admin", bg: "#EFF6FF", color: "#1D4ED8", border: "#BFDBFE" },
-  approved: { label: "Approved — to be paid", bg: "#F0FDFA", color: "#0F766E", border: "#99F6E4" },
+  approved: { label: "Approved. To be paid", bg: "#F0FDFA", color: "#0F766E", border: "#99F6E4" },
   paid: { label: "Paid", bg: "#ECFDF5", color: "#047857", border: "#A7F3D0" },
   rejected: { label: "Declined", bg: "#FEF2F2", color: "#B91C1C", border: "#FECACA" },
 };

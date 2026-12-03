@@ -84,7 +84,7 @@ export default function UsersTable({
   const pageRows = shown.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
 
   if (isLoading) return <p style={{ fontSize: 13, color: "#6B7280" }}>Loading {noun}…</p>;
-  if (isError) return <p style={{ fontSize: 13, color: "#B91C1C" }}>Couldn&apos;t load {noun} — try refreshing the page.</p>;
+  if (isError) return <p style={{ fontSize: 13, color: "#B91C1C" }}>Couldn&apos;t load {noun}. Try refreshing the page.</p>;
 
   return (
     <div>
@@ -221,7 +221,7 @@ export default function UsersTable({
       <p style={{ margin: "10px 0 0", fontSize: 11.5, color: "#9CA3AF" }}>
         {shown.length > PER_PAGE
           ? `Showing ${(currentPage - 1) * PER_PAGE + 1}–${Math.min(currentPage * PER_PAGE, shown.length)} of ${shown.length}${shown.length < summary.total ? ` matching (${summary.total} in all)` : ""}.`
-          : `Showing ${shown.length} of ${summary.total}.`} Last active comes from the activity log, which began on 2 Oct 2026 — an account not used since then shows &quot;No sign-in recorded&quot;.
+          : `Showing ${shown.length} of ${summary.total}.`} Last active comes from the activity log, which began on 2 Oct 2026. An account not used since then shows &quot;No sign-in recorded&quot;.
       </p>
     </div>
   );

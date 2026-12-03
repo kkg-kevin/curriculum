@@ -15,7 +15,7 @@ export default function TimePickerDialog({ meeting, asParent = false, onClose })
   const [problem, setProblem] = useState("");
   const save = useMentorMutation(
     (t) => mentorCheckinsApi.changeTime(meeting.id, { date: t.date, startTime: t.startTime }),
-    asParent ? "Your new time is booked" : rebooking ? "Check-in rebooked — the family has been told" : "Check-in moved — the family has been told",
+    asParent ? "Your new time is booked" : rebooking ? "Check-in rebooked. The family has been told" : "Check-in moved. The family has been told",
     { toastErrors: false },
   );
   const byDay = useMemo(() => {
@@ -27,7 +27,7 @@ export default function TimePickerDialog({ meeting, asParent = false, onClose })
   const submit = () => {
     if (!chosen) return;
     setProblem("");
-    save.mutate(chosen, { onSuccess: onClose, onError: (err) => setProblem(err?.message || "That time couldn't be booked — pick another") });
+    save.mutate(chosen, { onSuccess: onClose, onError: (err) => setProblem(err?.message || "That time couldn't be booked. Pick another") });
   };
 
   return (
@@ -44,7 +44,7 @@ export default function TimePickerDialog({ meeting, asParent = false, onClose })
     >
       <p style={{ ...hint, fontSize: 13, marginTop: 0 }}>
         {rebooking ? "Was" : "Now"}: <strong style={{ color: T.ink }}>{shortDay(meeting.date)}, {meeting.startTime}–{meeting.endTime}</strong>{rebooking ? (meeting.state === "missed" ? " (missed)" : " (not written up)") : ""}.{" "}
-        {asParent ? "These are the times still free — the mentor is told of your new time." : "These are the round's times still free. The family is told and asked to confirm again."}
+        {asParent ? "These are the times still free. The mentor is told of your new time." : "These are the round's times still free. The family is told and asked to confirm again."}
       </p>
       {isLoading && <p style={hint}>Finding free times…</p>}
       {isError && <p style={{ ...hint, color: "#B91C1C" }}>{error?.message || "The free times couldn't be loaded."}</p>}

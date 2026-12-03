@@ -41,7 +41,7 @@ function ServiceModal({ editTarget, onClose }) {
   return (
     <Modal
       title={editTarget ? "Edit Service" : "Add Service"}
-      subtitle="Non-physical charge — pick it when creating an invoice to prefill description and amount"
+      subtitle="Non-physical charge. Pick it when creating an invoice to prefill description and amount"
       onClose={onClose}
       footer={<>
         <button type="button" className="stg-btn-secondary" onClick={onClose}>Cancel</button>
@@ -145,7 +145,7 @@ export default function ServicesPanel() {
           </div>
           <p style={{ margin: "0 0 6px", fontSize: "16px", fontWeight: "800", color: "#374151" }}>No services yet</p>
           <p style={{ margin: "0 0 20px", fontSize: "13px", color: "#9CA3AF", maxWidth: "360px", marginInline: "auto", lineHeight: "1.6" }}>
-            Define services here — tuition, bootcamp fees, registration — so invoices can be created by picking one instead of typing a description and amount every time.
+            Define services here (tuition, bootcamp fees, registration) so invoices can be created by picking one instead of typing a description and amount every time.
           </p>
           <button type="button" className="stg-btn-primary" onClick={() => { setEditTarget(null); setModalOpen(true); }}>
             + Add Service

@@ -430,7 +430,7 @@ function InlineAddForm({ onAdd, onCancel, allCourses, existingCourseIds }) {
           <div className="vc-course-dropdown-label">Existing courses</div>
           {matches.length === 0 ? (
             <p className="vc-course-empty">
-              {available.length === 0 ? "All courses already added." : "No matches — press Add to use this as a custom name."}
+              {available.length === 0 ? "All courses already added." : "No matches. Press Add to use this as a custom name."}
             </p>
           ) : (
             matches.map((c) => (
@@ -695,7 +695,7 @@ function BrowsePanel({
         <div style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 16px", backgroundColor: "#F9FAFB", border: "1.5px solid #E5E7EB", borderRadius: "12px" }}>
           <ScheduleIcon sx={{ fontSize: 16, color: "#6B7280" }} />
           <p style={{ margin: 0, fontSize: "12px", color: "#6B7280", fontWeight: "500" }}>
-            Historical version — restore to create a new draft based on this content.
+            Historical version. Restore to create a new draft based on this content.
           </p>
         </div>
       )}
@@ -790,7 +790,7 @@ function EditorPanel({ type, curriculum, ayPeriods, initialContent, nextVersionN
           {type === "edit"
             ? "Courses pre-filled from the selected version. Add or remove as needed."
             : "All courses start blank. Fill in each grade for every period."}
-          {" "}<strong>Saving creates a new draft</strong> — publish it when ready.
+          {" "}<strong>Saving creates a new draft</strong>. Publish it when ready.
         </p>
       </div>
 
@@ -801,7 +801,7 @@ function EditorPanel({ type, curriculum, ayPeriods, initialContent, nextVersionN
             <h2 style={{ margin: "0 0 3px", fontSize: "18px", fontWeight: "800", color: "#25476a" }}>
               {type === "edit" ? `Editing → Version ${nextVersionNumber}` : `New Version ${nextVersionNumber}`}
             </h2>
-            <p style={{ margin: 0, fontSize: "12px", color: "#3B82F6" }}>Saves as a draft — you can publish it from the version panel.</p>
+            <p style={{ margin: 0, fontSize: "12px", color: "#3B82F6" }}>Saves as a draft. You can publish it from the version panel.</p>
           </div>
           <div style={{ display: "flex", gap: "10px" }}>
             <button type="button" className="vc-btn-secondary" onClick={onCancel}>Cancel</button>
@@ -933,7 +933,7 @@ export default function CurriculumVersionControlPage() {
   );
 
   const subtitleMap = {
-    new:    `Creating Version ${nextVersionNum} — saves as draft.`,
+    new:    `Creating Version ${nextVersionNum}. Saves as draft.`,
     edit:   `Editing → Version ${nextVersionNum} (saves as draft).`,
     browse: displayVersion
       ? `Viewing Version ${displayVersion.versionNumber} · ${STATUSES.find(s => s.value === displayVersion.status)?.label || "Unknown"}`

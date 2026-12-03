@@ -16,7 +16,7 @@ export default function UsageList({ usage, intro = "It can't be deleted while it
           <li key={u.key} style={{ fontSize: 13, color: "#78350F", lineHeight: 1.45 }}>
             <strong>{u.label}</strong>
             {u.examples?.length > 0 && (
-              <span style={{ color: "#92400E" }}> — {u.examples.join(", ")}{u.count > u.examples.length ? ", …" : ""}</span>
+              <span style={{ color: "#92400E" }}> · {u.examples.join(", ")}{u.count > u.examples.length ? ", …" : ""}</span>
             )}
           </li>
         ))}

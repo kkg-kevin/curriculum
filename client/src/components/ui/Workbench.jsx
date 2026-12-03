@@ -95,7 +95,7 @@ export const WORK_STATES = {
 export const STATE_HELP = {
   upcoming: "Planned, not happened yet",
   today: "Happening today",
-  due_today: "Its day is today — the report can be written",
+  due_today: "Its day is today. The report can be written",
   overdue: "Its day has passed and the report isn't in",
   with_parent: "Report written, waiting for the parent to approve it",
   done: "Report finished",
@@ -182,7 +182,7 @@ export function TodoSection({ icon: Icon, title, count, hint, action, children, 
       </div>
       {count === 0 || (Array.isArray(children) && children.length === 0) ? (
         <p style={{ margin: 0, padding: "12px 16px 16px", borderTop: `1px solid ${BRAND.line}`, fontSize: 13, color: BRAND.muted, display: "flex", alignItems: "center", gap: 8 }}>
-          <FiCheck size={14} color={BRAND.mid} /> {empty || "Nothing here — all clear."}
+          <FiCheck size={14} color={BRAND.mid} /> {empty || "Nothing here. All clear."}
         </p>
       ) : children}
     </section>

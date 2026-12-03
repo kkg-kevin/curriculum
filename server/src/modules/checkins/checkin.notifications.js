@@ -110,7 +110,7 @@ const CheckinNotifications = {
     await NotificationService._deliver(task.assigneeId, {
       type: "checkin_task_assigned",
       title: "A task from a hub check-in",
-      message: `${byName} gave you a task from the check-in with ${hubName}: "${plainText(task.title)}" — by ${day(task.dueDate)}.`,
+      message: `${byName} gave you a task from the check-in with ${hubName}: "${plainText(task.title)}", by ${day(task.dueDate)}.`,
       payload: { route: `/checkins/sessions/${task.sessionId}`, sessionId: task.sessionId, taskId: task.id },
       dedupeKey: `checkin_task_assigned:${task.id}:${task.assigneeId}`,
       ownerAdminId: task.ownerAdminId,
@@ -147,7 +147,7 @@ const CheckinNotifications = {
     await NotificationService._deliver(task.assigneeId, {
       type: "checkin_task_due",
       title: late ? "A check-in task is overdue" : "A check-in task is due today",
-      message: `"${plainText(task.title)}" (check-in with ${hubName}) — ${late ? "was due" : "due"} ${day(task.dueDate)}. Mark it done once it's finished.`,
+      message: `"${plainText(task.title)}" (check-in with ${hubName}): ${late ? "was due" : "due"} ${day(task.dueDate)}. Mark it done once it's finished.`,
       payload: { route: `/checkins/sessions/${task.sessionId}`, sessionId: task.sessionId, taskId: task.id },
       dedupeKey: `checkin_task_due:${task.id}:${task.dueDate}`,
       ownerAdminId: task.ownerAdminId,

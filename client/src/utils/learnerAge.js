@@ -33,5 +33,5 @@ export function stagePendingReason({ learner, inClass, stages = [], staff = fals
   if (age === null) return staff ? "Add a date of birth (or age) to place them" : "Needs your date of birth";
   const fits = stages.some((s) => (s.minAge == null || age >= s.minAge) && (s.maxAge == null || age <= s.maxAge));
   if (!fits) return `No stage for age ${age} in this curriculum`;
-  return `Age ${age} — not placed yet`;
+  return `Age ${age}, not placed yet`;
 }

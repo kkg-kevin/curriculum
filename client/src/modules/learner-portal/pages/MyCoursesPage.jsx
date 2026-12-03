@@ -58,7 +58,7 @@ export default function MyCoursesPage() {
             My Courses
           </h1>
           <p style={{ margin: 0, fontSize: "13px", color: "rgba(255,255,255,0.72)", maxWidth: "560px" }}>
-            {activeHomeEnrollment && !cls ? "Browse the courses assigned to your home learning plan." : !curriculumId && pathways.length ? "Your pathway's courses — learn at your own pace." : "Browse the courses your class is following this year."}
+            {activeHomeEnrollment && !cls ? "Browse the courses assigned to your home learning plan." : !curriculumId && pathways.length ? "Your pathway's courses. Learn at your own pace." : "Browse the courses your class is following this year."}
           </p>
         </div>
       </div>

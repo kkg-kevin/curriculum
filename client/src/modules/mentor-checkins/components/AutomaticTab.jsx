@@ -48,7 +48,7 @@ function TargetRow({ rule, t, base, canManage }) {
 function RuleCard({ rule, base, canManage, onEdit }) {
   const [open, setOpen] = useState(rule.counts.problem > 0);
   const status = useMentorMutation(() => mentorCheckinsApi.setRuleStatus(rule.id, rule.status === "active" ? "paused" : "active"), rule.status === "active" ? "Rule paused" : "Rule back on");
-  const remove = useMentorMutation(() => mentorCheckinsApi.deleteRule(rule.id), "Rule deleted — check-ins it set up stay");
+  const remove = useMentorMutation(() => mentorCheckinsApi.deleteRule(rule.id), "Rule deleted. Check-ins it set up stay");
   const byLearner = rule.trigger === "learner";
   const rows = byLearner ? rule.learners : rule.classes;
   const ordered = [...rows].sort((a, b) => ["problem", "moved", "waiting", "set_up", "skipped"].indexOf(a.state) - ["problem", "moved", "waiting", "set_up", "skipped"].indexOf(b.state));
@@ -92,7 +92,7 @@ function RuleCard({ rule, base, canManage, onEdit }) {
           {byLearner && rule.classes.length > 0 && (
             <div style={{ padding: "10px 16px", borderTop: "1px solid #EEF1F5", display: "grid", gap: 6 }}>
               <span style={{ fontSize: 12, fontWeight: 800, color: T.inkMuted }}>Classes {pausedClasses.length ? `(${pausedClasses.length} paused)` : ""}</span>
-              {rule.classes.map((c) => <TargetRow key={c.id} rule={rule} t={{ ...c, note: c.paused ? "Paused — learners here get no automatic check-ins" : c.note }} base={base} canManage={canManage} />)}
+              {rule.classes.map((c) => <TargetRow key={c.id} rule={rule} t={{ ...c, note: c.paused ? "Paused. Learners here get no automatic check-ins" : c.note }} base={base} canManage={canManage} />)}
             </div>
           )}
         </div>
@@ -106,12 +106,12 @@ function RuleCard({ rule, base, canManage, onEdit }) {
 export default function AutomaticTab({ base, canManage }) {
   const { data: rules = [], isLoading, isError, error } = useCheckinRules();
   const [dialog, setDialog] = useState(null); // { rule? }
-  const run = useMentorMutation(() => mentorCheckinsApi.runRules(), (r) => (r.rounds || r.meetings ? `Set up ${r.rounds ? `${r.rounds} round${r.rounds === 1 ? "" : "s"}` : ""}${r.rounds && r.meetings ? " and " : ""}${r.meetings ? `${r.meetings} family check-in${r.meetings === 1 ? "" : "s"}` : ""}` : "Checked — nothing new to set up"));
+  const run = useMentorMutation(() => mentorCheckinsApi.runRules(), (r) => (r.rounds || r.meetings ? `Set up ${r.rounds ? `${r.rounds} round${r.rounds === 1 ? "" : "s"}` : ""}${r.rounds && r.meetings ? " and " : ""}${r.meetings ? `${r.meetings} family check-in${r.meetings === 1 ? "" : "s"}` : ""}` : "Checked. Nothing new to set up"));
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
         <p style={{ margin: 0, fontSize: 13, color: T.inkMuted, flex: "1 1 320px", lineHeight: 1.5 }}>
-          Check-ins set up by themselves as a class (or each learner) reaches a session of a course — drawn, checked against the educators&apos; timetables and sent to families just like ones you set up. They run every hour.
+          Check-ins set up by themselves as a class (or each learner) reaches a session of a course. Drawn, checked against the educators&apos; timetables and sent to families just like ones you set up. They run every hour.
         </p>
         {canManage && rules.length > 0 && <button type="button" className="wb-btn" disabled={run.isPending} onClick={() => run.mutate()}><FiRefreshCw size={13} /> {run.isPending ? "Running…" : "Run now"}</button>}
         {canManage && <button type="button" className="wb-btn wb-btn-primary" onClick={() => setDialog({})}><FiPlus size={13} /> New rule</button>}

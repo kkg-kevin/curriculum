@@ -85,7 +85,7 @@ export default function ReviewForm({ visit, onSave, saving, sent = false, onCanc
   const live = useMemo(() => liveScore(template, answers), [template, answers]);
   const [folded, setFolded] = useState({});
 
-  if (!template) return <p style={{ ...hint, color: "#B91C1C" }}>This visit&apos;s template no longer exists — change the visit to use another one.</p>;
+  if (!template) return <p style={{ ...hint, color: "#B91C1C" }}>This visit&apos;s template no longer exists. Change the visit to use another one.</p>;
 
   const unanswered = template.sections.flatMap((s) => s.criteria.filter((c) => c.kind !== "comment" && answers[c.id]?.value === undefined));
   const scoredTotal = template.sections.reduce((n, s) => n + s.criteria.filter((c) => c.kind !== "comment").length, 0);

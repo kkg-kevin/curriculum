@@ -58,7 +58,7 @@ function OperationLine({ op }) {
     : op.resultDesc;
   return (
     <div style={{ fontSize: 12, color: ok ? "#047857" : "#B45309" }}>
-      {what} ({formatDateTime(op.updatedAt || op.createdAt)}): {op.kind === "reversal" && ok ? "sent back to the payer" : null}{detail ? `${op.kind === "reversal" && ok ? " — " : ""}${detail}` : ok ? "" : "no answer"}
+      {what} ({formatDateTime(op.updatedAt || op.createdAt)}): {op.kind === "reversal" && ok ? "sent back to the payer" : null}{detail ? `${op.kind === "reversal" && ok ? " · " : ""}${detail}` : ok ? "" : "no answer"}
     </div>
   );
 }
@@ -198,7 +198,7 @@ function StatementImport() {
         <UploadFileIcon sx={{ fontSize: 20, color: "#25476a" }} />
         <span style={{ flex: 1 }}>
           <strong style={{ display: "block", fontSize: 14, color: "#111827" }}>Import an M-Pesa statement</strong>
-          <span style={{ fontSize: 12, color: "#6B7280" }}>For payments the Paybill received that aren't here — anything already on file is skipped.</span>
+          <span style={{ fontSize: 12, color: "#6B7280" }}>For payments the Paybill received that aren't here. Anything already on file is skipped.</span>
         </span>
         <span style={{ fontSize: 12, color: "#25476a", fontWeight: 700 }}>{open ? "Close" : "Open"}</span>
       </button>
@@ -271,7 +271,7 @@ export default function MpesaPanel() {
             <h2 style={{ margin: 0, fontSize: 16 }}>M-Pesa</h2>
             <p style={{ margin: "3px 0 0", fontSize: 12, color: "#6B7280" }}>
               {status?.enabled
-                ? `Paybill ${status.paybill}${status.ownPaybill ? " (your own)" : ""}${status.environment === "sandbox" ? " · test mode (sandbox)" : ""} — payments go onto their invoices by themselves; anything that can't waits here.`
+                ? `Paybill ${status.paybill}${status.ownPaybill ? " (your own)" : ""}${status.environment === "sandbox" ? " · test mode (sandbox)" : ""}. Payments go onto their invoices by themselves; anything that can't waits here.`
                 : "M-Pesa isn't set up for this workspace yet. Once it is, families can pay invoices from their phones and payments appear here."}
             </p>
           </div>
@@ -301,12 +301,12 @@ export default function MpesaPanel() {
         <section style={{ ...cardStyle, overflow: "hidden" }}>
           <div style={{ padding: "14px 20px", borderBottom: "1px solid #EEF1F5" }}>
             <h3 style={{ margin: 0, fontSize: 14 }}>Prompts that didn't go through</h3>
-            <p style={{ margin: "3px 0 0", fontSize: 12, color: "#6B7280" }}>Someone tried to pay but the payment wasn't completed — worth a follow-up.</p>
+            <p style={{ margin: "3px 0 0", fontSize: 12, color: "#6B7280" }}>Someone tried to pay but the payment wasn't completed. Worth a follow-up.</p>
           </div>
           {failed.slice(0, 50).map((r) => (
             <div key={r.id} style={{ padding: "11px 20px", borderBottom: "1px solid #F3F4F6", display: "grid", gridTemplateColumns: "minmax(160px, 1fr) minmax(160px, 1.4fr) auto", gap: 12, alignItems: "center", fontSize: 12.5 }}>
               <div>{r.invoiceNumber ? <Link to={`/billing/${r.invoiceId}`} style={{ color: "#25476a", fontWeight: 700, textDecoration: "none" }}>{r.invoiceNumber}</Link> : "—"}<div style={{ color: "#9CA3AF", fontSize: 11.5, marginTop: 2 }}>{formatDateTime(r.createdAt)} · {r.phone}</div></div>
-              <div style={{ color: "#374151" }}><strong style={{ color: "#B45309" }}>{PROMPT_LOOK[r.status] || r.status}</strong> — {r.message}</div>
+              <div style={{ color: "#374151" }}><strong style={{ color: "#B45309" }}>{PROMPT_LOOK[r.status] || r.status}</strong> · {r.message}</div>
               <div style={{ textAlign: "right", fontWeight: 700 }}>{formatMoney(r.amount)}</div>
             </div>
           ))}

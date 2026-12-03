@@ -255,7 +255,7 @@ export default function LearningHubViewPage() {
       {removed && (
         <div role="status" style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "12px 16px", borderRadius: 14, background: "#F3F4F6", border: "1px solid #E5E7EB", color: "#374151", fontSize: 13.5, lineHeight: 1.5, margin: "12px 0" }}>
           <WarningAmberIcon fontSize="small" style={{ flexShrink: 0 }} />
-          <div><strong>Removed{hub.removedAt ? ` on ${new Date(hub.removedAt).toLocaleDateString("en-KE", { day: "numeric", month: "long", year: "numeric" })}` : ""}.</strong> This hub is kept only for its history — its invoices and receipts are still in Billing. It can't be changed.</div>
+          <div><strong>Removed{hub.removedAt ? ` on ${new Date(hub.removedAt).toLocaleDateString("en-KE", { day: "numeric", month: "long", year: "numeric" })}` : ""}.</strong> This hub is kept only for its history. Its invoices and receipts are still in Billing. It can't be changed.</div>
         </div>
       )}
       <RecordStamp type="learning_hubs" id={id} style={{ marginBottom: 20 }} />

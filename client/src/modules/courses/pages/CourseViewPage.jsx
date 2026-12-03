@@ -112,7 +112,7 @@ function NavArrow({ direction }) {
   );
 }
 
-const DRAFT_GONE = "That draft is no longer there — it may have been saved or deleted by someone else.";
+const DRAFT_GONE = "That draft is no longer there. It may have been saved or deleted by someone else.";
 
 // startDraftId — a draft of the start session to open it from (Continue on a drafts list).
 function SessionModal({ courseId, sessions, modules, sessionPosition, startSessionId, startDraftId = null, onClose }) {
@@ -269,7 +269,7 @@ function SessionModal({ courseId, sessions, modules, sessionPosition, startSessi
             <div>
               <h2 style={{ margin: 0, fontSize: "16px", fontWeight: "700", color: "#0F2645" }}>
                 {current
-                  ? (moduleName ? `${moduleName} — Session ${position.index + 1} of ${position.total}` : `Session ${position.index + 1} of ${position.total}`)
+                  ? (moduleName ? `${moduleName} · Session ${position.index + 1} of ${position.total}` : `Session ${position.index + 1} of ${position.total}`)
                   : "Loading…"}
               </h2>
               {saving && <p style={{ margin: "1px 0 0", fontSize: "11px", color: "#9CA3AF" }}>Saving…</p>}
@@ -340,7 +340,7 @@ function DraftMarker({ draft, onOpen }) {
     <button
       type="button"
       onClick={(e) => { e.stopPropagation(); onOpen(draft); }}
-      title={`Unsaved changes from ${formatDraftWhen(draft.updatedAt)}${draft.lastEditedByName ? ` by ${draft.lastEditedByName}` : ""} — click to carry on`}
+      title={`Unsaved changes from ${formatDraftWhen(draft.updatedAt)}${draft.lastEditedByName ? ` by ${draft.lastEditedByName}` : ""}. Click to carry on`}
       style={{ background: "none", border: "none", padding: 0, cursor: "pointer", display: "inline-flex" }}
     >
       <UnsavedDraftBadge />
@@ -1011,7 +1011,7 @@ export default function CourseViewPage() {
             <h3 style={{ margin: "0 0 12px", fontSize: "13px", fontWeight: "700", color: "#111827" }}>Curricula</h3>
             {linkedCurricula.length === 0 ? (
               <p style={{ margin: 0, fontSize: "12.5px", color: "#9CA3AF" }}>
-                Not attached to any curriculum yet — attach it from the curriculum's own page.
+                Not attached to any curriculum yet. Attach it from the curriculum's own page.
               </p>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>

@@ -306,7 +306,7 @@ function TrackEditor({ index, control, register, setValue, errors, onRemove, all
                     </label>
                   </div>
                   {(!individualAllowed || !groupAllowed) && (
-                    <span style={S.hint}>The competition takes {individualAllowed ? "individuals" : "teams"} only — change that under Competition information.</span>
+                    <span style={S.hint}>The competition takes {individualAllowed ? "individuals" : "teams"} only. Change that under Competition information.</span>
                   )}
                   {err.entry?.individual && <span style={S.error}>{err.entry.individual.message}</span>}
                 </div>
@@ -325,7 +325,7 @@ function TrackEditor({ index, control, register, setValue, errors, onRemove, all
                     </div>
                   </div>
                 )}
-                <span style={S.hint}>The entry fees are the same for every track — set them once under Competition information → Entry fees.</span>
+                <span style={S.hint}>The entry fees are the same for every track. Set them once under Competition information → Entry fees.</span>
 
                 <div style={S.row3}>
                   <div style={S.field}>
@@ -356,7 +356,7 @@ function TrackEditor({ index, control, register, setValue, errors, onRemove, all
 
             {tab === "page" && (
               <>
-                <span style={S.hint}>The track&rsquo;s own page on the website — opened by its Know More button. Leave any part empty to leave it out.</span>
+                <span style={S.hint}>The track&rsquo;s own page on the website. Opened by its Know More button. Leave any part empty to leave it out.</span>
                 <div style={S.field}>
                   <label style={S.label}>Cover image</label>
                   <Controller control={control} name={`tracks.${index}.coverImage`} render={({ field }) => <ImageUploadField value={field.value || ""} onChange={field.onChange} width="260px" height="150px" />} />
@@ -418,7 +418,7 @@ function TrackEditor({ index, control, register, setValue, errors, onRemove, all
                 </div>
                 <div style={S.field}>
                   <label style={S.label}>Outside page (optional)</label>
-                  <input {...register(`tracks.${index}.knowMoreUrl`)} style={S.input} placeholder="https://… — linked from the track page" />
+                  <input {...register(`tracks.${index}.knowMoreUrl`)} style={S.input} placeholder="https://… (linked from the track page)" />
                   {err.knowMoreUrl && <span style={S.error}>{err.knowMoreUrl.message}</span>}
                 </div>
               </>
@@ -504,7 +504,7 @@ export default function CreateCompetitionPage() {
           </div>
           <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: "#111827" }}>{isEdit ? "Edit Competition" : "New Competition"}</h1>
           <p style={{ margin: "4px 0 0", fontSize: 13, color: "#6B7280" }}>
-            The competition, who can enter and how, and its tracks — each with its fees, its own page on the website and a Register Now button.
+            The competition, who can enter and how, and its tracks. Each with its fees, its own page on the website and a Register Now button.
           </p>
         </div>
         <div style={{ display: "flex", gap: 10, flexShrink: 0 }}>
@@ -573,7 +573,7 @@ export default function CreateCompetitionPage() {
             <div style={S.field}>
               <label style={S.label}>Curriculum</label>
               <select {...register("curriculumId")} style={S.select}>
-                <option value="">Standalone — not linked to a curriculum</option>
+                <option value="">Standalone. Not linked to a curriculum</option>
                 {curricula.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
               <span style={S.hint}>The curriculum whose cohorts and course structure this competition runs. Required to run it at a hub.</span>

@@ -35,7 +35,7 @@ export function EducatorAboutCard({ details: d }) {
         <Fact icon={FiPhone}>{d.phone ? <a href={`tel:${d.phone.replace(/\s+/g, "")}`} style={{ color: T.accentMid, textDecoration: "none" }}>{d.phone}</a> : "No phone"}</Fact>
         <Fact icon={FiUser}>{[EDUCATOR_STATUS[d.status] || d.status, EMPLOYMENT[d.employmentType], d.teacherLevel != null ? `Level ${d.teacherLevel}` : null].filter(Boolean).join(" · ")}</Fact>
         <Fact icon={FiCalendar}>With us since {formatDate(d.joinedAt)}</Fact>
-        <Fact icon={FiLogIn}>{d.hasLogin ? "Has a sign-in" : "No sign-in yet — messages won't reach them"}</Fact>
+        <Fact icon={FiLogIn}>{d.hasLogin ? "Has a sign-in" : "No sign-in yet. Messages won't reach them"}</Fact>
       </div>
       <div>
         <Heading icon={FiMapPin}>Schools</Heading>
@@ -55,7 +55,7 @@ export function EducatorAboutCard({ details: d }) {
               </span>
             ))}
           </div>
-        ) : <p style={{ margin: 0, fontSize: 13, color: T.inkMuted }}>None set — they can be booked any time.</p>}
+        ) : <p style={{ margin: 0, fontSize: 13, color: T.inkMuted }}>None set. They can be booked any time.</p>}
       </div>
       {d.qualifiedCourses.length > 0 && (
         <div>

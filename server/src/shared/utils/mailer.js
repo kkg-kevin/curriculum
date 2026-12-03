@@ -105,7 +105,7 @@ async function deliver({ to, subject, html, text, replyTo, fromName }) {
 // callers that only want "best effort" can ignore the return value entirely.
 async function sendMail({ to, subject, html, text, replyTo }) {
   const result = await deliver({ to, subject, html, text, replyTo });
-  if (result.skipped) console.log(`[mailer] SMTP not configured — skipping email to ${to}: "${subject}"`);
+  if (result.skipped) console.log(`[mailer] SMTP not configured. Skipping email to ${to}: "${subject}"`);
   else if (!result.ok) console.error(`[mailer] failed to send to ${to}:`, result.error);
   return result.ok;
 }

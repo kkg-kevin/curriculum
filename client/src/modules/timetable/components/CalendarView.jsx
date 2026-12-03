@@ -159,7 +159,7 @@ function breakOnDate(dateStr, breaks) {
 function breakLabel(brk, resolveClassLabel) {
   if (!resolveClassLabel || !brk.classIds?.length) return brk.label;
   const names = [...new Set(brk.classIds.map((id) => resolveClassLabel(id)).filter(Boolean))];
-  return names.length ? `${brk.label} — ${names.join(", ")}` : brk.label;
+  return names.length ? `${brk.label} · ${names.join(", ")}` : brk.label;
 }
 
 // A rescheduled session drops out of `events` entirely on its original date (see
@@ -853,7 +853,7 @@ function RescheduleSection({ event, onDone }) {
     <div style={{ borderTop: `1px solid ${T.border}`, paddingTop: 14, display: "flex", flexDirection: "column", gap: 10 }}>
       <p style={{ margin: 0, fontSize: 11, fontWeight: 800, color: T.inkFaint, textTransform: "uppercase", letterSpacing: "0.05em" }}>Didn't hold this session?</p>
       <input
-        type="text" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason (optional) — e.g. public holiday"
+        type="text" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason (optional), e.g. public holiday"
         style={{ padding: "8px 10px", borderRadius: 8, border: `1.5px solid ${T.border}`, fontSize: 12.5, fontFamily: "Inter, sans-serif", outline: "none" }}
       />
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -963,8 +963,8 @@ function SessionDetailModal({ event, resolveCourseName, onClose, enableReschedul
           <div style={{ padding: "18px 22px", display: "flex", flexDirection: "column", gap: 18, animation: "cv-fadein 0.2s ease" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
               <div style={{ display: "flex", gap: 16, flexWrap: "wrap", fontSize: 12.5, color: T.inkMuted }}>
-                <span><strong style={{ color: T.ink }}>Class:</strong> {summary.class.gradeName}{summary.class.streamName ? ` — ${summary.class.streamName}` : ""}</span>
-                <span><strong style={{ color: T.ink }}>Educator:</strong> {summary.teacher?.name || "Not assigned"}{event.cover?.status === "accepted" ? ` — covered by ${event.cover.coverTeacherName}` : ""}</span>
+                <span><strong style={{ color: T.ink }}>Class:</strong> {summary.class.gradeName}{summary.class.streamName ? ` · ${summary.class.streamName}` : ""}</span>
+                <span><strong style={{ color: T.ink }}>Educator:</strong> {summary.teacher?.name || "Not assigned"}{event.cover?.status === "accepted" ? `, covered by ${event.cover.coverTeacherName}` : ""}</span>
               </div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {event.meetingLink && <JoinOnlineButton href={event.meetingLink} live={isLive(event)} label="Join online class" />}
@@ -1111,7 +1111,7 @@ function SessionCloseoutSection({ classId, occurrence, attendanceMarked }) {
               color: attnLocked ? T.inkMuted : "#92400E",
             }}
           >
-            {attnLocked ? "Attendance closed — reopen" : "Close attendance (not marked)"}
+            {attnLocked ? "Attendance closed. Reopen" : "Close attendance (not marked)"}
           </button>
         )}
       </div>
@@ -1163,8 +1163,8 @@ function SkipDetailModal({ skip, resolveCourseName, onClose }) {
             {skip.mode === "merge"
               ? "This session was combined onto the next class meeting instead of running on its own date."
               : skip.mode === "move"
-              ? `This session was moved to ${dayjs(skip.newDate).format("dddd, D MMM YYYY")} — everything else stayed on its normal date.`
-              : "This session was skipped — every session after it moved forward by one slot."}
+              ? `This session was moved to ${dayjs(skip.newDate).format("dddd, D MMM YYYY")}. Everything else stayed on its normal date.`
+              : "This session was skipped. Every session after it moved forward by one slot."}
           </p>
           {skip.reason && (
             <p style={{ margin: 0, fontSize: 12.5, color: T.inkMuted, fontStyle: "italic" }}>“{skip.reason}”</p>

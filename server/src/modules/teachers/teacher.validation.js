@@ -7,8 +7,8 @@ const TEACHER_STATUSES = ["active", "inactive", "on_leave", "in_training"];
 // Inactive or removed (modules/removals/) educators can't be given new work either — the reason is
 // what the refusal says.
 const cantTeachReason = (teacher) => ({
-  in_training: "This educator is still in training — make them Active on their page first.",
-  inactive: "This educator is inactive — make them Active on their page first.",
+  in_training: "This educator is still in training. Make them Active on their page first.",
+  inactive: "This educator is inactive. Make them Active on their page first.",
   removed: "This educator has been removed.",
 })[teacher?.status || "active"] || null;
 

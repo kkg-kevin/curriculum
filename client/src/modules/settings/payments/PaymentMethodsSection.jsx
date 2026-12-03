@@ -78,7 +78,7 @@ export default function PaymentMethodsSection() {
         <Method
           title="M-Pesa Paybill"
           description={data.mpesaLive
-            ? `Paybill ${data.mpesaLive.paybill}, from the M-Pesa connection below — payments are matched automatically.`
+            ? `Paybill ${data.mpesaLive.paybill}, from the M-Pesa connection below. Payments are matched automatically.`
             : "Families pay with the invoice's account number and type in their M-Pesa code."}
           on={form.paybill.enabled || Boolean(data.mpesaLive)}
           locked={Boolean(data.mpesaLive)}
@@ -117,7 +117,7 @@ export default function PaymentMethodsSection() {
         </Method>
 
         <Method title="Cash" description="Families tell us cash is coming. Confirm it once received." on={form.cash.enabled} onToggle={set("cash", "enabled")} last>
-          <Text id="po-cash" label="Where to pay (optional)" value={form.cash.instructions} onChange={set("cash", "instructions")} placeholder="e.g. At your learning hub — ask for a receipt" maxLength={300} multiline />
+          <Text id="po-cash" label="Where to pay (optional)" value={form.cash.instructions} onChange={set("cash", "instructions")} placeholder="e.g. At your learning hub. Ask for a receipt" maxLength={300} multiline />
         </Method>
       </div>
     </SettingsSection>

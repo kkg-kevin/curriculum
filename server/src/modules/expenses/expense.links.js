@@ -224,7 +224,7 @@ async function resolveLines(ctx, items) {
     if (!typesFor(ctx).some((t) => t.key === type)) throw Object.assign(new Error(`You can't link an expense to ${typeOf(type).label.toLowerCase()}s`), { statusCode: 403 });
     for (const row of await KINDS[type](ctx, [...ids])) names.set(`${type}:${row.id}`, row.label);
     for (const id of ids) {
-      if (!names.has(`${type}:${id}`)) throw Object.assign(new Error(`One expense is linked to ${typeOf(type).label.toLowerCase()} you can't claim for — choose it again`), { statusCode: 403 });
+      if (!names.has(`${type}:${id}`)) throw Object.assign(new Error(`One expense is linked to ${typeOf(type).label.toLowerCase()} you can't claim for. Choose it again`), { statusCode: 403 });
     }
   }
   return items.map((item) => {

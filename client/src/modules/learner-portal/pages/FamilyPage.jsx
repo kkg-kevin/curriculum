@@ -147,7 +147,7 @@ function HouseholdCard({ household, kind = KINDS.home_learning }) {
           <div style={{ marginTop: 18, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             <button type="button" onClick={() => { setJustAdded(null); setAdding(true); }} style={primaryButton}><FiPlus size={16} /> Add a child</button>
             <span style={{ fontSize: 13, color: T.inkMuted }}>
-              Your package has {household.placesLeft} free {household.placesLeft === 1 ? "place" : "places"} — already included in your price.
+              Your package has {household.placesLeft} free {household.placesLeft === 1 ? "place" : "places"}. Already included in your price.
               {pendingPayment && " New children can start once your first payment is confirmed."}
             </span>
           </div>

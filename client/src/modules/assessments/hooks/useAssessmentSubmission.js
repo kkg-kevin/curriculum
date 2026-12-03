@@ -51,7 +51,7 @@ export function useRevokeIssue() {
     mutationFn: assessmentSubmissionApi.revokeIssue,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["assessment-issues"] });
-      toast.success("Assessment revoked — learners no longer see it");
+      toast.success("Assessment revoked. Learners no longer see it");
     },
     onError: (err) => toast.error(err.response?.data?.message || err.message || "Failed to revoke"),
   });
@@ -116,7 +116,7 @@ export function useGradeMilestone() {
       qc.setQueryData(KEYS.submission(submission.id), submission);
       qc.invalidateQueries({ queryKey: ["assessment-issues"] });
       qc.invalidateQueries({ queryKey: ["assessment-submissions"] });
-      toast.success("Milestone graded — visible to the learner now");
+      toast.success("Milestone graded. Visible to the learner now");
     },
     onError: (err) => toast.error(err.response?.data?.message || err.message || "Failed to grade milestone"),
   });
@@ -138,7 +138,7 @@ export function useReissueAssessment() {
       qc.invalidateQueries({ queryKey: ["assessment-submissions"] });
       const done = result?.reissued?.length || 0;
       const skipped = result?.skipped || [];
-      if (done) toast.success(`Reissued to ${done} learner${done === 1 ? "" : "s"} — they'll see it as a fresh attempt`);
+      if (done) toast.success(`Reissued to ${done} learner${done === 1 ? "" : "s"}. They'll see it as a fresh attempt`);
       if (skipped.length) toast.error(`Not reissued: ${skipped.map((s) => `${s.name} (${s.reason})`).join("; ")}`, { duration: 7000 });
     },
     onError: (err) => toast.error(err.response?.data?.message || err.message || "Failed to reissue assessment"),
@@ -154,7 +154,7 @@ export function useRevokeForLearners() {
       qc.invalidateQueries({ queryKey: ["assessment-issues"] });
       qc.invalidateQueries({ queryKey: ["assessment-submissions"] });
       const n = result?.revoked || 0;
-      toast.success(n ? `Revoked for ${n} learner${n === 1 ? "" : "s"} — it's gone from their list` : "Already revoked for them");
+      toast.success(n ? `Revoked for ${n} learner${n === 1 ? "" : "s"}. It's gone from their list` : "Already revoked for them");
     },
     onError: (err) => toast.error(err.response?.data?.message || err.message || "Failed to revoke"),
   });
@@ -167,7 +167,7 @@ export function useRestoreForLearners() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["assessment-issues"] });
       qc.invalidateQueries({ queryKey: ["assessment-submissions"] });
-      toast.success("Given back — it's on their list again, with their work");
+      toast.success("Given back. It's on their list again, with their work");
     },
     onError: (err) => toast.error(err.response?.data?.message || err.message || "Failed to give it back"),
   });
@@ -199,7 +199,7 @@ export function useSubmitAssessment() {
       // a submitted diagnostic needs to drop out of the first-login gate's outstanding list
       // immediately, not just after the next full page load.
       qc.invalidateQueries({ queryKey: ["assessment-issues", "diagnostic"] });
-      toast.success(submission.status === "graded" ? "Submitted — graded automatically!" : "Submitted — your teacher will grade it soon");
+      toast.success(submission.status === "graded" ? "Submitted. Graded automatically!" : "Submitted. Your teacher will grade it soon");
     },
     onError: (err) => toast.error(err.response?.data?.message || err.message || "Failed to submit"),
   });
@@ -272,7 +272,7 @@ export function useGradeSubmission() {
       // know which (curriculumId, learnerId) pair from here, so invalidate every Learning
       // Journey query rather than skip the refresh.
       qc.invalidateQueries({ queryKey: ["pathway-placement"] });
-      toast.success("Grade saved — released to the learner");
+      toast.success("Grade saved. Released to the learner");
     },
     onError: (err) => toast.error(err.response?.data?.message || err.message || "Failed to save grade"),
   });

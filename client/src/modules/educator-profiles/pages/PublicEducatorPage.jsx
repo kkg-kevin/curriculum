@@ -15,7 +15,7 @@ export default function PublicEducatorPage() {
   const share = async () => {
     const url = window.location.href;
     try {
-      if (navigator.share) await navigator.share({ title: `${data.name} — ${BRAND_NAME} educator`, url });
+      if (navigator.share) await navigator.share({ title: `${data.name} · ${BRAND_NAME} educator`, url });
       else { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1800); }
     } catch { /* cancelled or blocked */ }
   };

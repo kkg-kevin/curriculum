@@ -345,7 +345,7 @@ function SellingPanel({ form, setForm }) {
             <input
               className="tb-input"
               style={{ marginTop: "6px" }}
-              placeholder="Price note (e.g. One-time purchase — lifetime access)"
+              placeholder="Price note (e.g. One-time purchase, lifetime access)"
               maxLength={300}
               value={form.priceNote}
               onChange={(e) => set({ priceNote: e.target.value })}
@@ -417,7 +417,7 @@ function SellingPanel({ form, setForm }) {
 
           <p style={{ margin: 0, fontSize: "11px", color: "#9CA3AF", lineHeight: 1.5 }}>
             The buyer also sees this project&rsquo;s Description, Project Overview, Deliverables and
-            Milestones — author those in the tabs above. Linked inventory shows as &ldquo;what
+            Milestones. Author those in the tabs above. Linked inventory shows as &ldquo;what
             you&rsquo;ll need&rdquo;.
           </p>
         </div>
@@ -628,11 +628,11 @@ function ScoringCriteriaEditor({ entry, onChange, indicatorOptions }) {
       <button type="button" className="tb-add-item-btn" style={{ marginTop: "8px" }} onClick={add}>+ Add Criterion</button>
       {unassignedCount > 0 && (
         <p style={{ margin: "8px 0 0", fontSize: "11.5px", fontWeight: 600, color: "#DC2626" }}>
-          {unassignedCount} {unassignedCount !== 1 ? "criteria have" : "criterion has"} no indicator yet — until you pick one, its marks are shared evenly.
+          {unassignedCount} {unassignedCount !== 1 ? "criteria have" : "criterion has"} no indicator yet. Until you pick one, its marks are shared evenly.
         </p>
       )}
       <p style={{ margin: "8px 0 0", fontSize: "11.5px", fontWeight: total === 0 ? 700 : 400, color: total === 0 ? "#DC2626" : "#9CA3AF" }}>
-        Total: {total} pt{total !== 1 ? "s" : ""}{total === 0 && " — worth nothing until you add criteria"}
+        Total: {total} pt{total !== 1 ? "s" : ""}{total === 0 && ". Worth nothing until you add criteria"}
       </p>
     </div>
   );
@@ -691,7 +691,7 @@ function IndicatorMarksEditor({ entry, onChange, indicatorOptions, allowRubric }
       </div>
       <p style={{ margin: "8px 0 0", fontSize: "11.5px", fontWeight: total === 0 ? 700 : 400, color: total === 0 ? "#DC2626" : "#9CA3AF" }}>
         Total: {total} pt{total !== 1 ? "s" : ""}
-        {total === 0 && (rubricMode ? " — worth nothing until the rubric has marks" : " — worth nothing until you set marks above")}
+        {total === 0 && (rubricMode ? ". Worth nothing until the rubric has marks" : ". Worth nothing until you set marks above")}
       </p>
       {rubricMode && (
         <div style={{ marginTop: "12px" }}>
@@ -805,7 +805,7 @@ function StructureCanvas({ type, sections, entries, focusedSectionId, selectedId
 
       {sections.length === 0 && entries.length === 0 && (
         <div className="tb-placeholder">
-          <p style={{ margin: 0, fontSize: "13px" }}>No sections yet — add one, or just click an item in the palette to get started.</p>
+          <p style={{ margin: 0, fontSize: "13px" }}>No sections yet. Add one, or just click an item in the palette to get started.</p>
         </div>
       )}
 
@@ -1085,8 +1085,8 @@ function ItemConfigForm({ type, entry, onChange, indicatorOptions }) {
           <ListEditor values={entry.ratingScale} onChange={(v) => set("ratingScale", v)} placeholder="Point" minItems={2} />
           <p style={{ margin: "8px 0 0", fontSize: "11.5px", color: "#9CA3AF" }}>
             {type === "survey"
-              ? "Word the points however you like — e.g. Never … Always, or 1 to 5. The learner picks one."
-              : "The learner picks one point on this scale — there's no right or wrong answer, so it's reviewed manually rather than auto-graded."}
+              ? "Word the points however you like, e.g. Never … Always, or 1 to 5. The learner picks one."
+              : "The learner picks one point on this scale. There's no right or wrong answer, so it's reviewed manually rather than auto-graded."}
           </p>
         </div>
       )}
@@ -1123,7 +1123,7 @@ function ItemConfigForm({ type, entry, onChange, indicatorOptions }) {
           <p style={{ margin: "8px 0 0", fontSize: "11.5px", color: "#9CA3AF" }}>
             {type === "survey"
               ? "The learner picks the level that fits. In a survey it isn't marked."
-              : "The learner picks the level that fits, and it's marked straight away: the full marks, half, or none. Change the wording if you like — the marks each level earns stay the same."}
+              : "The learner picks the level that fits, and it's marked straight away: the full marks, half, or none. Change the wording if you like. The marks each level earns stay the same."}
           </p>
         </div>
       )}
@@ -1136,10 +1136,10 @@ function ItemConfigForm({ type, entry, onChange, indicatorOptions }) {
       )}
 
       {isObservation && entry.kind === "checklist" && (
-        <p style={{ margin: 0, fontSize: "11.5px", color: "#9CA3AF", fontStyle: "italic" }}>A single checkbox item — no rating scale needed.</p>
+        <p style={{ margin: 0, fontSize: "11.5px", color: "#9CA3AF", fontStyle: "italic" }}>A single checkbox item. No rating scale needed.</p>
       )}
       {isObservation && entry.kind === "note" && (
-        <p style={{ margin: 0, fontSize: "11.5px", color: "#9CA3AF", fontStyle: "italic" }}>A freeform prompt — the teacher writes notes against it, and can mark it like any other item.</p>
+        <p style={{ margin: 0, fontSize: "11.5px", color: "#9CA3AF", fontStyle: "italic" }}>A freeform prompt. The teacher writes notes against it, and can mark it like any other item.</p>
       )}
       {isObservation && ["rating", "practicalSkill", "behaviour"].includes(entry.kind) && (
         <div>
@@ -1153,7 +1153,7 @@ function ItemConfigForm({ type, entry, onChange, indicatorOptions }) {
           <div>
             <Label>Task Type</Label>
             <select className="tb-select" value={entry.taskType || ""} onChange={(e) => set("taskType", e.target.value || null)}>
-              <option value="">— None —</option>
+              <option value="">None</option>
               {TASK_TYPES.map((t) => <option key={t} value={t}>{TASK_TYPE_LABELS[t]}</option>)}
             </select>
           </div>
@@ -1249,7 +1249,7 @@ function IndicatorStatsPanel({ stats }) {
             {untaggedCompetencies.length === 1 ? "1 linked competency has" : `${untaggedCompetencies.length} linked competencies have`} no tagged indicators
           </p>
           <p style={{ margin: "4px 0 0", fontSize: "11.5px", color: "#92400E" }}>
-            {untaggedCompetencies.map(([name]) => name).join(", ")} — none of {untaggedCompetencies.length === 1 ? "its" : "their"} indicators appear on any question yet, so it won't show up when attaching this curriculum's Performance Bands. Tag at least one question with an indicator from {untaggedCompetencies.length === 1 ? "it" : "each"} below.
+            {untaggedCompetencies.map(([name]) => name).join(", ")}. None of {untaggedCompetencies.length === 1 ? "its" : "their"} indicators appear on any question yet, so it won't show up when attaching this curriculum's Performance Bands. Tag at least one question with an indicator from {untaggedCompetencies.length === 1 ? "it" : "each"} below.
           </p>
         </div>
       )}
@@ -1370,7 +1370,7 @@ function DeliverablesMilestonesTab({ deliverables, milestones, onChangeDeliverab
       <div className="tb-card">
         <p className="tb-card-title">Milestones <span style={{ fontWeight: 400, color: "#9CA3AF", textTransform: "none" }}>(optional)</span></p>
         <p style={{ margin: "-4px 0 8px", fontSize: "11.5px", color: "#9CA3AF" }}>
-          Checkpoints the teacher grades directly as the project progresses — each one releases to the learner the moment it's graded. Their marks count in the project's score, and a milestone tagged to indicators feeds those skills.
+          Checkpoints the teacher grades directly as the project progresses. Each one releases to the learner the moment it's graded. Their marks count in the project's score, and a milestone tagged to indicators feeds those skills.
         </p>
         <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
           {milestones.map((m) => {
@@ -1440,7 +1440,7 @@ function InventoryTab({ inventory, catalog, onChange, onCreateNew }) {
     <div className="tb-card">
       <p className="tb-card-title" style={{ marginBottom: "2px" }}>Materials{inventory.length ? ` · ${inventory.length}` : ""}</p>
       <p style={{ margin: "0 0 14px", fontSize: "11.5px", color: "#9CA3AF" }}>
-        Robots, boards, sensors, and other materials this project needs — pulled from Settings → Items → Goods.
+        Robots, boards, sensors, and other materials this project needs. Pulled from Settings → Items → Goods.
       </p>
 
       {inventory.length === 0 && (
@@ -1629,14 +1629,14 @@ function EvidenceTypeField({ type, value, onChange }) {
     <div>
       <Label>Counts as (evidence type)</Label>
       <select className="tb-input" value={value || ""} onChange={(e) => onChange(e.target.value)}>
-        <option value="">{auto ? `Automatic — ${auto}` : "Automatic (by type)"}</option>
+        <option value="">{auto ? `Automatic: ${auto}` : "Automatic (by type)"}</option>
         {listed && <option value={value}>{value}</option>}
         {options.map((o) => <option key={o.name} value={o.name}>{o.name}{o.categories.length ? ` (${o.categories.map((c) => TYPE_LABELS[c] || c).join(", ")})` : ""}</option>)}
       </select>
       <p style={{ margin: "5px 0 0", fontSize: "11.5px", color: ambiguous ? "#B45309" : "#9CA3AF", lineHeight: 1.45 }}>
         {ambiguous
           ? `More than one evidence type is a ${TYPE_LABELS[type] || type} (${matching.map((m) => m.name).join(", ")}). Choose one so it counts toward the right minimum.`
-          : "Counts toward each course's minimum of this evidence type — see Reports → Curriculum coverage."}
+          : "Counts toward each course's minimum of this evidence type. See Reports → Curriculum coverage."}
       </p>
     </div>
   );
@@ -1746,7 +1746,7 @@ export default function AssessmentBuilderPage() {
     if (!form) return [];
     return allCompetencies
       .filter((comp) => form.competencyIds.includes(comp.id))
-      .flatMap((comp) => (comp.indicators || []).map((ind) => ({ id: ind.id, name: `${comp.name} — ${ind.name}`, chipName: ind.name })));
+      .flatMap((comp) => (comp.indicators || []).map((ind) => ({ id: ind.id, name: `${comp.name} · ${ind.name}`, chipName: ind.name })));
   }, [allCompetencies, form]);
 
   // Per-indicator mark totals across this assessment's questions — each indicator's marks
@@ -1799,7 +1799,7 @@ export default function AssessmentBuilderPage() {
     } else {
       setForm(start);
       if (draftParam) {
-        toast("That draft is no longer there — it may have been saved or deleted by someone else.", { duration: 6000 });
+        toast("That draft is no longer there. It may have been saved or deleted by someone else.", { duration: 6000 });
         setSearchParams({}, { replace: true });
       }
     }
@@ -1819,7 +1819,7 @@ export default function AssessmentBuilderPage() {
       setForm(restored);
       setSearchParams({ draft: full.id }, { replace: true });
     } catch (err) {
-      toast.error(err.statusCode === 404 ? "That draft is no longer there — it may have been saved or deleted by someone else." : err.message || "Couldn't open the draft");
+      toast.error(err.statusCode === 404 ? "That draft is no longer there. It may have been saved or deleted by someone else." : err.message || "Couldn't open the draft");
     }
   }
 

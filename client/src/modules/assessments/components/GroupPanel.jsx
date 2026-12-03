@@ -23,7 +23,7 @@ function MemberChip({ member }) {
 // from class-group.service.js's getGroup, or null/undefined if this learner hasn't been placed
 // in one yet — shown as a notice, not a hard block, since a group-mode assessment still falls
 // back to an individual submission for an ungrouped learner (see getOrCreateSubmission).
-export default function GroupPanel({ group, emptyMessage = "You haven't been placed in a group yet — you can still complete this individually." }) {
+export default function GroupPanel({ group, emptyMessage = "You haven't been placed in a group yet. You can still complete this individually." }) {
   if (!group) {
     return (
       <div style={{ ...cardStyle, padding: "14px 18px", display: "flex", alignItems: "center", gap: 12, backgroundColor: "#FFFBEB", border: "1.5px solid #FDE68A" }}>

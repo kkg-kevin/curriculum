@@ -273,7 +273,7 @@ const AffiliateTargets = {
           await NotificationService.notifyPerson(who.userId, {
             type: team ? "affiliate_team_target_met" : reached === 100 ? "affiliate_target_met" : "affiliate_target_half",
             title,
-            message: `${words(key, p)}${!team && reached === 50 ? ` — ${daysLeftIn(month, today)} days left` : ""}.`,
+            message: `${words(key, p)}${!team && reached === 50 ? `, ${daysLeftIn(month, today)} days left` : ""}.`,
             payload: { route: portalRouteOf(who) },
             dedupeKey: `affiliate_target:${who.id}:${month}:${team ? "team" : "own"}:${key}:${reached}`,
           }).catch(() => {});

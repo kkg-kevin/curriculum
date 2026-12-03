@@ -175,7 +175,7 @@ export function ClassCard({ cls }) {
       <ConfirmDialog
         isOpen={confirmOpen}
         title="Delete Class"
-        message={`"${formatClassName(cls)} — ${cls.academicYear}" will be permanently deleted.`}
+        message={`"${formatClassName(cls)} · ${cls.academicYear}" will be permanently deleted.`}
         confirmLabel="Delete"
         cancelLabel="Cancel"
         variant="danger"
