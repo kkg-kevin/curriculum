@@ -148,6 +148,161 @@ change. A portal- or website-only release needs no restart at all.
 
 ---
 
+## This release (2 Dec 2026) — Profit & loss, admins made from existing users, timetable start-date fix
+
+**Backend and portal** from `curriculum` (branch `modules`) at `d160ee11`. The website zip is unchanged (the 26 Nov one).
+**Four new migrations, no new npm package, no new environment variable, no new cron job** (regular costs and budget alerts run
+inside the hourly `billing:process` you already have). If the 1 Dec release below isn't up yet, these files include it (its four
+migrations run too) — upload only this one.
+
+### Before you upload: tell the team
+
+- **Finance → Profit & loss** (new): money in against every cost — teaching pay, mentor pay, partner hubs' share, affiliate
+  commissions, expense claims and costs paid directly — for the organisation, each programme, each hub and each record (a bootcamp
+  run, a hub, a family). Two views: **when owed** (invoices when issued, costs when approved) and **when paid** (money that moved).
+  Admins see it straight away; staff only once their role has **Profit & loss** ticked.
+- **Invoices** have **What is this invoice for?** — left empty, an invoice still counts under the hub it's billed to, a sign-up under
+  its bootcamp run, and so on.
+- **Costs paid directly** (Profit & loss → Costs): rent, salaries, venue hire — money the organisation pays itself. **Regular costs**
+  add themselves on their dates; a first date in the past adds the costs since then at once.
+- **Budgets** (Profit & loss → Budgets): what a programme's records usually cost, a budget per record, planned against actual. Admins
+  get a bell when a record goes over by 10% (Settings).
+- **Settings → People & sharing → Admins** now lists every admin, can make a **staff member, educator or supervisor** an admin (they
+  keep their login; educator stays, staff and supervisor end) and can **take admin rights away** (they go back to what they were).
+  Don't use **Move to Another Admin** — it files a record under one admin's own account, where the rest of the organisation can't see it.
+- **Timetable Planner:** adding a lesson to a class whose course start date is before the class's run is no longer refused when the
+  lesson itself starts inside the run.
+
+### Upload in this order
+
+0. **Take a database backup** of the Dev database into `Guide/dev/backup/`.
+1. **Backend** — `backend-deploy.zip` (872 files, 215 migrations — four new), in the standing order (above): **upload → Stop App →
+   Extract → Start App** (no new package, so no NPM install). Keep `uploads/` with its hidden `.expenses` (now also the proof of costs
+   paid directly) and `.connect` folders. The migrations run on start:
+   - `20261202090000` invoice links — `billing_invoices.linkType` / `linkId` / `linkLabel`
+   - `20261202120000` Profit & loss costs — `org_costs`, `org_cost_files`, `org_cost_schedules`, `pnl_settings`
+   - `20261202150000` budgets — `pnl_cost_templates`, `pnl_budgets`, `pnl_settings.budgetAlertPercent`
+   - `20261202170000` admins from existing users — `users.adminPromotion`
+
+   Check: `SELECT name FROM knex_migrations WHERE name LIKE '20261202%';` (four rows), `SHOW TABLES LIKE 'org_cost%';` (3 rows),
+   `SHOW TABLES LIKE 'pnl_%';` (3 rows) and `SHOW COLUMNS FROM users LIKE 'adminPromotion';` (1 row). If any is short: Run JS
+   script → `db:migrate`.
+2. **Portal** — `index.html` + `assets.zip` (entry `index-BtdOdH4w.js`), after the backend. In `curriculum.digifunzi.com`: delete the old `assets/` folder
+   and `index.html`, upload both and Extract `assets.zip`. Leave the `.htaccess` as it is (the 17 Nov morning's).
+3. **Website** — nothing new.
+
+### Then, in the portal
+
+1. Settings → People & sharing → **Roles & access**: tick **Profit & loss** on the staff roles that should see it (View; Create /
+   Edit / Delete for whoever records costs and budgets).
+2. Profit & loss → **Settings**: where each expense category counts (e.g. Transport → Schools & hubs), how overheads are shared
+   (optional), the over-budget warning (10% by default).
+3. Profit & loss → **Costs** → **Add a regular cost** for rent, salaries and the like.
+4. Profit & loss → **Budgets**: a template for each programme you want to budget.
+
+### What changed
+
+**Profit & loss** (`/profit-loss`) — tabs in three groups: Results (Overview with a one-line summary, Needs a look and a setup
+checklist; By programme; By hub; Trends), Plan & record (Budgets; Costs paid directly) and Tidy up (Not linked, grouped by how to fix
+each; Settings). Every figure opens the invoices, claims and costs behind it; a spreadsheet of any view. A profit card on the hub,
+bootcamp, Home Learning family, competition and event pages. Nothing is stored: figures are worked out from the records and can be up
+to a minute behind a change made elsewhere.
+
+**Admins** — the list (you, founding admin, also educator, made admin by / was, last sign-in); Add admin → Someone already here or
+Someone new; Take away admin rights (never yourself, the founding admin or the last admin). A supervisor still looking after educators
+is held back until they're handed to another supervisor.
+
+**Timetable Planner** — only a date chosen in the step is held to the class's run: a new start date, or the day a lesson on a running
+course starts from.
+
+### Verify
+
+1. Finance → **Profit & loss** opens on Overview with this month's figures.
+2. An invoice page shows **What is this invoice for?**
+3. Settings → People & sharing → **Admins** lists your admins; **Add admin** → Someone already here lists staff and educators.
+4. A learning hub's page shows the **Profit & loss** card.
+5. Timetable Planner → Add a lesson on a bootcamp class whose course started earlier saves.
+
+---
+
+## This release (1 Dec 2026) — QA, parent and hub check-ins as work pages, automatic parent check-ins, expense payment history, Up next journey, dashboard and analytics fixes
+
+**Backend and portal** from `curriculum` (branch `modules`) at `042f982c`. The website zip is unchanged (the 26 Nov one).
+**Four new migrations, no new npm package, no new environment variable, no new cron job** (automatic parent check-ins run inside
+the hourly `checkins:process` you already have). If the 27 Nov release below isn't up yet, these files include it (its six migrations
+run too) — upload only this one.
+
+### Before you upload: tell the team
+
+- **Quality assurance, Parent–Mentor Check-ins and Hub Check-ins open on a To do tab**: what needs doing now (reviews / reports to
+  write, overdue, waiting on someone, educators or hubs with nothing planned), each row with its action. A **Remind** button nudges
+  the person once a day; a **Calendar** tab shows the month. QA's Schedules tab moved into Educators → Regular visits.
+- **Automatic parent check-ins** (Parent–Mentor Check-ins → **Automatic**): a rule per course says when (a chosen session, halfway or
+  the last) and how (days, hours, online link or place). Either each class's round is set up two weeks before it reaches that session,
+  or each learner's family gets a time once their report for that session is out. Rounds are **published straight away** (families are
+  told), so set rules up carefully; nothing is made until a rule exists.
+- **Parent check-ins** can be **rebooked** when missed or not written up; "Report due" now reads "Report overdue".
+- **Expenses:** a claim can be paid in several transfers, each recorded (payment history on the claim).
+- **Parents no longer see Hub check-ins** (the parent portal's link and pop-up are gone; parents aren't offered as hub check-in
+  participants).
+- Learner profile: **Up next** shows where the learner is on their pathway → course → module.
+- Dashboard and Reports & Analytics now agree on learner and hub counts (TOT trainees and the Home Learning holder left out).
+
+### Upload in this order
+
+0. **Take a database backup** of the Dev database into `Guide/dev/backup/`.
+1. **Backend** — `backend-deploy.zip` (855 files, 211 migrations — four new), in the standing order (above): **upload → Stop App →
+   Extract → Start App** (no new package, so no NPM install). Keep `uploads/` with its hidden `.expenses` and `.connect` folders. The
+   migrations run on start:
+   - `20261201100000` expense payments — `expense_payments` (one row per transfer; existing paid claims copied in)
+   - `20261201150000` QA reminders — `qa_visits.reviewerRemindedAt`, `mentor_checkin_meetings` reminder columns
+   - `20261201160000` hub check-in reminders — `checkin_sessions.leadsRemindedAt`, `checkin_tasks.nudgedAt`
+   - `20261201170000` automatic parent check-ins — `mentor_checkin_rules`, `mentor_checkin_rule_targets`,
+     `mentor_checkin_rounds.ruleId`
+
+   Check: `SELECT name FROM knex_migrations WHERE name LIKE '20261201%';` (four rows), `SHOW TABLES LIKE 'mentor_checkin_rule%';`
+   (2 rows), `SHOW TABLES LIKE 'expense_payments';` (1 row) and `SHOW COLUMNS FROM checkin_tasks LIKE 'nudgedAt';` (1 row). If any is
+   short: Run JS script → `db:migrate`.
+2. **Portal** — `index.html` + `assets.zip` (entry `index-CygP3Jmj.js`), after the backend. In `curriculum.digifunzi.com`: delete the old `assets/` folder
+   and `index.html`, upload both and Extract `assets.zip`. Leave the `.htaccess` as it is (the 17 Nov morning's).
+3. **Website** — nothing new.
+
+### Then, in the portal
+
+1. Optional: Parent–Mentor Check-ins → **Automatic** → **New rule** for a course you want check-ins on (then **Run now**).
+2. Settings → Emails: the new reminder types (QA review, check-in report, task, parent check-in) are on; "Automatic check-ins set
+   up" is bell-only by default.
+
+### What changed
+
+**Work pages** — QA, Parent–Mentor and Hub Check-ins share one layout: figures that open the list behind them, To do, Calendar, the
+same state words and colours (Upcoming · Today · Overdue · With the parent · Done · Missed · Cancelled), reminders once a day. QA's
+Educators tab is a table (last report, average, trend, next visit, regular visits) where several can be picked to plan visits or set
+regular visits at once. A QA review folds its sections, with a sticky Send bar; a parent check-in page shows how the child is doing in
+the class beside the report; a hub check-in shows the hub today and open tasks from earlier check-ins.
+
+**Automatic parent check-ins** — rules by class timetable or by each learner's session report; never twice for the same class or
+family; a round made by hand or another rule recently is skipped; problems (no parent login, no free times, no link) are listed on the
+Automatic tab and admins are told once.
+
+**Expenses** — payment history (several transfers per claim). **TOT learners** — training-only educators stay in Learners → TOT
+learners, out of educator lists.
+
+**Learner profile** — Up next is a journey: the pathway, its courses, the current course's modules, each with how far along it is.
+
+**Dashboard / Reports & Analytics** — attendance shows on the 1st of the month, single-point trends are drawn, learner and hub counts
+match across Dashboard, Overview and Hubs; the hub login's check-ins pop-up works.
+
+### Verify
+
+1. Quality assurance, Parent–Mentor Check-ins and Hub Check-ins each open on **To do**.
+2. Parent–Mentor Check-ins → **Automatic** opens; **New rule** lists a course's sessions.
+3. An expense claim marked paid shows its payment history.
+4. A learner profile shows **Up next** with pathway → course → module.
+5. Dashboard's Active learners equals Reports & Analytics → Overview's.
+
+---
+
 ## This release (27 Nov 2026) — Learner follow-up cases, Connect announcements and everyone on Connect, prospect statuses, expenses linked to records, family credits for mentor sessions
 
 **Backend and portal** from `curriculum` (branch `modules`) at `28ad34a2`. The website zip is unchanged (the 26 Nov one).
