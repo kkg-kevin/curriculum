@@ -30,6 +30,16 @@ function streamLabelFor(bootcamp) {
   return `${bootcamp.name.slice(0, 100 - suffix.length)}${suffix}`;
 }
 
+// The bootcamp a class not on any run's hub list is named after (see getDateWindowForClass), or
+// null when none or more than one fits.
+async function runNamedByClass(classId) {
+  const cls = await ClassModel.findById(classId);
+  if (!cls?.curriculumId || !cls.streamName) return null;
+  const runs = (await BootcampModel.findAll({ curriculumId: cls.curriculumId }).catch(() => []))
+    .filter((b) => b.curriculumId === cls.curriculumId && (streamLabelFor(b) === cls.streamName || b.name === cls.streamName));
+  return runs.length === 1 ? runs[0] : null;
+}
+
 // The curriculum's cohorts (Structure step) that have no class among these.
 function missingCohortsOf(curriculum, classes) {
   const have = new Set(classes.map((c) => c.gradeId).filter(Boolean));
@@ -213,10 +223,15 @@ const BootcampHubService = {
   // classId -> {startDate, endDate} | null, for the timetable engine — replaces
   // EventModel.findByClassId + reading dates straight off the event row. Dates come from the
   // PARENT bootcamp, not the offering.
+  //
+  // A class that has lost its place on the run's hub list (an offering row removed or rewritten
+  // outside "Remove hub", which deletes the classes) still says whose it is: its stream is the
+  // run's label (streamLabelFor) or, before a second run, the bootcamp's name, on the bootcamp's
+  // curriculum. Exactly one such bootcamp = that run's dates (4 Dec 2026), so the class's calendar
+  // stays inside the run instead of running on with no end.
   async getDateWindowForClass(classId) {
     const offering = await BootcampHubModel.findByClassId(classId);
-    if (!offering) return null;
-    const bootcamp = await BootcampModel.findById(offering.bootcampId);
+    const bootcamp = offering ? await BootcampModel.findById(offering.bootcampId) : await runNamedByClass(classId);
     if (!bootcamp?.startDate || !bootcamp?.endDate) return null;
     return { startDate: bootcamp.startDate, endDate: bootcamp.endDate };
   },

@@ -61,15 +61,30 @@ async function resolveEffectiveTeacherIds(classId, courseId, explicitTeacherId) 
 // match, since most slots identify their teacher through the course assignment. Two different
 // classes/teachers can otherwise happily share a time. Old versions of a lesson still in force on
 // or after `validFrom` count too. excludeId skips the lesson being edited (and its own old versions).
-// The dates a class's lessons can happen on: its bootcamp / competition run, else no limit.
-const dayStr = (v) => (v ? (v instanceof Date ? v.toISOString() : String(v)).slice(0, 10) : null);
+// "YYYY-MM-DD" from whatever a date field holds (a DATE string, an ISO date-time, a Date), else
+// null. Bootcamp / competition dates are text columns: a value the calendar can't read must never
+// quietly lift the cap (toUtcMs on a bad string gives NaN, and every comparison with NaN is false).
+function dayOf(v) {
+  if (!v) return null;
+  if (v instanceof Date) return Number.isNaN(v.getTime()) ? null : v.toISOString().slice(0, 10);
+  const s = String(v).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const d = new Date(s);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
+}
+
+// The dates a class's programme runs (4 Dec 2026): its bootcamp run, else its competition, as
+// { from, to }; null when it isn't one (or the run has no dates). The one answer every calendar,
+// clash check and start-date check uses.
+async function programmeWindow(classId) {
+  const w = (await BootcampHubService.getDateWindowForClass(classId)) || (await CompetitionHubService.getDateWindowForClass(classId));
+  const from = dayOf(w?.startDate);
+  const to = dayOf(w?.endDate);
+  return from && to ? { from, to } : null;
+}
+
 async function classWindow(classId, cache) {
-  if (!cache.has(classId)) {
-    cache.set(classId, (async () => {
-      const w = (await BootcampHubService.getDateWindowForClass(classId)) || (await CompetitionHubService.getDateWindowForClass(classId));
-      return w ? { from: dayStr(w.startDate), to: dayStr(w.endDate) } : null;
-    })());
-  }
+  if (!cache.has(classId)) cache.set(classId, programmeWindow(classId));
   return cache.get(classId);
 }
 
@@ -192,18 +207,46 @@ function weekdayOf(dateStr) {
 // with no published Academic Year, all degrade to [] (unrestricted — see isDateSchedulable)
 // rather than blocking scheduling outright — dates are opt-in constraints, not a prerequisite
 // for having a timetable.
+// The run is checked before anything about the curriculum (4 Dec 2026): a bootcamp / competition
+// class is capped to its run's dates even if its curriculum is missing.
 async function getPeriodsForClass(classId) {
   const cls = await ClassModel.findById(classId);
-  if (!cls?.curriculumId) return [];
-  const curriculum = await CurriculumModel.findById(cls.curriculumId);
-  if (!curriculum) return [];
-  const window = (await BootcampHubService.getDateWindowForClass(classId))
-    || (await CompetitionHubService.getDateWindowForClass(classId));
-  if (window?.startDate && window?.endDate) {
-    return [{ name: curriculum.name, startDate: window.startDate, endDate: window.endDate, breakStartDate: "", breakEndDate: "" }];
+  if (!cls) return [];
+  const curriculum = cls.curriculumId ? await CurriculumModel.findById(cls.curriculumId) : null;
+  const window = await programmeWindow(classId);
+  if (window) {
+    return [{ name: curriculum?.name || "Run", startDate: window.from, endDate: window.to, breakStartDate: "", breakEndDate: "" }];
   }
+  if (!curriculum) return [];
+  // A Home Learning child's class (their own class in the Home Learning hub) isn't held to school
+  // terms (4 Dec 2026): the family learns all year, for as long as they stay, and a course simply
+  // ends when its sessions run out. Terms made every lesson after the year's last term impossible.
+  const hub = cls.schoolId ? await LearningHubModel.findById(cls.schoolId) : null;
+  if (hub?.isHomeLearning) return [];
   const publishedVersion = await AcademicYearVersionModel.findPublished(curriculum.id);
-  return publishedVersion?.periods || [];
+  // Read every date the same way; a term whose dates can't be read counts as no term (nothing is
+  // placed in it) rather than as no limit.
+  return (publishedVersion?.periods || []).map((p) => ({
+    ...p,
+    startDate: dayOf(p.startDate) || "", endDate: dayOf(p.endDate) || "",
+    breakStartDate: dayOf(p.breakStartDate) || "", breakEndDate: dayOf(p.breakEndDate) || "",
+  }));
+}
+
+// The whole span a class's lessons can happen in: first term's start to last term's end (a run is
+// one term). null = no dates set, so no limit. Breaks are ignored: this bounds a moved session (a
+// one-off make-up day), which may fall on a day the weekly pattern wouldn't use.
+function runSpan(periods) {
+  const dated = periods.filter((p) => p.startDate && p.endDate);
+  if (!periods.length) return null;
+  if (!dated.length) return { from: "9999-12-31", to: "0000-01-01" };
+  return {
+    from: dated.map((p) => p.startDate).sort()[0],
+    to: dated.map((p) => p.endDate).sort().pop(),
+  };
+}
+function insideSpan(date, span) {
+  return !span || (date >= span.from && date <= span.to);
 }
 
 // A date only counts as in-session if it falls inside some period's [startDate, endDate] and
@@ -277,16 +320,21 @@ async function resolveCoursePlacements({ classId, courseId, slotsByDay, startDat
   // simply vanish instead of relocating. Same "give the last one a chance to flush" reasoning
   // pendingMerge.length already gets in this same condition, just for a date instead of a flag.
   const latestMoveTargetMs = Object.keys(moveTargetsByDate).reduce((max, d) => Math.max(max, toUtcMs(d)), 0);
+  // A moved session stays inside the class's run too (4 Dec 2026): one moved past a bootcamp's
+  // last day is not shown (the move form refuses such a date now; this covers older moves and a
+  // run whose dates were brought in later).
+  const span = runSpan(periods);
 
   // The cursor must still advance through every occurrence from the anchor date onward, even
   // ones before `from`, so a session's position on the calendar doesn't depend on which range
   // happens to be requested — only walk from `from` when it's already past the anchor.
-  for (let ms = toUtcMs(startDate); ms <= toUtcMs(to) && (cursor < sessions.length || pendingMerge.length || ms <= latestMoveTargetMs); ms += ONE_DAY_MS) {
+  const walkEnd = span && span.to < to ? span.to : to;
+  for (let ms = toUtcMs(startDate); ms <= toUtcMs(walkEnd) && (cursor < sessions.length || pendingMerge.length || ms <= latestMoveTargetMs); ms += ONE_DAY_MS) {
     const date = fromUtcMs(ms);
     const day = weekdayOf(date);
 
     const moveTarget = moveTargetsByDate[date];
-    if (moveTarget && toUtcMs(date) >= toUtcMs(walkStart)) {
+    if (moveTarget && toUtcMs(date) >= toUtcMs(walkStart) && insideSpan(date, span)) {
       const movedSession = sessionById.get(moveTarget.sessionId);
       if (movedSession) {
         events.push({
@@ -665,6 +713,10 @@ const TimetableService = {
     // so there may be nothing to derive from once the origin date's own weekday no longer applies.
     let moveSnapshot = {};
     if (mode === "move") {
+      const span = runSpan(await getPeriodsForClass(classId));
+      if (newDate && !insideSpan(newDate, span)) {
+        conflictError(`That date is outside this class's run (${span.from} to ${span.to}). Pick a date inside it.`);
+      }
       const targetTaken = await SessionSkipModel.findByNewDate(classId, courseId, newDate);
       if (targetTaken) conflictError("Another session is already scheduled on that date.");
       const dayOfWeek = weekdayOf(date);
@@ -810,3 +862,6 @@ module.exports.isDateSchedulable = isDateSchedulable;
 module.exports.findClashes = findClashes;
 module.exports.applyDate = applyDate;
 module.exports.ranBefore = ranBefore;
+module.exports.dayOf = dayOf;
+module.exports.runSpan = runSpan;
+module.exports.insideSpan = insideSpan;
