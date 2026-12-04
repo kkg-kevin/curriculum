@@ -2,11 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import { FiPlus, FiSend, FiBellOff, FiBell, FiLogOut, FiTool, FiUsers, FiArrowLeft, FiInfo } from "react-icons/fi";
+import { FiEdit, FiSend, FiBellOff, FiBell, FiLogOut, FiTool, FiUsers, FiArrowLeft, FiInfo } from "react-icons/fi";
 import { askConfirm } from "../../../components/ui/AskDialog";
 import { connectApi } from "../services/connectApi";
-import { C, FONT, card, btn, pill, input, label, Empty, ErrorBox, Loading, MemberAvatar, FileGallery, FilePickerButton, ReportDialog, MoreMenu, PlainText, Modal, timeAgo, errorOf, useNarrow } from "../components/kit";
-import { CONNECT_BASE } from "./ConnectLayout";
+import { CONNECT_BASE, C, FONT, card, iconBtn, CountDot, btn, pill, input, label, Empty, ErrorBox, Loading, MemberAvatar, FileGallery, FilePickerButton, ReportDialog, MoreMenu, PlainText, Modal, timeAgo, errorOf, useNarrow } from "../components/kit";
 
 const base = `${CONNECT_BASE}/messages`;
 const POLL_MS = 4000;
@@ -21,16 +20,17 @@ export default function MessagesPage() {
   const list = useQuery({ queryKey: ["connect", "conversations"], queryFn: connectApi.conversations, refetchInterval: 15000 });
 
   const listPane = (
-    <div style={{ ...card, padding: 0, overflow: "hidden", display: "flex", flexDirection: "column", minHeight: narrow ? 0 : 520 }}>
-      <div style={{ display: "flex", alignItems: "center", padding: "14px 16px", borderBottom: `1px solid ${C.line}` }}>
-        <h2 style={{ margin: 0, fontSize: 18, flex: 1 }}>Chats</h2>
-        <button type="button" style={btn("primary", { padding: "7px 12px" })} onClick={() => setStarting(true)}><FiPlus /> New</button>
+    // A plain list like a messaging app (4 Dec 2026): on a phone no box around it.
+    <div style={{ ...card, padding: 0, overflow: "hidden", display: "flex", flexDirection: "column", minHeight: narrow ? 0 : 520, ...(narrow ? { border: 0, background: "transparent", borderRadius: 0 } : {}) }}>
+      <div style={{ display: "flex", alignItems: "center", padding: narrow ? "2px 4px 10px" : "14px 16px", borderBottom: narrow ? 0 : `1px solid ${C.line}` }}>
+        <h2 style={{ margin: 0, fontSize: narrow ? 20 : 18, flex: 1 }}>Messages</h2>
+        <button type="button" aria-label="New chat" title="New chat" style={iconBtn({ color: C.navy, background: C.navyTint })} onClick={() => setStarting(true)}><FiEdit size={19} /></button>
       </div>
       {list.isLoading ? <div style={{ padding: 16 }}><Loading rows={2} /></div> : list.error ? <ErrorBox error={list.error} /> : (
         <div style={{ overflowY: "auto", flex: 1 }}>
           {list.data.map((cv) => (
-            <Link key={cv.id} to={`${base}/${cv.id}`} style={{ display: "flex", gap: 10, padding: "12px 16px", textDecoration: "none", color: C.ink, borderBottom: `1px solid ${C.line}`, background: cv.id === conversationId ? C.skyTint : "transparent" }}>
-              {cv.kind === "direct" ? <MemberAvatar card={cv.people[0]} size={40} /> : <span style={{ width: 40, height: 40, borderRadius: 12, background: cv.kind === "project" ? C.gold : C.mid, color: cv.kind === "project" ? C.navyDeep : "#fff", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{cv.kind === "project" ? <FiTool /> : <FiUsers />}</span>}
+            <Link key={cv.id} to={`${base}/${cv.id}`} style={{ display: "flex", gap: 12, alignItems: "center", padding: narrow ? "10px 4px" : "12px 16px", textDecoration: "none", color: C.ink, background: cv.id === conversationId ? C.skyTint : "transparent", borderRadius: narrow ? 12 : 0 }}>
+              {cv.kind === "direct" ? <MemberAvatar card={cv.people[0]} size={48} /> : <span style={{ width: 48, height: 48, borderRadius: "50%", background: cv.kind === "project" ? C.gold : C.mid, color: cv.kind === "project" ? C.navyDeep : "#fff", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{cv.kind === "project" ? <FiTool /> : <FiUsers />}</span>}
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                   <strong style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{cv.title}</strong>
@@ -41,7 +41,7 @@ export default function MessagesPage() {
                   <span style={{ fontSize: 13, color: cv.unread ? C.ink : C.muted, fontWeight: cv.unread ? 800 : 500, flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {cv.lastMessage ? `${cv.lastMessage.mine ? "You: " : ""}${cv.lastMessage.preview}` : cv.kind === "project" ? "Your project team's chat" : "Say hello!"}
                   </span>
-                  {cv.unread > 0 && <span style={{ background: C.gold, color: C.navyDeep, borderRadius: 999, fontSize: 11.5, fontWeight: 900, padding: "1px 7px" }}>{cv.unread}</span>}
+                  {cv.unread > 0 && <CountDot n={cv.unread} />}
                 </div>
               </div>
             </Link>

@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import { FiThumbsUp, FiHeart, FiStar, FiZap, FiAward, FiMessageSquare, FiRepeat, FiLink, FiClock, FiMapPin, FiCornerDownRight, FiExternalLink, FiTool } from "react-icons/fi";
+import { FiThumbsUp, FiHeart, FiStar, FiZap, FiAward, FiMessageCircle, FiRepeat, FiLink, FiClock, FiMapPin, FiCornerDownRight, FiExternalLink, FiTool } from "react-icons/fi";
 import { askConfirm, askText } from "../../../components/ui/AskDialog";
 import { connectApi, mediaUrl } from "../services/connectApi";
-import { C, FONT, card, btn, pill, input, label, MemberAvatar, Name, FileGallery, FilePickerButton, ReportDialog, MoreMenu, PlainText, Modal, timeAgo, errorOf } from "./kit";
+import { C, FONT, card, btn, pill, input, label, iconBtn, MemberAvatar, Name, FileGallery, FilePickerButton, ReportDialog, MoreMenu, PlainText, Modal, timeAgo, errorOf } from "./kit";
 
 export const REACTION_LOOK = {
   like: { Icon: FiThumbsUp, label: "Like" },
@@ -53,42 +53,51 @@ export function Composer({ me, communityId = null, communities = [], onPosted, p
   });
   const canSend = (body.trim() || files.length || attach) && !send.isPending;
 
+  // Laid out for the Create pop-up (4 Dec 2026): who it's for, the words, the topic, then a row of
+  // small tools and Post. Nothing here is on the page until someone chooses to share.
+  const whereSelect = !communityId && communities.length > 0;
   return (
-    <div style={{ ...card, display: "grid", gap: 10 }}>
-      <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-        {isLearner && <span className="cx-hide-narrow"><MemberAvatar card={me.profile} size={42} /></span>}
-        <textarea aria-label="Write a post" rows={3} maxLength={3000} value={body} onChange={(e) => setBody(e.target.value)}
-          placeholder={placeholder || (isLearner ? "Share something you made, ask a question, or post an idea…" : "Write an announcement…")}
-          style={{ ...input, resize: "vertical", minHeight: 76 }} />
+    <div style={{ display: "grid", gap: 12, fontFamily: FONT }}>
+      <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+        {isLearner && <MemberAvatar card={me.profile} size={40} />}
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <div style={{ fontWeight: 800 }}>{isLearner ? me.profile.displayName : "Digifunzi team"}</div>
+          {whereSelect ? (
+            <select aria-label="Where to post" value={where} onChange={(e) => setWhere(e.target.value)} style={{ border: 0, background: C.track, borderRadius: 999, padding: "3px 10px", fontFamily: FONT, fontWeight: 700, fontSize: 12.5, color: C.inkSoft, maxWidth: "100%" }}>
+              <option value="">Everyone on Connect</option>
+              {communities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          ) : <div style={{ fontSize: 12.5, color: C.muted }}>{communityId ? "Posting in this community" : "Everyone on Connect"}</div>}
+        </div>
       </div>
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-        {cats.map((c) => (
-          <button key={c.key} type="button" onClick={() => setCategory(c.key)} style={{ ...pill(category === c.key ? "strong" : "neutral"), cursor: "pointer", padding: "5px 11px", fontSize: 12.5 }}>{c.label}</button>
-        ))}
-      </div>
+      <textarea aria-label="Write a post" rows={5} maxLength={3000} value={body} onChange={(e) => setBody(e.target.value)} autoFocus
+        placeholder={placeholder || (isLearner ? "Share something you made, ask a question, or post an idea…" : "Write an announcement…")}
+        style={{ ...input, resize: "vertical", minHeight: 110, border: 0, background: C.canvas, fontSize: 15.5, padding: 14 }} />
       <FileGallery files={files} compact onRemove={(id) => setFiles((fs) => fs.filter((f) => f.id !== id))} />
       {attach?.label && (
-        <div style={{ ...pill("info"), padding: "6px 10px", fontSize: 13 }}>
+        <div style={{ ...pill("info"), padding: "6px 10px", fontSize: 13, justifySelf: "start" }}>
           {attach.projectId ? <FiTool /> : <FiAward />} {attach.label}
           <button type="button" onClick={() => setAttach(null)} style={{ ...btn("link"), padding: 0, marginLeft: 6 }} aria-label="Remove">×</button>
         </div>
       )}
       {showLink && <input aria-label="Link" placeholder="A link to Scratch, GitHub, YouTube…" value={link} onChange={(e) => setLink(e.target.value)} style={input} />}
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-        <FilePickerButton current={files.length} onUploaded={(f) => setFiles((fs) => [...fs, f])} label="Picture or file" />
-        <button type="button" style={btn("ghost")} onClick={() => setShowLink((s) => !s)}><FiLink /> Link</button>
-        {isLearner && <button type="button" style={btn("ghost")} onClick={() => setPicker("project")}><FiTool /> Project</button>}
-        {isLearner && <button type="button" style={btn("ghost")} onClick={() => setPicker("achievement")}><FiAward /> Achievement</button>}
-        {!communityId && communities.length > 0 && (
-          <select aria-label="Where to post" value={where} onChange={(e) => setWhere(e.target.value)} style={{ ...input, width: "auto", maxWidth: "100%", padding: "8px 10px" }}>
-            <option value="">Everyone (main feed)</option>
-            {communities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-        )}
-        <span style={{ flex: 1 }} />
-        <button type="button" style={btn("primary", { opacity: canSend ? 1 : 0.5 })} disabled={!canSend} onClick={() => send.mutate()}>{send.isPending ? "Posting…" : "Post"}</button>
+      <div>
+        <div style={{ fontSize: 12.5, fontWeight: 800, color: C.muted, marginBottom: 6 }}>What's it about?</div>
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          {cats.map((c) => (
+            <button key={c.key} type="button" aria-pressed={category === c.key} onClick={() => setCategory(c.key)} style={{ ...pill(category === c.key ? "strong" : "neutral"), cursor: "pointer", padding: "6px 12px", fontSize: 12.5 }}>{c.label}</button>
+          ))}
+        </div>
       </div>
-      {isLearner && <p style={{ margin: 0, fontSize: 12.5, color: C.muted }}>Keep it kind and keep it private. No phone numbers, emails or where you live.</p>}
+      <div style={{ display: "flex", gap: 2, alignItems: "center", borderTop: `1px solid ${C.line}`, paddingTop: 8 }}>
+        <FilePickerButton iconOnly current={files.length} onUploaded={(f) => setFiles((fs) => [...fs, f])} label="Add a picture or file" />
+        <button type="button" aria-label="Add a link" title="Add a link" aria-pressed={showLink} style={iconBtn({ color: showLink ? C.navy : C.inkSoft })} onClick={() => setShowLink((v) => !v)}><FiLink size={20} /></button>
+        {isLearner && <button type="button" aria-label="Share a project" title="Share a project" style={iconBtn()} onClick={() => setPicker("project")}><FiTool size={20} /></button>}
+        {isLearner && <button type="button" aria-label="Share an achievement" title="Share an achievement" style={iconBtn()} onClick={() => setPicker("achievement")}><FiAward size={20} /></button>}
+        <span style={{ flex: 1 }} />
+        <button type="button" style={btn("primary", { opacity: canSend ? 1 : 0.5, padding: "9px 22px" })} disabled={!canSend} onClick={() => send.mutate()}>{send.isPending ? "Posting…" : "Post"}</button>
+      </div>
+      {isLearner && <p style={{ margin: 0, fontSize: 12, color: C.muted }}>Keep it kind and keep it private. No phone numbers, emails or where you live.</p>}
 
       <Modal open={picker === "project"} title="Share a project" onClose={() => setPicker(null)}>
         {projects.isLoading ? "Loading…" : (projects.data?.items || []).filter((p) => p.visibility === "community" && p.myStatus === "active" && p.moderation === "visible").map((p) => (
@@ -145,19 +154,20 @@ export function PostCard({ post, me, base, communities = [], showCommentsLink = 
 
   const category = me.catalogue?.categories?.find((c) => c.key === post.category);
   return (
-    <article style={{ ...card, padding: 16, borderColor: post.pinned ? C.goldBorder : post.status !== "visible" ? C.goldBorder : C.border, background: post.status === "removed" ? C.greyTint : "#fff" }}>
-      <header style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-        <MemberAvatar card={post.author} size={42} />
-        <div style={{ flex: "1 1 140px", minWidth: 0 }}>
-          <Name card={post.author} onClick={personLink} />
-          <div style={{ fontSize: 12.5, color: C.muted, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-            <span>{timeAgo(post.createdAt)}{post.editedAt ? " · edited" : ""}</span>
-            {post.community && base && <Link to={`${base}/communities/${post.community.slug}`} style={{ color: C.mid, fontWeight: 800, textDecoration: "none" }}>in {post.community.name}</Link>}
-            {post.community && !base && <span>in {post.community.name}</span>}
+    <article style={{ ...card, padding: "14px 16px 6px", borderColor: post.pinned || post.status !== "visible" ? C.goldBorder : C.line, background: post.status === "removed" ? C.greyTint : "#fff" }}>
+      {/* One line for who, one for where and when (4 Dec 2026): no badges competing with the post. */}
+      <header style={{ display: "flex", gap: 10, alignItems: "center" }}>
+        <MemberAvatar card={post.author} size={40} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: "flex", gap: 6, alignItems: "center", minWidth: 0 }}>
+            <Name card={post.author} onClick={personLink} />
+            {post.pinned && <span title="Pinned" style={{ color: C.goldText, display: "inline-flex", alignItems: "center", gap: 3, fontSize: 12, fontWeight: 800 }}><FiMapPin size={12} /> Pinned</span>}
+          </div>
+          <div style={{ fontSize: 12.5, color: C.muted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+            {post.community && base ? <Link to={`${base}/communities/${post.community.slug}`} style={{ color: C.inkSoft, fontWeight: 800, textDecoration: "none" }}>{post.community.name}</Link> : post.community ? post.community.name : null}
+            {post.community ? " · " : ""}{timeAgo(post.createdAt)}{post.editedAt ? " · edited" : ""}{category ? ` · ${category.label}` : ""}
           </div>
         </div>
-        {post.pinned && <span style={pill("waiting")}><FiMapPin size={11} /> Pinned</span>}
-        {category && <span style={pill(post.category === "announcement" ? "strong" : "info")}>{category.label}</span>}
         <MoreMenu items={[
           post.canEdit && { label: "Edit", onClick: () => { setDraft(post.body); setEditing(true); } },
           post.canDelete && { label: "Delete", onClick: del, danger: true },
@@ -203,26 +213,64 @@ export function PostCard({ post, me, base, communities = [], showCommentsLink = 
       )}
 
       {post.status === "visible" && (
-        <footer style={{ display: "flex", gap: 4, alignItems: "center", marginTop: 12, paddingTop: 10, borderTop: `1px solid ${C.line}`, flexWrap: "wrap" }}>
-          {Object.entries(REACTION_LOOK).map(([kind, { Icon, label: text }]) => {
-            const mine = post.myReaction === kind;
-            return (
-              <button key={kind} type="button" title={text} aria-label={text} aria-pressed={mine} onClick={() => react.mutate(mine ? null : kind)}
-                style={{ ...btn(mine ? "soft" : "link"), padding: "0 8px", minWidth: 40, minHeight: 40, color: mine ? C.navy : C.muted }}>
-                <Icon size={17} />
-              </button>
-            );
-          })}
-          <span style={{ fontSize: 13, color: C.muted, fontWeight: 700, marginRight: "auto" }}>{post.reactionCount > 0 ? `${post.reactionCount} reaction${post.reactionCount === 1 ? "" : "s"}` : ""}</span>
+        <footer style={{ display: "flex", gap: 2, alignItems: "center", marginTop: 6, marginLeft: -8 }}>
+          <ReactionButton post={post} onReact={(kind) => react.mutate(kind)} />
           {showCommentsLink && base ? (
-            <Link to={`${base}/posts/${post.id}`} style={{ ...btn("link"), textDecoration: "none" }}><FiMessageSquare /> {post.commentCount || ""} Comment{post.commentCount === 1 ? "" : "s"}</Link>
-          ) : <span style={{ ...btn("link"), cursor: "default" }}><FiMessageSquare /> {post.commentCount}</span>}
-          {isLearner && <button type="button" style={btn("link")} onClick={() => setSharing(true)}><FiRepeat /> Share</button>}
+            <Link to={`${base}/posts/${post.id}`} aria-label={`Comments (${post.commentCount || 0})`} style={{ ...iconBtn(), width: "auto", padding: "0 10px", gap: 6, borderRadius: 999, textDecoration: "none", fontWeight: 800, fontSize: 13.5 }}><FiMessageCircle size={20} />{post.commentCount > 0 ? post.commentCount : ""}</Link>
+          ) : <span style={{ ...iconBtn(), width: "auto", padding: "0 10px", gap: 6, cursor: "default", fontWeight: 800, fontSize: 13.5 }}><FiMessageCircle size={20} />{post.commentCount > 0 ? post.commentCount : ""}</span>}
+          {isLearner && <button type="button" aria-label="Share" title="Share" style={iconBtn()} onClick={() => setSharing(true)}><FiRepeat size={19} /></button>}
         </footer>
       )}
       <ReportDialog open={reporting} onClose={() => setReporting(false)} targetType="post" targetId={post.id} reasons={me.catalogue?.reportReasons || []} what="this post" />
       <ShareDialog open={sharing} onClose={() => setSharing(false)} post={post} communities={communities} />
     </article>
+  );
+}
+
+// One reaction button (4 Dec 2026): a tap is a heart (or takes your reaction back); holding it on a
+// phone, resting the mouse on it, or the up arrow on a keyboard opens the other four.
+function ReactionButton({ post, onReact }) {
+  const [open, setOpen] = useState(false);
+  const timer = useRef(null);
+  const held = useRef(false);
+  const box = useRef(null);
+  const mine = post.myReaction;
+  const look = REACTION_LOOK[mine] || REACTION_LOOK.love;
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (e) => { if (!box.current?.contains(e.target)) setOpen(false); };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [open]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const later = (fn, ms) => { clearTimeout(timer.current); timer.current = setTimeout(fn, ms); };
+  const choose = (kind) => { setOpen(false); onReact(kind === mine ? null : kind); };
+  const Icon = look.Icon;
+  return (
+    <div ref={box} style={{ position: "relative", display: "inline-flex" }}
+      onMouseEnter={(e) => { if (e.nativeEvent?.pointerType !== "touch") later(() => setOpen(true), 500); }}
+      onMouseLeave={() => later(() => setOpen(false), 250)}>
+      <button type="button" aria-label={mine ? `${look.label} (tap to take it back)` : "Love it"} aria-pressed={!!mine} aria-haspopup="true" aria-expanded={open}
+        title="Tap to react, hold for more"
+        onPointerDown={(e) => { if (e.pointerType !== "mouse") { held.current = false; later(() => { held.current = true; setOpen(true); }, 450); } }}
+        onPointerUp={() => clearTimeout(timer.current)}
+        onContextMenu={(e) => { e.preventDefault(); setOpen(true); }}
+        onKeyDown={(e) => { if (e.key === "ArrowUp") { e.preventDefault(); setOpen(true); } if (e.key === "Escape") setOpen(false); }}
+        onClick={() => { if (held.current) { held.current = false; return; } choose(mine || "love"); }}
+        style={{ ...iconBtn({ color: mine ? C.mid : C.inkSoft }), width: "auto", padding: "0 10px", gap: 6, borderRadius: 999, fontWeight: 800, fontSize: 13.5, fontFamily: FONT }}>
+        <Icon size={20} fill={mine ? "currentColor" : "none"} />{post.reactionCount > 0 ? post.reactionCount : ""}
+      </button>
+      {open && (
+        <div role="menu" aria-label="Choose a reaction" style={{ position: "absolute", bottom: "calc(100% + 4px)", left: 0, zIndex: 30, display: "flex", gap: 2, padding: 4, background: "#fff", borderRadius: 999, boxShadow: "0 8px 24px rgba(15,23,42,0.18)", border: `1px solid ${C.line}` }}>
+          {Object.entries(REACTION_LOOK).map(([kind, { Icon: I, label: text }]) => (
+            <button key={kind} type="button" role="menuitemradio" aria-checked={mine === kind} aria-label={text} title={text} onClick={() => choose(kind)}
+              style={iconBtn({ color: mine === kind ? "#fff" : C.navy, background: mine === kind ? C.navy : "transparent" })}>
+              <I size={19} />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

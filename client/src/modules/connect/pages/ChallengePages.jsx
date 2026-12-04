@@ -5,8 +5,7 @@ import toast from "react-hot-toast";
 import { FiFlag, FiAward, FiUsers, FiUser, FiCalendar, FiExternalLink } from "react-icons/fi";
 import { askConfirm } from "../../../components/ui/AskDialog";
 import { connectApi } from "../services/connectApi";
-import { C, card, btn, pill, input, label, Chip, Empty, ErrorBox, Loading, MemberAvatar, FileGallery, FilePickerButton, PlainText, Modal, errorOf, useNarrow } from "../components/kit";
-import { CONNECT_BASE } from "./ConnectLayout";
+import { CONNECT_BASE, C, card, Segmented, BackLink, btn, pill, input, label, Chip, Empty, ErrorBox, Loading, MemberAvatar, FileGallery, FilePickerButton, PlainText, Modal, errorOf, useNarrow } from "../components/kit";
 
 const base = `${CONNECT_BASE}/challenges`;
 export const AWARD_LABEL = { winner: "Winner", runner_up: "Runner-up", commended: "Commended", participant: "Took part" };
@@ -18,10 +17,7 @@ export function ChallengesPage() {
   const list = useQuery({ queryKey: ["connect", "challenges", view], queryFn: () => connectApi.challenges(view) });
   return (
     <div style={{ display: "grid", gap: 14 }}>
-      <div style={{ display: "flex", gap: 8 }}>
-        <Chip active={view === "current"} onClick={() => setView("current")}>Open now</Chip>
-        <Chip active={view === "past"} onClick={() => setView("past")}>Finished</Chip>
-      </div>
+      <Segmented label="Challenges" options={[{ key: "current", label: "Open now" }, { key: "past", label: "Finished" }]} value={view} onChange={setView} />
       {list.isLoading ? <Loading rows={2} /> : list.error ? <ErrorBox error={list.error} /> : list.data.length ? (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 12 }}>
           {list.data.map((c) => <ChallengeCard key={c.id} c={c} me={me} to={`${base}/${c.id}`} />)}
@@ -34,7 +30,8 @@ export function ChallengesPage() {
 export function ChallengeCard({ c, me, to }) {
   const kind = me.catalogue?.challengeKinds?.find((k) => k.key === c.kind)?.label;
   return (
-    <Link to={to} style={{ ...card, textDecoration: "none", color: C.ink, display: "grid", gap: 8, borderTop: `5px solid ${c.status === "open" ? C.gold : C.border}` }}>
+    <Link to={to} style={{ ...card, textDecoration: "none", color: C.ink, display: "grid", gap: 8, alignContent: "start" }}>
+      <span style={{ width: 40, height: 40, borderRadius: 13, background: c.status === "open" ? C.goldTint : C.greyTint, color: c.status === "open" ? C.goldText : C.greyText, display: "inline-flex", alignItems: "center", justifyContent: "center" }}><FiFlag size={19} /></span>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         {kind && <span style={pill("info")}>{kind}</span>}
         <span style={pill("neutral")}>{MODE_LABEL[c.entryMode]}</span>
@@ -42,7 +39,7 @@ export function ChallengeCard({ c, me, to }) {
         {c.status === "closed" && <span style={pill("neutral")}>Finished</span>}
         {c.myEntry && <span style={pill("good")}>{c.myEntry.award ? AWARD_LABEL[c.myEntry.award] : c.myEntry.status === "submitted" ? "Submitted" : "You're in"}</span>}
       </div>
-      <div style={{ fontWeight: 900, fontSize: 17 }}><FiFlag style={{ verticalAlign: -2 }} /> {c.title}</div>
+      <div style={{ fontWeight: 900, fontSize: 17, lineHeight: 1.25 }}>{c.title}</div>
       <div style={{ fontSize: 13, color: C.muted }}>{c.startsOn || c.endsOn ? <><FiCalendar style={{ verticalAlign: -2 }} /> {c.startsOn ? `${c.startsOn} – ` : "Until "}{c.endsOn || "open"}</> : "Open now"} · {c.entries} taking part</div>
     </Link>
   );
@@ -61,7 +58,9 @@ export function ChallengePage() {
   const c = q.data;
   const active = me.status === "active";
   return (
-    <div style={{ display: "grid", gridTemplateColumns: narrow ? "1fr" : "minmax(0, 1.6fr) minmax(0, 1fr)", gap: narrow ? 12 : 16 }}>
+    <>
+    <BackLink to={base}>Challenges</BackLink>
+    <div style={{ display: "grid", gridTemplateColumns: narrow ? "1fr" : "minmax(0, 1.6fr) minmax(0, 1fr)", gap: narrow ? 12 : 16, marginTop: 6 }}>
       {/* On a phone: the challenge, then "Your entry" straight away, then rules and entries. */}
       {narrow && <div style={{ order: -2 }}><ChallengeHeader c={c} me={me} /></div>}
       <div style={{ display: "grid", gap: 14, alignContent: "start" }}>
@@ -86,19 +85,21 @@ export function ChallengePage() {
       </aside>
       <EnterDialog open={entering} onClose={() => setEntering(false)} c={c} set={set} />
     </div>
+    </>
   );
 }
 
 export function ChallengeHeader({ c, me }) {
   const kind = me.catalogue?.challengeKinds?.find((k) => k.key === c.kind)?.label;
   return (
-    <section style={{ ...card, borderTop: `6px solid ${C.gold}` }}>
+    <section style={card}>
+      <span style={{ width: 48, height: 48, borderRadius: 16, background: C.goldTint, color: C.goldText, display: "inline-flex", alignItems: "center", justifyContent: "center", marginBottom: 10 }}><FiFlag size={22} /></span>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 6 }}>
         {kind && <span style={pill("info")}>{kind}</span>}
         <span style={pill("neutral")}>{MODE_LABEL[c.entryMode]}</span>
         <span style={pill(c.open ? "good" : "neutral")}>{c.status === "draft" ? "Draft" : c.open ? "Open" : c.status === "closed" ? "Finished" : "Not open yet"}</span>
       </div>
-      <h1 style={{ margin: "0 0 6px", fontSize: 26 }}>{c.title}</h1>
+      <h1 style={{ margin: "0 0 6px", fontSize: 24, lineHeight: 1.2 }}>{c.title}</h1>
       <div style={{ color: C.muted, fontSize: 13.5, marginBottom: 10 }}>{c.startsOn ? `${c.startsOn} – ` : "Until "}{c.endsOn || "open"}{c.createdByName ? ` · set by ${c.createdByName}` : ""}</div>
       <PlainText>{c.description}</PlainText>
     </section>
