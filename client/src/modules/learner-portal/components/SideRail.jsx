@@ -22,10 +22,12 @@ function EmptyNote({ children }) {
 
 // `staff` — the staff learner page: headings drop the "My", and `hubsContent` (the hub
 // enrollment controls) replaces the plain hub list.
-export default function SideRail({ hubs, mentors, hubsLoading, mentorsLoading, homeLearning = false, homeCurriculumName = "", staff = false, hubsContent = null }) {
+// `ownerName`: a parent looking at their child ("Mwai's Learning Hubs").
+export default function SideRail({ hubs, mentors, hubsLoading, mentorsLoading, homeLearning = false, homeCurriculumName = "", staff = false, hubsContent = null, ownerName = null }) {
+  const my = ownerName ? `${ownerName}'s` : "My";
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16, flex: 1, minWidth: 260 }}>
-      <RailSection icon={FiHome} tone={KID.sky} title={staff ? "Learning Hubs" : homeLearning && hubs.length === 0 ? "My Learning Setup" : "My Learning Hubs"}>
+      <RailSection icon={FiHome} tone={KID.sky} title={staff ? "Learning Hubs" : homeLearning && hubs.length === 0 ? `${my} Learning Setup` : `${my} Learning Hubs`}>
         {hubsLoading ? (
           <EmptyNote>Loading…</EmptyNote>
         ) : hubsContent ? (
@@ -56,11 +58,11 @@ export default function SideRail({ hubs, mentors, hubsLoading, mentorsLoading, h
         )}
       </RailSection>
 
-      <RailSection icon={FiUsers} tone={KID.sky} title={staff ? "Teachers & Mentors" : "My Teachers & Mentors"}>
+      <RailSection icon={FiUsers} tone={KID.sky} title={staff ? "Teachers & Mentors" : `${my} Teachers & Mentors`}>
         {mentorsLoading ? (
           <EmptyNote>Loading…</EmptyNote>
         ) : mentors.length === 0 ? (
-          <EmptyState icon={FiUsers}>{homeLearning ? "No educator assigned to your Home Learning plan yet." : staff ? "No teacher assigned to this learner's class yet." : "No teacher assigned to your class yet."}</EmptyState>
+          <EmptyState icon={FiUsers}>{homeLearning ? "No educator assigned to the Home Learning plan yet." : staff || ownerName ? "No teacher assigned to this class yet." : "No teacher assigned to your class yet."}</EmptyState>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {mentors.map((m) => {

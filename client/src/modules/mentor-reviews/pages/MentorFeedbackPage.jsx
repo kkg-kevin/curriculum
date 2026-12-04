@@ -5,6 +5,7 @@ import { useAuth } from "../../../context/AuthContext";
 import { QaStyles as CheckinStyles, btn } from "../../qa/shared";
 import { useMyMentors } from "../hooks/useMentorReviews";
 import ReviewDialog from "../components/ReviewDialog";
+import { PageHeader } from "../../../components/ui/Workbench";
 import { StarsShown } from "../components/Stars";
 
 // Mentor feedback — a parent's (/parent/feedback) or a TOT learner's (/learner-portal/feedback):
@@ -59,13 +60,18 @@ export default function MentorFeedbackPage() {
   return (
     <div style={{ fontFamily: "Inter, sans-serif", display: "flex", flexDirection: "column", gap: 18 }}>
       <CheckinStyles />
-      <div style={{ background: "linear-gradient(135deg, #1a3550 0%, #25476a 45%, #2e7db5 100%)", borderRadius: 20, padding: "24px 28px", color: "#fff" }}>
-        <h1 style={{ margin: "0 0 6px", fontSize: 23, fontWeight: 900 }}>{forSelf ? "Rate your trainers" : "Mentor feedback"}</h1>
-        <p style={{ margin: 0, fontSize: 13.5, color: "rgba(255,255,255,0.8)", maxWidth: 640, lineHeight: 1.6 }}>
-          {forSelf ? "Tell us how the educators training you are doing." : "Tell us how the educators teaching your children are doing."} It takes a minute.
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 5, marginLeft: 6, color: "#BFE3F7", fontWeight: 600 }}><FiLock size={12} /> Educators only see a summary, never your name.</span>
-        </p>
-      </div>
+      {forSelf ? (
+        <div style={{ background: "linear-gradient(135deg, #1a3550 0%, #25476a 45%, #2e7db5 100%)", borderRadius: 20, padding: "24px 28px", color: "#fff" }}>
+          <h1 style={{ margin: "0 0 6px", fontSize: 23, fontWeight: 900 }}>{forSelf ? "Rate your trainers" : "Mentor feedback"}</h1>
+          <p style={{ margin: 0, fontSize: 13.5, color: "rgba(255,255,255,0.8)", maxWidth: 640, lineHeight: 1.6 }}>
+            {forSelf ? "Tell us how the educators training you are doing." : "Tell us how the educators teaching your children are doing."} It takes a minute.
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 5, marginLeft: 6, color: "#BFE3F7", fontWeight: 600 }}><FiLock size={12} /> Educators only see a summary, never your name.</span>
+          </p>
+        </div>
+      ) : (
+        // A parent: the slim header every page of the parent portal has (4 Dec 2026).
+        <PageHeader title="Mentor feedback" subtitle={<>Tell us how the educators teaching your children are doing. It takes a minute. <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontWeight: 600 }}><FiLock size={12} /> Educators only see a summary, never your name.</span></>} />
+      )}
 
       {isLoading ? (
         <div style={{ padding: "50px 20px", textAlign: "center", color: "#9CA3AF", fontSize: 14 }}>Loading…</div>

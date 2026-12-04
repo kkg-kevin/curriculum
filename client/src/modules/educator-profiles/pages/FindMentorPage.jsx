@@ -5,6 +5,7 @@ import Avatar from "../../../components/ui/Avatar";
 import { Modal, QaStyles as CheckinStyles, btn, input, label } from "../../qa/shared";
 import { useMentorDirectory, useRequestMentor } from "../hooks/useEducatorProfile";
 import PublicProfileView from "../components/PublicProfileView";
+import { PageHeader } from "../../../components/ui/Workbench";
 
 // Find a mentor (parent portal, /parent/mentors): the published educators of the learning centres the
 // family's children learn at — by rating, then hours — searchable by name, course or what they teach,
@@ -127,10 +128,7 @@ export default function FindMentorPage() {
 
   return (
     <div style={{ fontFamily: "Inter, sans-serif", display: "flex", flexDirection: "column", gap: 16 }}>
-      <div style={{ background: "linear-gradient(135deg, #1a3550 0%, #25476a 45%, #2e7db5 100%)", borderRadius: 20, padding: "24px 28px", color: "#fff" }}>
-        <h1 style={{ margin: "0 0 6px", fontSize: 23, fontWeight: 900 }}>Find a mentor</h1>
-        <p style={{ margin: 0, fontSize: 13.5, color: "rgba(255,255,255,0.8)", maxWidth: 640, lineHeight: 1.6 }}>Educators at your children&apos;s learning centres. Their verified teaching, what parents say and their quality reviews. Found one you like? Ask for them.</p>
-      </div>
+      <PageHeader title="Find a mentor" subtitle="Educators at your children's learning centres. Their verified teaching, what parents say and their quality reviews. Found one you like? Ask for them." />
       <div style={{ background: "#fff", borderRadius: 12, padding: "12px 14px", display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}>
         <label style={{ flex: "1 1 220px", display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", borderRadius: 9, border: "1.5px solid #E5E7EB", minWidth: 0 }}>
           <FiSearch color="#9CA3AF" />
@@ -149,6 +147,10 @@ export default function FindMentorPage() {
         <div style={{ padding: "50px 20px", textAlign: "center", background: "#fff", borderRadius: 16, border: "1.5px solid #E5E7EB" }}>
           <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#374151" }}>{data.length ? "No educator matches" : "No educator profiles shared yet"}</p>
           <p style={{ margin: "6px 0 0", fontSize: 13, color: "#9CA3AF" }}>{data.length ? "Try a different search." : "Educators appear here once they share their profile."}</p>
+          {!data.length && (
+            // A next step while nobody has shared a profile yet (4 Dec 2026).
+            <p style={{ margin: "10px 0 0", fontSize: 13, color: "#374151" }}>Your children&apos;s own teachers are on their pages. <Link to="/parent/feedback" style={{ color: "#2e7db5", fontWeight: 700 }}>See their mentors</Link> or <Link to="/parent/bookings/new" style={{ color: "#2e7db5", fontWeight: 700 }}>book a mentor session</Link>.</p>
+          )}
         </div>
       ) : (
         <div style={{ display: "grid", gap: 14, gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 300px), 1fr))" }}>

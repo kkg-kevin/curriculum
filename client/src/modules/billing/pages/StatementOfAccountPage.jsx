@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AccountBalance as AccountBalanceIcon, ArrowBack as ArrowBackIcon } from "@mui/icons-material";
 import { useAuth } from "../../../context/AuthContext";
+import { isParentUser } from "../../parent/parentPaths";
 import { useInvoicesQuery, useStatementQuery } from "../hooks/useBilling";
 import { cardStyle, inputStyle, formatMoney, formatDate } from "../components/shared";
 import BillToCard from "../components/BillToCard";
@@ -61,7 +62,8 @@ export default function StatementOfAccountPage() {
 
   return (
     <div id="statement-document" style={{ fontFamily: "Inter, sans-serif", color: "#111827", display: "flex", flexDirection: "column", gap: 16 }}>
-      <button type="button" className="no-print" onClick={() => navigate(basePath)} style={{ display: "inline-flex", alignItems: "center", gap: 6, alignSelf: "flex-start", padding: 0, border: 0, background: "transparent", color: "#6B7280", fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}><ArrowBackIcon sx={{ fontSize: 17 }} /> Back to billing</button>
+      {/* A parent moves between Payments' pages by its tabs; the statement keeps its letterhead (it prints). */}
+      {!isParentUser(user) && <button type="button" className="no-print" onClick={() => navigate(basePath)} style={{ display: "inline-flex", alignItems: "center", gap: 6, alignSelf: "flex-start", padding: 0, border: 0, background: "transparent", color: "#6B7280", fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}><ArrowBackIcon sx={{ fontSize: 17 }} /> Back to billing</button>}
 
       <section style={{ background: "linear-gradient(135deg, #142F4A 0%, #25476a 52%, #2e7db5 100%)", borderRadius: 18, padding: "24px 28px", color: "#fff", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 20, flexWrap: "wrap" }}>
         <div>

@@ -1,15 +1,15 @@
-import { NavLink } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { FiCalendar, FiCreditCard, FiDollarSign, FiGift, FiHome, FiLifeBuoy, FiMessageCircle, FiPackage, FiSearch, FiStar, FiUser, FiVolume2 } from "react-icons/fi";
-import { homeLearningApi } from "../../home-learning/services/homeLearningApi";
-import { techClubApi } from "../../tech-clubs/services/techClubApi";
+import { NavLink, useLocation } from "react-router-dom";
 import { BRAND_NAME, BRAND_LOGO_DARK_BG, BRAND_LOGO_DARK_BG_FILTER } from "../../../branding";
 import LogoutButton from "../../../components/ui/LogoutButton";
+import Avatar from "../../../components/ui/Avatar";
 import { useSidebarHover, SIDEBAR_WIDTH, SIDEBAR_COLLAPSED_WIDTH } from "../../../hooks/useSidebarHover";
 import { childPath } from "../parentPaths";
 import { childColor } from "./childColors";
+import { childLabels } from "../childNames";
+import { PARENT_PLACES, parentPlaceOf } from "../parentNav";
 
-const linkStyle = (isCollapsed) => ({ isActive }) => ({
+const linkStyle = (isCollapsed, active) => ({
+  position: "relative",
   display: "flex",
   alignItems: "center",
   gap: 12,
@@ -18,10 +18,10 @@ const linkStyle = (isCollapsed) => ({ isActive }) => ({
   marginBottom: 6,
   borderRadius: 12,
   textDecoration: "none",
-  color: isActive ? "#25476a" : "#fff",
+  color: active ? "#25476a" : "#fff",
   fontSize: 15,
-  fontWeight: isActive ? 700 : 500,
-  backgroundColor: isActive ? "#feb139" : "transparent",
+  fontWeight: active ? 700 : 500,
+  backgroundColor: active ? "#feb139" : "transparent",
   transition: "all 0.2s ease",
 });
 
@@ -30,15 +30,35 @@ function SectionLabel({ children, collapsed }) {
   return <p style={{ margin: "14px 16px 8px", fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(255,255,255,0.55)" }}>{children}</p>;
 }
 
-// The parent portal's menu: the family first, then each child, then the things only a parent
-// deals with (payments, packages, their own account).
-export default function ParentSidebar({ children = [], isMobile = false, isMobileOpen = false, onClose = () => {} }) {
-  // My Family (packages) only matters to a parent with a Home Learning package or a Tech Club membership.
-  const { data: family = [] } = useQuery({ queryKey: ["home-learning", "family"], queryFn: homeLearningApi.getFamily, staleTime: 5 * 60 * 1000 });
-  const { data: clubFamily = [] } = useQuery({ queryKey: ["tech-clubs", "family"], queryFn: techClubApi.getFamily, staleTime: 5 * 60 * 1000 });
+// A count beside a place (things waiting there); a dot when the rail is folded.
+function Count({ n, collapsed, active }) {
+  if (!n) return null;
+  if (collapsed) return <span aria-hidden="true" style={{ position: "absolute", top: 7, right: 7, width: 9, height: 9, borderRadius: "50%", background: "#feb139", border: "2px solid #25476a" }} />;
+  return <span style={{ marginLeft: "auto", minWidth: 22, height: 22, padding: "0 6px", borderRadius: 999, background: active ? "#25476a" : "#feb139", color: active ? "#fff" : "#25476a", fontSize: 12, fontWeight: 800, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>{n}</span>;
+}
+
+// The parent portal's menu (4 Dec 2026): Home, then each child by their photo, then Calendar,
+// Mentors, Payments, Announcements and Account. Mentors, Payments and Account each open a page
+// with tabs for everything that used to be its own menu item.
+export default function ParentSidebar({ children = [], counts = {}, isMobile = false, isMobileOpen = false, onClose = () => {} }) {
+  const { pathname } = useLocation();
   const { expanded, handlers } = useSidebarHover(!isMobile);
   const isCollapsed = !isMobile && !expanded;
   const close = isMobile ? onClose : undefined;
+  const here = parentPlaceOf(pathname);
+  const labels = childLabels(children);
+
+  const place = (p) => {
+    const active = here === p.key;
+    const Icon = p.icon;
+    return (
+      <NavLink key={p.key} to={p.to} end={p.key === "home"} onClick={close} title={isCollapsed ? p.label : undefined} aria-current={active ? "page" : undefined} style={linkStyle(isCollapsed, active)}>
+        <Icon size={18} style={{ flexShrink: 0 }} />
+        {!isCollapsed && <span>{p.label}</span>}
+        <Count n={counts[p.key]} collapsed={isCollapsed} active={active} />
+      </NavLink>
+    );
+  };
 
   return (
     <>
@@ -74,70 +94,24 @@ export default function ParentSidebar({ children = [], isMobile = false, isMobil
           ) : null}
         </div>
 
-        <nav style={{ flex: 1, padding: isCollapsed ? "16px 8px" : "16px 12px" }}>
-          <NavLink to="/parent" end onClick={close} title={isCollapsed ? "My family" : undefined} style={linkStyle(isCollapsed)}>
-            <FiHome size={18} style={{ flexShrink: 0 }} />
-            {!isCollapsed && <span>My family</span>}
-          </NavLink>
+        <nav aria-label="Parent portal" style={{ flex: 1, padding: isCollapsed ? "16px 8px" : "16px 12px" }}>
+          {place(PARENT_PLACES[0])}
 
-          {children.length > 0 && <SectionLabel collapsed={isCollapsed}>Children</SectionLabel>}
-          {children.map((child, index) => (
-            <NavLink key={child.id} to={childPath(child.id)} onClick={close} title={isCollapsed ? child.firstName : undefined} style={linkStyle(isCollapsed)}>
-              <span style={{ width: 22, height: 22, borderRadius: "50%", background: childColor(index), color: "#fff", fontSize: 11, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, border: "2px solid rgba(255,255,255,0.7)" }}>
-                {(child.firstName || "?").charAt(0).toUpperCase()}
-              </span>
-              {!isCollapsed && <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{child.firstName || "Child"}</span>}
-            </NavLink>
-          ))}
+          {children.length > 0 && <SectionLabel collapsed={isCollapsed}>{children.length === 1 ? "Your child" : "Your children"}</SectionLabel>}
+          {children.map((child, index) => {
+            const active = pathname.startsWith(childPath(child.id));
+            const label = labels.get(child.id);
+            return (
+              <NavLink key={child.id} to={childPath(child.id)} onClick={close} title={isCollapsed ? label : undefined} aria-current={active ? "page" : undefined} style={linkStyle(isCollapsed, active)}>
+                <Avatar firstName={child.firstName} lastName={child.lastName} photo={child.photo} size={26} borderColor={active ? "#25476a" : childColor(index)} />
+                {!isCollapsed && <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{label}</span>}
+                <Count n={counts.child?.[child.id]} collapsed={isCollapsed} active={active} />
+              </NavLink>
+            );
+          })}
 
           <SectionLabel collapsed={isCollapsed}>Family</SectionLabel>
-          <NavLink to="/parent/announcements" onClick={close} title={isCollapsed ? "Announcements" : undefined} style={linkStyle(isCollapsed)}>
-            <FiVolume2 size={18} style={{ flexShrink: 0 }} />
-            {!isCollapsed && <span>Announcements</span>}
-          </NavLink>
-          <NavLink to="/parent/timetable" onClick={close} title={isCollapsed ? "Timetable" : undefined} style={linkStyle(isCollapsed)}>
-            <FiCalendar size={18} style={{ flexShrink: 0 }} />
-            {!isCollapsed && <span>Timetable</span>}
-          </NavLink>
-          <NavLink to="/parent/feedback" onClick={close} title={isCollapsed ? "Mentor feedback" : undefined} style={linkStyle(isCollapsed)}>
-            <FiStar size={18} style={{ flexShrink: 0 }} />
-            {!isCollapsed && <span>Mentor feedback</span>}
-          </NavLink>
-          <NavLink to="/parent/bookings" onClick={close} title={isCollapsed ? "Mentor sessions" : undefined} style={linkStyle(isCollapsed)}>
-            <FiLifeBuoy size={18} style={{ flexShrink: 0 }} />
-            {!isCollapsed && <span>Mentor sessions</span>}
-          </NavLink>
-          {/* Family credits: bought here, any child books a mentor with them (27 Nov 2026). */}
-          <NavLink to="/parent/credits" onClick={close} title={isCollapsed ? "Mentor credits" : undefined} style={linkStyle(isCollapsed)}>
-            <FiDollarSign size={18} style={{ flexShrink: 0 }} />
-            {!isCollapsed && <span>Mentor credits</span>}
-          </NavLink>
-          <NavLink to="/parent/mentor-checkins" onClick={close} title={isCollapsed ? "Mentor check-ins" : undefined} style={linkStyle(isCollapsed)}>
-            <FiMessageCircle size={18} style={{ flexShrink: 0 }} />
-            {!isCollapsed && <span>Mentor check-ins</span>}
-          </NavLink>
-          <NavLink to="/parent/mentors" onClick={close} title={isCollapsed ? "Find a mentor" : undefined} style={linkStyle(isCollapsed)}>
-            <FiSearch size={18} style={{ flexShrink: 0 }} />
-            {!isCollapsed && <span>Find a mentor</span>}
-          </NavLink>
-          <NavLink to="/parent/refer" onClick={close} title={isCollapsed ? "Refer & earn" : undefined} style={linkStyle(isCollapsed)}>
-            <FiGift size={18} style={{ flexShrink: 0 }} />
-            {!isCollapsed && <span>Refer &amp; earn</span>}
-          </NavLink>
-          <NavLink to="/parent/invoices" onClick={close} title={isCollapsed ? "Payments" : undefined} style={linkStyle(isCollapsed)}>
-            <FiCreditCard size={18} style={{ flexShrink: 0 }} />
-            {!isCollapsed && <span>Payments</span>}
-          </NavLink>
-          {(family.length > 0 || clubFamily.length > 0) && (
-            <NavLink to="/parent/family" onClick={close} title={isCollapsed ? "Packages" : undefined} style={linkStyle(isCollapsed)}>
-              <FiPackage size={18} style={{ flexShrink: 0 }} />
-              {!isCollapsed && <span>Packages</span>}
-            </NavLink>
-          )}
-          <NavLink to="/parent/account" onClick={close} title={isCollapsed ? "My account" : undefined} style={linkStyle(isCollapsed)}>
-            <FiUser size={18} style={{ flexShrink: 0 }} />
-            {!isCollapsed && <span>My account</span>}
-          </NavLink>
+          {PARENT_PLACES.slice(1).map(place)}
         </nav>
 
         <div style={{ padding: isCollapsed ? 8 : 12, borderTop: "1px solid rgba(255,255,255,0.1)" }}>

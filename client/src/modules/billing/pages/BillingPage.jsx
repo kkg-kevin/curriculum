@@ -25,6 +25,8 @@ import ClaimsReviewPage from "../../claims/pages/ClaimsReviewPage";
 import { can, canViewAny, isStaff } from "../../../hooks/usePermissions";
 import { Tabs } from "../../../components/ui/TabBar";
 import { familyBillingBase } from "../utils/familyBillingBase";
+import { isParentUser } from "../../parent/parentPaths";
+import ParentInvoices from "../../parent/components/ParentInvoices";
 import LinkPicker from "../../expenses/components/LinkPicker";
 import { useInvoiceLinkTypes } from "../../profit-loss/components/InvoiceLinkCard";
 
@@ -297,6 +299,10 @@ function BillingPage() {
   const createBulkInvoices = () => {
     createBulk({ ...bulkRequest(), description: bulkDescription, unitAmount: Number(bulkAmount), dueAt: bulkDueAt || null }, { onSuccess: () => setBulkPreview(null) });
   };
+
+  // A parent (the parent portal's Payments → Invoices): to pay first, then by child, in plain
+  // words (4 Dec 2026). The same invoices, opening the same invoice pages.
+  if (isParentUser(user)) return <ParentInvoices invoices={invoices} loading={invoicesLoading} />;
 
   return (
     <div style={{ fontFamily: "Inter, sans-serif", color: "#111827" }}>

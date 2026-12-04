@@ -6,6 +6,8 @@ import { FiCheckCircle, FiCopy, FiDownload, FiGift, FiLink, FiShare2, FiTarget, 
 import { BRAND, FONT, HERO_GRADIENT, card, cardHeading, pill } from "../../../theme/brand";
 import { affiliatesApi, errorOf, formatDay, formatKsh, METHOD_LABEL } from "../services/affiliatesApi";
 import MyProspects from "../components/MyProspects";
+import { useAuth } from "../../../context/AuthContext";
+import { isParentUser } from "../../parent/parentPaths";
 import { TargetBar, TargetPill, toGo } from "../components/TargetProgress";
 
 // "Refer & earn" (/parent/refer, /teacher-portal/refer, and /affiliate-portal for someone signed in
@@ -28,6 +30,11 @@ const PAGE_CSS = `
   .re-page button, .re-page a { overflow-wrap: normal; }
   .re-hero { background: ${HERO_GRADIENT}; border-radius: 20px; padding: 26px 30px; }
   .re-hero h1 { margin: 0 0 6px; font-size: 24px; font-weight: 900; color: #fff; }
+  /* The parent portal: the slim header its other pages have (4 Dec 2026). */
+  .re-hero.re-slim { background: none; padding: 0; border-radius: 0; }
+  .re-hero.re-slim h1 { color: ${BRAND.ink}; font-size: 22px; margin-bottom: 4px; }
+  .re-hero.re-slim p { color: ${BRAND.muted} !important; }
+  .re-hero.re-slim p + p { color: ${BRAND.goldText} !important; }
   .re-share { display: flex; gap: 18px; align-items: center; padding: 18px; }
   .re-share__qr { flex-shrink: 0; line-height: 0; }
   .re-share__body { flex: 1 1 auto; min-width: 0; display: grid; gap: 10px; }
@@ -333,6 +340,8 @@ function PayoutCard({ data }) {
 }
 
 export default function ReferEarnPage() {
+  const { user } = useAuth();
+  const slim = isParentUser(user);
   const qc = useQueryClient();
   const { data, isLoading, error } = useQuery({ queryKey: ["affiliates", "me"], queryFn: affiliatesApi.mine });
   const join = useMutation({
@@ -348,7 +357,7 @@ export default function ReferEarnPage() {
   return (
     <div className="re-page">
       <style>{PAGE_CSS}</style>
-      <div className="re-hero">
+      <div className={`re-hero${slim ? " re-slim" : ""}`}>
         <h1>Refer &amp; earn</h1>
         <p style={{ margin: 0, fontSize: 13.5, color: "rgba(255,255,255,0.8)", lineHeight: 1.55 }}>
           {programme.offer ? `Earn ${programme.offer}.` : "Invite other families to Digifunzi."}

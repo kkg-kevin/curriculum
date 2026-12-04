@@ -50,7 +50,7 @@ function NoClassNotice() {
 }
 
 export default function ProfilePage() {
-  const { user, learner, isLoading, hubs, hubsLoading, cls, selectedHub, mentors, mentorsLoading, viewOnly, portalBase } = useOutletContext();
+  const { user, learner, isLoading, hubs, hubsLoading, cls, selectedHub, mentors, mentorsLoading, viewOnly, portalBase, activeHomeEnrollment } = useOutletContext();
   const { mutate: updateLearner, isPending: isSaving } = useUpdateLearner();
   const [activeTab, setActiveTab] = useState("Overview");
   // null | "learner" | "guardian" — which of the two now-separate edit modals is open.
@@ -131,6 +131,7 @@ export default function ProfilePage() {
       <ProfileIdentityCard
         greeting={viewOnly ? `${learner.firstName}'s profile` : `Hi, ${learner.firstName}!`}
         learner={learner} stage={stage} band={currentBand} nextBand={nextBand} curriculumId={cls?.curriculumId} onEdit={() => setEditing("learner")}
+        ownerName={viewOnly ? learner.firstName : null}
         activity={<AssessmentActivity learnerId={learner.id} firstName={learner.firstName} own={!viewOnly} />}
         stageHint={stage ? null : stagePendingReason({ learner, inClass: !!cls?.curriculumId, stages: ageCategories })}
       />
@@ -152,7 +153,9 @@ export default function ProfilePage() {
           <ShareProfileCard learner={learner} />
           <PortfolioSnapshot coursesCompleted={progressSummary.completed} curriculumId={cls?.curriculumId} learnerId={learner.id} classId={cls?.id} hubId={selectedHub?.id} />
         </div>
-        <SideRail hubs={hubs} mentors={mentors} hubsLoading={hubsLoading} mentorsLoading={mentorsLoading} />
+        {/* The one place in the learner portal for My Learning Hubs and My Teachers & Mentors
+            (4 Dec 2026: taken off the dashboard, My Courses, Assessments and Reports). */}
+        <SideRail hubs={hubs} mentors={mentors} hubsLoading={hubsLoading} mentorsLoading={mentorsLoading} homeLearning={!!activeHomeEnrollment} homeCurriculumName={activeHomeEnrollment?.curriculum?.name} ownerName={viewOnly ? learner.firstName : null} />
       </div>
 
       {/* Certificates as achievements: what they have earned (click one to preview it here), and
@@ -171,7 +174,7 @@ export default function ProfilePage() {
           <DiagnosticReportCard learnerId={learner.id} curriculumId={cls?.curriculumId} />
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>
-            <MyCoursesCard courses={courses} email={progressKey} isLoading={coursesLoading} />
+            <MyCoursesCard courses={courses} email={progressKey} isLoading={coursesLoading} ownerName={viewOnly ? learner.firstName : null} />
           </div>
         </>
       )}

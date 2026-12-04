@@ -55,6 +55,7 @@ const ParentChildLayout = lazyPage(() => import("../modules/parent/pages/ParentC
 const ChildLoginPage = lazyPage(() => import("../modules/parent/pages/ChildLoginPage"));
 const ParentTimetablePage = lazyPage(() => import("../modules/parent/pages/ParentTimetablePage"));
 const ParentAccountPage = lazyPage(() => import("../modules/parent/pages/ParentAccountPage"));
+const ParentSectionLayout = lazyPage(() => import("../modules/parent/pages/ParentSectionLayout"));
 const LearnerMyCoursesPage = lazyPage(() => import("../modules/learner-portal/pages/MyCoursesPage"));
 const LearnerAssessmentsPage = lazyPage(() => import("../modules/learner-portal/pages/AssessmentsPage"));
 const LearnerAssessmentDetailPage = lazyPage(() => import("../modules/learner-portal/pages/AssessmentDetailPage"));
@@ -669,28 +670,37 @@ export default function AppRoutes() {
           <Route path="timetable" element={<ParentTimetablePage />} />
           <Route path="announcements" element={<AnnouncementsPage />} />
           <Route path="announcements/:id" element={<AnnouncementsPage />} />
-          {/* Parents review the mentors teaching their children (modules/mentor-reviews). */}
-          <Route path="feedback" element={<MentorFeedbackPage />} />
-          {/* Find a mentor — published educator profiles, and asking for one (modules/educator-profiles). */}
-          <Route path="mentors" element={<FindMentorPage />} />
-          {/* Mentor sessions: their children's help requests, booking a mentor, each booking (modules/mentor-bookings). */}
-          <Route path="bookings" element={<ParentBookingsPage />} />
+          {/* Mentors (4 Dec 2026): sessions, check-ins, find a mentor, credits and feedback as tabs of
+              one place (ParentSectionLayout); each keeps its address. Detail pages open on their own. */}
+          <Route element={<ParentSectionLayout section="mentors" />}>
+            {/* Mentor sessions: their children's help requests and bookings (modules/mentor-bookings). */}
+            <Route path="bookings" element={<ParentBookingsPage />} />
+            {/* Check-ins with their children's mentors: confirm or move, read and approve the report (modules/mentor-checkins). */}
+            <Route path="mentor-checkins" element={<MentorCheckinsPage />} />
+            {/* Find a mentor — published educator profiles, and asking for one (modules/educator-profiles). */}
+            <Route path="mentors" element={<FindMentorPage />} />
+            <Route path="credits" element={<ParentCreditsPage />} />
+            {/* Parents review the mentors teaching their children (modules/mentor-reviews). */}
+            <Route path="feedback" element={<MentorFeedbackPage />} />
+          </Route>
           <Route path="bookings/new" element={<BookMentorPage />} />
           <Route path="bookings/:id" element={<BookingPage />} />
-          <Route path="credits" element={<ParentCreditsPage />} />
-          {/* Check-ins with their children's mentors: confirm or move, read and approve the report (modules/mentor-checkins). */}
-          <Route path="mentor-checkins" element={<MentorCheckinsPage />} />
           <Route path="mentor-checkins/meetings/:id" element={<MentorMeetingPage />} />
           <Route path="mentors/:slug" element={<MentorProfilePage />} />
-          {/* Refer & earn — their referral link and commissions (modules/affiliates). */}
-          <Route path="refer" element={<ReferEarnPage />} />
-          <Route path="account" element={<ParentAccountPage />} />
-          <Route path="family" element={<LearnerFamilyPage />} />
-          <Route path="invoices" element={<BillingPage />} />
+          {/* Account: their own details, and Refer & earn — their referral link and commissions (modules/affiliates). */}
+          <Route element={<ParentSectionLayout section="account" />}>
+            <Route path="account" element={<ParentAccountPage />} />
+            <Route path="refer" element={<ReferEarnPage />} />
+          </Route>
+          {/* Payments: invoices, receipts, statement and packages as tabs of one place. */}
+          <Route element={<ParentSectionLayout section="payments" />}>
+            <Route path="invoices" element={<BillingPage />} />
+            <Route path="receipts" element={<ReceiptsListPage />} />
+            <Route path="statement" element={<StatementOfAccountPage />} />
+            <Route path="family" element={<LearnerFamilyPage />} />
+          </Route>
           <Route path="invoices/:id" element={<InvoiceDetailPage />} />
-          <Route path="receipts" element={<ReceiptsListPage />} />
           <Route path="receipts/:invoiceId/:paymentId" element={<ReceiptDetailPage />} />
-          <Route path="statement" element={<StatementOfAccountPage />} />
         </Route>
       </Route>
       </Route>

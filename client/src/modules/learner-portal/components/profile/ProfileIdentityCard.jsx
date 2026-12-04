@@ -79,7 +79,8 @@ function StatusCard({ icon: Icon, tone, eyebrow, value, sub }) {
 // `extraMeta` items with `record: true` go in the details card's footer instead.
 // `activity` — the assessment activity graph (AssessmentActivity), top right of the banner.
 // The age is the date of birth's, else the one given without it ("given" beside it).
-export default function ProfileIdentityCard({ learner, stage, band, nextBand, onEdit, extraMeta = [], curriculumId, stageHint, greeting, activity }) {
+// `ownerName`: a parent's view, so the cards say whose they are ("Mwai's level").
+export default function ProfileIdentityCard({ learner, stage, band, nextBand, onEdit, extraMeta = [], curriculumId, stageHint, greeting, activity, ownerName = null }) {
   const { age, fromBirthDate } = learnerAge(learner);
   const { data: pathways = [] } = usePathway(curriculumId, learner.id);
   const pathwayNames = [...new Set(pathways.map((p) => p.pathwayName).filter(Boolean))];
@@ -159,7 +160,7 @@ export default function ProfileIdentityCard({ learner, stage, band, nextBand, on
         <StatusCard
           icon={FiStar}
           tone={KID.gold}
-          eyebrow={greeting ? "My level" : "Current level"}
+          eyebrow={ownerName ? `${ownerName}'s level` : greeting ? "My level" : "Current level"}
           value={currentLevelName(band, nextBand)}
           sub={levelCaption(band, nextBand)}
         />

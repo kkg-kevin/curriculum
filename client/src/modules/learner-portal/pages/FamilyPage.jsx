@@ -5,6 +5,8 @@ import toast from "react-hot-toast";
 import { FiCheckCircle, FiClock, FiPlus, FiUsers } from "react-icons/fi";
 import { homeLearningApi } from "../../home-learning/services/homeLearningApi";
 import { techClubApi } from "../../tech-clubs/services/techClubApi";
+import { useAuth } from "../../../context/AuthContext";
+import { isParentUser } from "../../parent/parentPaths";
 
 const T = {
   accent: "#25476a", accentDeep: "#1a3550", tintBg: "#e8f5fb", tintBorder: "#a8d5ee",
@@ -171,13 +173,16 @@ export default function FamilyPage() {
   const memberships = clubQuery.data || [];
   const isLoading = homeQuery.isLoading || clubQuery.isLoading;
   const isError = homeQuery.isError && clubQuery.isError;
+  // In the parent portal this is Payments → Packages (4 Dec 2026).
+  const { user } = useAuth();
+  const inParentPortal = isParentUser(user);
 
   return (
     <div style={{ fontFamily: "Inter, sans-serif", display: "grid", gap: 20, maxWidth: 980 }}>
       <header style={{ display: "flex", alignItems: "center", gap: 14 }}>
         <div style={{ width: 46, height: 46, borderRadius: 14, background: T.tintBg, color: T.accent, display: "grid", placeItems: "center" }}><FiUsers size={22} /></div>
         <div>
-          <h1 style={{ margin: 0, fontSize: 23, fontWeight: 800, color: T.ink }}>My Family</h1>
+          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 900, color: T.ink }}>{inParentPortal ? "Packages" : "My Family"}</h1>
           <p style={{ margin: "3px 0 0", fontSize: 14, color: T.inkMuted }}>{memberships.length && !households.length ? "Your Tech Club membership and children." : memberships.length ? "Your packages and children." : "Your Home Learning package and children."} Add a child to any free place in your package.</p>
         </div>
       </header>
