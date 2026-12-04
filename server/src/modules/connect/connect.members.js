@@ -165,7 +165,7 @@ const MemberService = {
       if (!blockedByMe) throw refuse(404, "We couldn't find that person on Connect.");
     }
     const learner = await db("learners").where({ id: member.learnerId }).first();
-    const [communities, projects, connectBadges, classBadges, certificates] = await Promise.all([
+    const [communities, projects, connectBadges, classBadges, certificates, postCount, connectionCount] = await Promise.all([
       db("connect_community_members as cm").join("connect_communities as c", "c.id", "cm.communityId")
         .where({ "cm.memberId": member.id, "cm.status": "active", "c.status": "active" }).select("c.id", "c.slug", "c.name", "c.icon", "c.color"),
       db("connect_project_members as pm").join("connect_projects as p", "p.id", "pm.projectId")
@@ -174,6 +174,9 @@ const MemberService = {
       db("connect_badges").where({ memberId: member.id }).orderBy("earnedAt", "desc"),
       classBadgesOf(member.learnerId),
       member.showCertificates || (viewer && viewer.id === member.id) ? certificatesOf(member.learnerId) : [],
+      // The figures under a profile's name (4 Dec 2026): posts others can see, and connections.
+      db("connect_posts").where({ authorMemberId: member.id, status: "visible" }).count({ n: "*" }).first(),
+      db("connect_connections").where({ status: "accepted" }).andWhere((q) => q.where({ requesterMemberId: member.id }).orWhere({ addresseeMemberId: member.id })).count({ n: "*" }).first(),
     ]);
     const covers = await S.filesFor(projects.map((p) => p.coverFileId));
     const isMe = viewer?.id === member.id;
@@ -188,6 +191,8 @@ const MemberService = {
       badges: connectBadges.map((b) => ({ key: b.badge, ...(R.BADGES[b.badge] || { label: b.badge }), earnedAt: b.earnedAt })),
       classBadges,
       certificates,
+      postCount: Number(postCount?.n || 0),
+      connectionCount: Number(connectionCount?.n || 0),
       isMe,
     };
     if (viewer && !isMe) {

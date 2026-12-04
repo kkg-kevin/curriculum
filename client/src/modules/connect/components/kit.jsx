@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Link } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import {
@@ -14,6 +15,9 @@ import { connectApi, mediaUrl } from "../services/connectApi";
 // rounded cards, icons (no emojis). Everything Connect's pages share lives here.
 
 export const C = { ...BRAND };
+
+// The learner's Connect address (kept here so pages and the layout can import each other freely).
+export const CONNECT_BASE = "/learner-portal/connect";
 export const FONT = "Nunito, Inter, sans-serif";
 
 const ICONS = {
@@ -78,7 +82,9 @@ export const pill = (tone = "neutral", extra = {}) => {
   return { display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 9px", borderRadius: 999, background: t.bg, color: t.color, border: `1px solid ${t.border}`, fontSize: 11.5, fontWeight: 800, whiteSpace: "nowrap", ...extra };
 };
 
-export const card = { background: "#fff", borderRadius: 18, border: `1.5px solid ${C.border}`, padding: 18, minWidth: 0 };
+// Light cards (4 Dec 2026, the simpler Connect): a thin line instead of a frame, so pages read as
+// content rather than a wall of boxes.
+export const card = { background: "#fff", borderRadius: 16, border: `1px solid ${C.line}`, padding: 16, minWidth: 0 };
 
 export function btn(kind = "primary", extra = {}) {
   const base = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "9px 16px", borderRadius: 12, fontWeight: 800, fontSize: 14, fontFamily: FONT, cursor: "pointer", border: "1.5px solid transparent", whiteSpace: "nowrap" };
@@ -187,7 +193,7 @@ export function ConnectStyles() {
 export function Chip({ active, onClick, children }) {
   return (
     <button type="button" role="tab" aria-selected={active} onClick={onClick}
-      style={{ padding: "7px 14px", minHeight: 36, borderRadius: 999, border: `1.5px solid ${active ? C.navy : C.border}`, background: active ? C.navy : "#fff", color: active ? "#fff" : C.navy, fontWeight: 800, fontSize: 13, fontFamily: FONT, cursor: "pointer", whiteSpace: "nowrap" }}>
+      style={{ padding: "6px 13px", minHeight: 34, borderRadius: 999, border: `1px solid ${active ? C.navy : C.border}`, background: active ? C.navy : "#fff", color: active ? "#fff" : C.inkSoft, fontWeight: 800, fontSize: 13, fontFamily: FONT, cursor: "pointer", whiteSpace: "nowrap" }}>
       {children}
     </button>
   );
@@ -234,7 +240,7 @@ export function Modal({ open, title, onClose, children, width = 560, footer }) {
 // ── Files ────────────────────────────────────────────────────────────────────────────────────────
 export const FILE_ACCEPT = "image/jpeg,image/png,image/webp,image/gif,application/pdf,.sb3,.sb2,.pbx,.py,.ino,.txt,.js,.html,.css,.json,.c,.cpp,.h,.java,.md,.csv";
 
-export function FilePickerButton({ onUploaded, max = 6, current = 0, imagesOnly = false, label: text = "Add picture or file", disabled }) {
+export function FilePickerButton({ onUploaded, max = 6, current = 0, imagesOnly = false, label: text = "Add picture or file", disabled, iconOnly = false }) {
   const ref = useRef(null);
   const [busy, setBusy] = useState(false);
   const pick = async (e) => {
@@ -253,9 +259,15 @@ export function FilePickerButton({ onUploaded, max = 6, current = 0, imagesOnly 
   return (
     <>
       <input ref={ref} type="file" hidden multiple accept={imagesOnly ? "image/*" : FILE_ACCEPT} onChange={pick} />
-      <button type="button" disabled={disabled || busy || current >= max} onClick={() => ref.current?.click()} style={btn("ghost", { opacity: disabled || current >= max ? 0.5 : 1 })}>
-        {imagesOnly ? <FiImage /> : <FiPaperclip />} {busy ? "Adding…" : text}
-      </button>
+      {iconOnly ? (
+        <button type="button" aria-label={busy ? "Adding…" : text} title={text} disabled={disabled || busy || current >= max} onClick={() => ref.current?.click()} style={iconBtn({ opacity: disabled || current >= max ? 0.5 : 1 })}>
+          {busy ? <span style={{ fontSize: 11, fontWeight: 800 }}>…</span> : <FiImage size={20} />}
+        </button>
+      ) : (
+        <button type="button" disabled={disabled || busy || current >= max} onClick={() => ref.current?.click()} style={btn("ghost", { opacity: disabled || current >= max ? 0.5 : 1 })}>
+          {imagesOnly ? <FiImage /> : <FiPaperclip />} {busy ? "Adding…" : text}
+        </button>
+      )}
     </>
   );
 }
@@ -367,3 +379,68 @@ export function useNarrow(width = 760) {
   }, [width]);
   return narrow;
 }
+
+// ── The simpler Connect's building blocks (4 Dec 2026) ───────────────────────────────────────────
+
+// Tabs drawn as words with a line under the chosen one. items: [{ key, label, count }]. With `to`
+// on each item they're links; otherwise `onChange(key)`.
+export function UnderlineTabs({ items, value, onChange, style }) {
+  return (
+    <ScrollRow role="tablist" activeKey={value} style={{ gap: 4, borderBottom: `1px solid ${C.line}`, paddingBottom: 0, ...style }}>
+      {items.map((it) => {
+        const active = it.key === value;
+        return (
+          <button key={it.key} type="button" role="tab" aria-selected={active} onClick={() => onChange(it.key)}
+            style={{ border: 0, background: "none", padding: "10px 12px", minHeight: 42, cursor: "pointer", fontFamily: FONT, fontWeight: 800, fontSize: 14.5, whiteSpace: "nowrap", color: active ? C.ink : C.muted, borderBottom: `2.5px solid ${active ? C.navy : "transparent"}`, marginBottom: -1, display: "inline-flex", alignItems: "center", gap: 6 }}>
+            {it.label}
+            {it.count > 0 && <CountDot n={it.count} />}
+          </button>
+        );
+      })}
+    </ScrollRow>
+  );
+}
+
+// A small two- or three-way switch (e.g. Newest | Popular).
+export function Segmented({ options, value, onChange, label: aria }) {
+  return (
+    <div role="radiogroup" aria-label={aria} style={{ display: "inline-flex", padding: 3, borderRadius: 999, background: C.track, gap: 2 }}>
+      {options.map((o) => {
+        const active = o.key === value;
+        return (
+          <button key={o.key} type="button" role="radio" aria-checked={active} onClick={() => onChange(o.key)}
+            style={{ border: 0, borderRadius: 999, padding: "6px 12px", minHeight: 32, cursor: "pointer", fontFamily: FONT, fontWeight: 800, fontSize: 13, background: active ? "#fff" : "transparent", color: active ? C.ink : C.muted, boxShadow: active ? "0 1px 3px rgba(15,23,42,0.12)" : "none", whiteSpace: "nowrap" }}>
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// The gold count on a tab or an icon.
+export const CountDot = ({ n, style }) => (
+  <span aria-label={`${n} new`} style={{ background: C.gold, color: C.navyDeep, borderRadius: 999, fontSize: 11, fontWeight: 900, minWidth: 18, height: 18, padding: "0 5px", display: "inline-flex", alignItems: "center", justifyContent: "center", lineHeight: 1, ...style }}>{n > 99 ? "99+" : n}</span>
+);
+
+// "← Back" at the top of an inner page.
+export function BackLink({ to, onClick, children = "Back" }) {
+  const look = { display: "inline-flex", alignItems: "center", gap: 6, color: C.muted, fontWeight: 800, fontSize: 14, textDecoration: "none", border: 0, background: "none", padding: "6px 0", cursor: "pointer", fontFamily: FONT, minHeight: 36 };
+  return to ? <Link to={to} onClick={onClick} style={look}>← {children}</Link> : <button type="button" onClick={onClick} style={look}>← {children}</button>;
+}
+
+// A round community picture (its colour and icon), as in the row at the top of Home.
+export function CommunityBubble({ c, size = 60, ring = true }) {
+  return (
+    <span style={{ width: size + 8, height: size + 8, borderRadius: "50%", padding: 3, background: ring ? `linear-gradient(135deg, ${C.gold}, ${C.sky})` : C.line, display: "inline-flex", flexShrink: 0 }}>
+      <span style={{ width: "100%", height: "100%", borderRadius: "50%", background: "#fff", padding: 2, display: "inline-flex" }}>
+        <span style={{ width: "100%", height: "100%", borderRadius: "50%", background: c.color || C.navy, color: "#fff", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+          <IconFor name={c.icon} size={Math.round(size * 0.4)} />
+        </span>
+      </span>
+    </span>
+  );
+}
+
+// A round, icon-only button (post actions, the share form's tools).
+export const iconBtn = (extra = {}) => ({ width: 40, height: 40, borderRadius: "50%", border: 0, background: "none", color: C.inkSoft, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0, ...extra });

@@ -70,7 +70,9 @@ const LearnerAnalyticsPage = lazyPage(() => import("../modules/rankings/pages/An
 // Digifunzi Connect — the learners' community (modules/connect): the learner's pages, the moderators'
 // page, and a parent's page for each child.
 const ConnectLayout = lazyPage(() => import("../modules/connect/pages/ConnectLayout"));
-const ConnectDiscoverPage = lazyPage(() => import("../modules/connect/pages/FeedPages"), "DiscoverPage");
+const ConnectExploreLayout = lazyPage(() => import("../modules/connect/pages/ExplorePages"), "ExploreLayout");
+const ConnectExploreIndex = lazyPage(() => import("../modules/connect/pages/ExplorePages"), "ExploreIndex");
+const ConnectFeedRedirect = lazyPage(() => import("../modules/connect/pages/ExplorePages"), "FeedRedirect");
 const ConnectFeedPage = lazyPage(() => import("../modules/connect/pages/FeedPages"), "FeedPage");
 const ConnectPostPage = lazyPage(() => import("../modules/connect/pages/FeedPages"), "PostPage");
 const ConnectCommunitiesPage = lazyPage(() => import("../modules/connect/pages/CommunityPages"), "CommunitiesPage");
@@ -612,18 +614,22 @@ export default function AppRoutes() {
           <Route path="bookings/:id" element={<BookingPage />} />
           {/* Digifunzi Connect (modules/connect) — the learner's, whatever classes they're in. */}
           <Route path="connect" element={<ConnectLayout />}>
-            <Route index element={<ConnectDiscoverPage />} />
-            <Route path="feed" element={<ConnectFeedPage />} />
+            {/* Home · Explore · Messages · Me (4 Dec 2026); the older addresses all still open. */}
+            <Route index element={<ConnectFeedPage />} />
+            <Route path="feed" element={<ConnectFeedRedirect />} />
             <Route path="posts/:postId" element={<ConnectPostPage />} />
-            <Route path="communities" element={<ConnectCommunitiesPage />} />
+            <Route path="explore" element={<ConnectExploreIndex />} />
+            <Route element={<ConnectExploreLayout />}>
+              <Route path="communities" element={<ConnectCommunitiesPage />} />
+              <Route path="challenges" element={<ConnectChallengesPage />} />
+              <Route path="projects" element={<ConnectProjectsPage />} />
+              <Route path="people" element={<ConnectPeoplePage />} />
+            </Route>
             <Route path="communities/:slug" element={<ConnectCommunityPage />} />
             <Route path="messages" element={<ConnectMessagesPage />} />
             <Route path="messages/:conversationId" element={<ConnectMessagesPage />} />
-            <Route path="projects" element={<ConnectProjectsPage />} />
             <Route path="projects/:projectId" element={<ConnectProjectPage />} />
-            <Route path="challenges" element={<ConnectChallengesPage />} />
             <Route path="challenges/:challengeId" element={<ConnectChallengePage />} />
-            <Route path="people" element={<ConnectPeoplePage />} />
             <Route path="people/:memberId" element={<ConnectPersonPage />} />
             <Route path="profile" element={<ConnectMyProfilePage />} />
             <Route path="rules" element={<ConnectRulesPage />} />

@@ -5,31 +5,30 @@ import toast from "react-hot-toast";
 import { FiSearch, FiShield } from "react-icons/fi";
 import { askConfirm } from "../../../components/ui/AskDialog";
 import { connectApi } from "../services/connectApi";
-import { C, card, btn, pill, input, Chip, Empty, ErrorBox, Loading, MemberAvatar, IconFor, PlainText, errorOf, useNarrow } from "../components/kit";
-import { Composer } from "../components/posts";
+import { CONNECT_BASE, C, card, Segmented, BackLink, CommunityBubble, btn, pill, input, Empty, ErrorBox, Loading, MemberAvatar, PlainText, errorOf, useNarrow } from "../components/kit";
 import { CommunityTile, PostList, usePostPages, useMyCommunities } from "./FeedPages";
-import { CONNECT_BASE } from "./ConnectLayout";
 
 const base = CONNECT_BASE;
 
 export function CommunitiesPage() {
   const [params, setParams] = useSearchParams();
-  const all = params.get("all") === "1";
   const [q, setQ] = useState("");
   const list = useQuery({ queryKey: ["connect", "communities", "all", q], queryFn: () => connectApi.communities({ q }) });
+  // Someone who hasn't joined one yet sees them all straight away, rather than an empty list.
+  const joinedAny = (list.data || []).some((c) => ["active", "invited", "pending"].includes(c.myStatus));
+  const all = params.get("all") === "1" || (!q && list.data && !joinedAny);
   const shown = (list.data || []).filter((c) => all || c.myStatus === "active" || c.myStatus === "invited" || c.myStatus === "pending");
   return (
     <div style={{ display: "grid", gap: 14 }}>
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-        <Chip active={!all} onClick={() => setParams({})}>My communities</Chip>
-        <Chip active={all} onClick={() => setParams({ all: "1" })}>Browse all</Chip>
+        <Segmented label="Communities" options={[{ key: "mine", label: "Joined" }, { key: "all", label: "All" }]} value={all ? "all" : "mine"} onChange={(k) => setParams(k === "all" ? { all: "1" } : {})} />
         <div style={{ position: "relative", flex: 1, minWidth: 200 }}>
-          <FiSearch style={{ position: "absolute", left: 12, top: 12, color: C.faint }} />
-          <input aria-label="Search communities" placeholder="Search communities" value={q} onChange={(e) => { setQ(e.target.value); if (!all) setParams({ all: "1" }); }} style={{ ...input, paddingLeft: 34 }} />
+          <FiSearch style={{ position: "absolute", left: 14, top: 13, color: C.faint }} />
+          <input aria-label="Search communities" placeholder="Search communities" value={q} onChange={(e) => { setQ(e.target.value); if (!all) setParams({ all: "1" }); }} style={{ ...input, paddingLeft: 38, borderRadius: 999, background: C.canvas }} />
         </div>
       </div>
       {list.isLoading ? <Loading rows={2} /> : list.error ? <ErrorBox error={list.error} /> : shown.length ? (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 12 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 340px), 1fr))", gap: 10 }}>
           {shown.map((c) => <CommunityTile key={c.id} c={c} />)}
         </div>
       ) : (
@@ -43,10 +42,11 @@ export function CommunitiesPage() {
 }
 
 export function CommunityPage() {
-  const { me } = useOutletContext();
+  const { me, openCreate } = useOutletContext();
   const { slug } = useParams();
   const qc = useQueryClient();
   const narrow = useNarrow(980);
+  const [about, setAbout] = useState(false);
   const c = useQuery({ queryKey: ["connect", "community", slug], queryFn: () => connectApi.community(slug) });
   const mine = useMyCommunities();
   const [category, setCategory] = useState("");
@@ -60,48 +60,69 @@ export function CommunityPage() {
   if (c.isLoading) return <Loading rows={2} />;
   if (c.error) return <ErrorBox error={c.error} />;
   const d = c.data;
-  return (
-    <div style={{ display: "grid", gridTemplateColumns: narrow ? "1fr" : "minmax(0, 1.7fr) minmax(0, 1fr)", gap: 16 }}>
-      <div style={{ display: "grid", gap: 14, alignContent: "start" }}>
-        <div style={{ ...card, display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap", borderTop: `6px solid ${d.color}` }}>
-          <span style={{ width: 60, height: 60, borderRadius: 18, background: d.color, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center" }}><IconFor name={d.icon} size={28} /></span>
-          <div style={{ flex: 1, minWidth: 200 }}>
-            <h1 style={{ margin: 0, fontSize: 24 }}>{d.name}</h1>
-            <div style={{ color: C.muted, fontSize: 13.5 }}>{d.memberCount} members · {d.postCount} posts{d.joinMode === "approval" ? " · joining needs a yes" : ""}{d.postingMode === "moderators" ? " · moderators post here" : ""}</div>
-          </div>
-          {d.myStatus === "active" ? <button type="button" style={btn("ghost")} onClick={leave}>Leave</button>
-            : d.myStatus === "pending" ? <span style={pill("waiting")}>Waiting for a yes</span>
-              : <button type="button" style={btn("gold")} onClick={() => join.mutate()} disabled={join.isPending}>{d.myStatus === "invited" ? "Accept invitation" : d.joinMode === "approval" ? "Ask to join" : "Join"}</button>}
+  const side = (
+    <>
+      <section>
+        <h3 style={sideHead}>About</h3>
+        <PlainText style={{ color: C.inkSoft }}>{d.description || "A Digifunzi community."}</PlainText>
+        {d.topics?.length > 0 && <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>{d.topics.map((t) => <span key={t} style={pill("info")}>{me.catalogue.interests.find((i) => i.key === t)?.label || t}</span>)}</div>}
+      </section>
+      <section>
+        <h3 style={sideHead}><FiShield style={{ verticalAlign: -2 }} /> Looked after by</h3>
+        {d.moderators.length ? d.moderators.map((m, i) => <div key={i} style={{ fontWeight: 700, padding: "3px 0" }}>{m.name}</div>) : <p style={{ color: C.muted, margin: 0 }}>Digifunzi's teachers look after this community.</p>}
+      </section>
+      <section>
+        <h3 style={sideHead}>Members</h3>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          {d.members.map((m) => <Link key={m.id} to={`${base}/people/${m.id}`} title={m.displayName}><MemberAvatar card={m} size={38} /></Link>)}
         </div>
-        {d.canPost && me.status === "active" && <Composer me={me} communityId={d.id} placeholder={`Share with ${d.name}…`} />}
-        {d.canSee ? (
-          <>
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-              <Chip active={!category} onClick={() => setCategory("")}>All</Chip>
-              {(me.catalogue?.categories || []).map((cat) => <Chip key={cat.key} active={category === cat.key} onClick={() => setCategory(cat.key)}>{cat.label}</Chip>)}
+        {!d.members.length && <p style={{ color: C.muted, margin: 0 }}>No members yet. Be the first!</p>}
+      </section>
+    </>
+  );
+  return (
+    <div style={{ display: "grid", gap: 12 }}>
+      <BackLink to={`${base}/communities`}>Communities</BackLink>
+      <div style={{ display: "grid", gridTemplateColumns: narrow ? "1fr" : "minmax(0, 1fr) 300px", gap: 24, alignItems: "start" }}>
+        <div style={{ display: "grid", gap: 14, minWidth: 0 }}>
+          {/* The community's picture, name and figures, and one button, like a profile. */}
+          <header style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+            <CommunityBubble c={d} size={narrow ? 68 : 84} ring={d.myStatus === "active"} />
+            <div style={{ flex: 1, minWidth: 180 }}>
+              <h1 style={{ margin: 0, fontSize: narrow ? 21 : 24, lineHeight: 1.2 }}>{d.name}</h1>
+              <div style={{ color: C.muted, fontSize: 13.5, marginTop: 2 }}>
+                <strong style={{ color: C.ink }}>{d.memberCount}</strong> member{d.memberCount === 1 ? "" : "s"} · <strong style={{ color: C.ink }}>{d.postCount}</strong> post{d.postCount === 1 ? "" : "s"}{d.joinMode === "approval" ? " · joining needs a yes" : ""}{d.postingMode === "moderators" ? " · moderators post here" : ""}
+              </div>
+              <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+                {d.myStatus === "active" ? <button type="button" style={btn("ghost", { padding: "7px 16px" })} onClick={leave}>Joined · Leave</button>
+                  : d.myStatus === "pending" ? <span style={pill("waiting")}>Waiting for a yes</span>
+                    : <button type="button" style={btn("gold", { padding: "7px 18px" })} onClick={() => join.mutate()} disabled={join.isPending}>{d.myStatus === "invited" ? "Accept invitation" : d.joinMode === "approval" ? "Ask to join" : "Join"}</button>}
+                {narrow && <button type="button" style={btn("ghost", { padding: "7px 16px" })} aria-expanded={about} onClick={() => setAbout((v) => !v)}>{about ? "Hide about" : "About"}</button>}
+              </div>
             </div>
-            {d.id && <PostList query={query} me={me} communities={mine.data || []} emptyText={d.myStatus === "active" ? "Start the conversation!" : "Join to post here."} />}
-          </>
-        ) : <Empty icon="shield" title="Members only">Ask to join to see what members share here.</Empty>}
+          </header>
+          {narrow && about && <div style={{ ...card, display: "grid", gap: 16 }}>{side}</div>}
+          {d.canPost && me.status === "active" && (
+            <button type="button" onClick={() => openCreate("post", { communityId: d.id, placeholder: `Share with ${d.name}…` })} style={{ display: "flex", gap: 10, alignItems: "center", padding: "8px 14px 8px 8px", borderRadius: 999, border: `1px solid ${C.border}`, background: "#fff", cursor: "text", fontFamily: "inherit", textAlign: "left", width: "100%" }}>
+              <MemberAvatar card={me.profile} size={34} />
+              <span style={{ flex: 1, color: C.muted, fontSize: 15 }}>Share with {d.name}…</span>
+            </button>
+          )}
+          {d.canSee ? (
+            <>
+              <select aria-label="Topic" value={category} onChange={(e) => setCategory(e.target.value)}
+                style={{ justifySelf: "start", padding: "7px 12px", borderRadius: 999, border: `1px solid ${category ? C.navy : C.border}`, background: category ? C.navyTint : "#fff", color: category ? C.navy : C.inkSoft, fontFamily: "inherit", fontWeight: 800, fontSize: 13, minHeight: 36 }}>
+                <option value="">All topics</option>
+                {(me.catalogue?.categories || []).map((cat) => <option key={cat.key} value={cat.key}>{cat.label}</option>)}
+              </select>
+              {d.id && <PostList query={query} me={me} communities={mine.data || []} emptyText={d.myStatus === "active" ? "Start the conversation!" : "Join to post here."} />}
+            </>
+          ) : <Empty icon="shield" title="Members only">Ask to join to see what members share here.</Empty>}
+        </div>
+        {!narrow && <aside style={{ display: "grid", gap: 22, position: "sticky", top: 12 }}>{side}</aside>}
       </div>
-      <aside style={{ display: "grid", gap: 14, alignContent: "start" }}>
-        <section style={card}>
-          <h3 style={{ marginTop: 0, fontSize: 16 }}>About</h3>
-          <PlainText style={{ color: C.inkSoft }}>{d.description || "A Digifunzi community."}</PlainText>
-          {d.topics?.length > 0 && <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>{d.topics.map((t) => <span key={t} style={pill("info")}>{me.catalogue.interests.find((i) => i.key === t)?.label || t}</span>)}</div>}
-        </section>
-        <section style={card}>
-          <h3 style={{ marginTop: 0, fontSize: 16 }}><FiShield style={{ verticalAlign: -2 }} /> Moderators</h3>
-          {d.moderators.length ? d.moderators.map((m, i) => <div key={i} style={{ fontWeight: 700, padding: "3px 0" }}>{m.name}</div>) : <p style={{ color: C.muted, margin: 0 }}>Digifunzi's teachers look after this community.</p>}
-        </section>
-        <section style={card}>
-          <h3 style={{ marginTop: 0, fontSize: 16 }}>Members</h3>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            {d.members.map((m) => <Link key={m.id} to={`${base}/people/${m.id}`} title={m.displayName}><MemberAvatar card={m} size={38} /></Link>)}
-          </div>
-          {!d.members.length && <p style={{ color: C.muted, margin: 0 }}>No members yet. Be the first!</p>}
-        </section>
-      </aside>
     </div>
   );
 }
+
+const sideHead = { margin: "0 0 6px", fontSize: 13.5, fontWeight: 900, color: C.muted };

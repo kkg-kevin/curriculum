@@ -5,8 +5,7 @@ import toast from "react-hot-toast";
 import { FiPlus, FiTool, FiUsers, FiCheckSquare, FiSquare, FiMessageCircle, FiStar, FiExternalLink, FiTrash2, FiUserPlus, FiFlag, FiEdit2 } from "react-icons/fi";
 import { askConfirm, askText } from "../../../components/ui/AskDialog";
 import { connectApi, mediaUrl } from "../services/connectApi";
-import { C, card, btn, pill, input, label, Chip, Empty, ErrorBox, Loading, MemberAvatar, FileGallery, FilePickerButton, ReportDialog, MoreMenu, PlainText, Modal, timeAgo, errorOf, useNarrow } from "../components/kit";
-import { CONNECT_BASE } from "./ConnectLayout";
+import { CONNECT_BASE, C, card, BackLink, UnderlineTabs, btn, pill, input, label, Chip, Empty, ErrorBox, Loading, MemberAvatar, FileGallery, FilePickerButton, ReportDialog, MoreMenu, PlainText, Modal, timeAgo, errorOf, useNarrow } from "../components/kit";
 
 const base = `${CONNECT_BASE}/projects`;
 const STATUS = { idea: "Idea", building: "Building", testing: "Testing", done: "Finished" };
@@ -57,7 +56,7 @@ function ProjectCard({ p, me }) {
       <div style={{ padding: 14, display: "grid", gap: 6 }}>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
           <span style={pill(STATUS_TONE[p.status])}>{STATUS[p.status]}</span>
-          {cat && <span style={pill("neutral")}>{cat.label}</span>}
+          {cat && <span style={{ fontSize: 12.5, color: C.muted, fontWeight: 700, alignSelf: "center" }}>{cat.label}</span>}
           {p.showcased && <span style={pill("waiting")}><FiStar size={11} /> Showcase</span>}
           {p.myStatus === "invited" && <span style={pill("waiting")}>Invited</span>}
           {p.myStatus === "requested" && <span style={pill("neutral")}>Asked to join</span>}
@@ -70,7 +69,7 @@ function ProjectCard({ p, me }) {
   );
 }
 
-function ProjectForm({ open, onClose, me, project }) {
+export function ProjectForm({ open, onClose, me, project }) {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const blank = { title: "", description: "", category: "other", technologies: [], visibility: "community", lookingForMembers: false, demoLink: "", status: "idea" };
@@ -153,6 +152,7 @@ export function ProjectPage() {
 
   return (
     <div style={{ display: "grid", gap: 14 }}>
+      <BackLink to={base}>Projects</BackLink>
       <div style={{ ...card, padding: 0, overflow: "hidden" }}>
         {p.cover && <img src={mediaUrl(p.cover.url)} alt="" style={{ width: "100%", maxHeight: 260, objectFit: "cover", display: "block" }} />}
         <div style={{ padding: 18, display: "flex", gap: 12, alignItems: "flex-start", flexWrap: "wrap" }}>
@@ -164,7 +164,7 @@ export function ProjectPage() {
               {p.showcased && <span style={pill("waiting")}><FiStar size={11} /> Showcase</span>}
               {p.moderation === "removed" && <span style={pill("danger")}>Taken down by a moderator</span>}
             </div>
-            <h1 style={{ margin: 0, fontSize: 26 }}>{p.title}</h1>
+            <h1 style={{ margin: 0, fontSize: 24, lineHeight: 1.2 }}>{p.title}</h1>
             <div style={{ display: "flex", gap: 6, marginTop: 8 }}>{p.team.filter((t) => t.status === "active").map((t) => <MemberAvatar key={t.member.id} card={t.member} size={32} />)}</div>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -187,9 +187,7 @@ export function ProjectPage() {
         </div>
       </div>
 
-      <nav style={{ display: "flex", gap: 6, overflowX: "auto" }}>
-        {TABS.map((t) => <Chip key={t} active={tab === t} onClick={() => setParams({ tab: t })}>{t[0].toUpperCase() + t.slice(1)}</Chip>)}
-      </nav>
+      <UnderlineTabs value={tab} onChange={(t) => setParams(t === "overview" ? {} : { tab: t }, { replace: true })} items={TABS.map((t) => ({ key: t, label: t[0].toUpperCase() + t.slice(1) }))} />
 
       {tab === "overview" && (
         <div style={{ display: "grid", gridTemplateColumns: narrow ? "1fr" : "minmax(0, 1.6fr) minmax(0, 1fr)", gap: 14 }}>
