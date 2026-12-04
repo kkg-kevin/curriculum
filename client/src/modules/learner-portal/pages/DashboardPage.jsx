@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { FiAlertCircle, FiAward, FiBookOpen, FiCheckCircle, FiClipboard, FiClock, FiTrendingUp, FiUser, FiUserCheck } from "react-icons/fi";
+import { FiAlertCircle, FiAward, FiBookOpen, FiCheckCircle, FiClipboard, FiClock, FiPieChart, FiTrendingUp, FiUser, FiUserCheck } from "react-icons/fi";
 import { useLearnerCourses } from "../hooks/useLearnerCourses";
 import { useAgeCategories, useLearnerBandProgress } from "../../curriculum/hooks/useCompetencies";
 import { useIssuedForLearner } from "../../assessments/hooks/useAssessmentSubmission";
@@ -57,7 +57,7 @@ function HeroPill({ icon, value, label, highlight }) {
 const NAV_TILES = [
   { label: "My Courses",  desc: "Browse your course list", icon: <FiBookOpen />,  path: "/learner-portal/courses" },
   { label: "Assessments", desc: "See what's due",          icon: <FiClipboard />, path: "/learner-portal/assessments" },
-  { label: "Progress",    desc: "Track course status",     icon: <FiTrendingUp />, path: "/learner-portal/progress" },
+  { label: "How I'm doing", desc: "Your work, attendance and skills", icon: <FiPieChart />, path: "/learner-portal/analytics" },
   { label: "Profile",     desc: "Your full record",        icon: <FiUser />,       path: "/learner-portal/profile" },
 ];
 

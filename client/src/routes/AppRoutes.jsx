@@ -60,7 +60,6 @@ const LearnerAssessmentsPage = lazyPage(() => import("../modules/learner-portal/
 const LearnerAssessmentDetailPage = lazyPage(() => import("../modules/learner-portal/pages/AssessmentDetailPage"));
 const LearnerReportsPage = lazyPage(() => import("../modules/learner-portal/pages/ReportsPage"));
 const LearnerReportDetailPage = lazyPage(() => import("../modules/learner-portal/pages/ReportDetailPage"));
-const LearnerProgressPage = lazyPage(() => import("../modules/learner-portal/pages/ProgressPage"));
 const LearnerTimetablePage = lazyPage(() => import("../modules/learner-portal/pages/TimetablePage"));
 const LearnerProfilePage = lazyPage(() => import("../modules/learner-portal/pages/ProfilePage"));
 const LearnerFamilyPage = lazyPage(() => import("../modules/learner-portal/pages/FamilyPage"));
@@ -603,7 +602,8 @@ export default function AppRoutes() {
           <Route path="reports" element={<LearnerReportsPage />} />
           <Route path="reports/:reportId" element={<LearnerReportDetailPage />} />
           <Route path="certificates/:certificateId" element={<LearnerCertificateViewPage />} />
-          <Route path="progress" element={<LearnerProgressPage />} />
+          {/* The Progress page was removed (4 Dec 2026); an old link opens the dashboard. */}
+          <Route path="progress" element={<Navigate to="/learner-portal" replace />} />
           <Route path="position" element={<PositionPage />} />
           <Route path="analytics" element={<LearnerAnalyticsPage />} />
           {/* A child books a mentor themself with the family's credits (modules/mentor-bookings). */}

@@ -1,6 +1,6 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { FiGrid, FiBook, FiClipboard, FiBarChart2, FiTrendingUp, FiCalendar, FiFileText, FiUser, FiUsers, FiStar, FiAward, FiPieChart, FiShare2, FiVolume2, FiLifeBuoy } from "react-icons/fi";
+import { FiGrid, FiBook, FiClipboard, FiBarChart2, FiCalendar, FiFileText, FiUser, FiUsers, FiStar, FiAward, FiShare2, FiVolume2, FiLifeBuoy } from "react-icons/fi";
 import { homeLearningApi } from "../../home-learning/services/homeLearningApi";
 import { techClubApi } from "../../tech-clubs/services/techClubApi";
 import { BRAND_NAME, BRAND_LOGO_DARK_BG, BRAND_LOGO_DARK_BG_FILTER } from "../../../branding";
@@ -13,11 +13,9 @@ const menuItems = [
   { name: "My Courses",   path: "/learner-portal/courses", icon: FiBook },
   { name: "Assessments",  path: "/learner-portal/assessments", icon: FiClipboard },
   { name: "Reports",      path: "/learner-portal/reports", icon: FiBarChart2 },
-  { name: "Progress",     path: "/learner-portal/progress", icon: FiTrendingUp },
-  // Their place and Learning Score in their class (modules/rankings).
-  { name: "Class position", path: "/learner-portal/position", icon: FiAward },
-  // Everything they do, this term or this year (modules/rankings).
-  { name: "How I'm doing", path: "/learner-portal/analytics", icon: FiPieChart },
+  // One item for their class position and How I'm doing (modules/rankings): it opens on class
+  // position, and a switch at the top of either page moves between the two (4 Dec 2026).
+  { name: "My progress", path: "/learner-portal/position", icon: FiAward, also: ["/learner-portal/analytics"] },
   // Digifunzi Connect — the learners' community, whatever classes they're in (modules/connect).
   { name: "Connect",      path: "/learner-portal/connect", icon: FiShare2 },
   // A child books a mentor themself with the family's credits (27 Nov 2026).
@@ -36,6 +34,7 @@ const PARENT_ONLY = ["Invoices", "My Family"];
 
 function LearnerSidebar({ isMobile = false, isMobileOpen = false, onClose = () => {} }) {
   const { user } = useAuth();
+  const { pathname } = useLocation();
   const isParentLogin = !!user?.email && !user?.username;
   // My Family only matters to a parent with a Home Learning package or a Tech Club membership.
   const { data: family = [] } = useQuery({
@@ -115,6 +114,7 @@ function LearnerSidebar({ isMobile = false, isMobileOpen = false, onClose = () =
         <nav style={{ flex: 1, padding: isCollapsed ? "20px 8px" : "20px 12px" }}>
           {visibleMenuItems.map((item) => {
             const Icon = item.icon;
+            const alsoHere = (item.also || []).some((p) => pathname === p || pathname.startsWith(`${p}/`));
             return (
               <NavLink
                 key={item.name}
@@ -122,7 +122,7 @@ function LearnerSidebar({ isMobile = false, isMobileOpen = false, onClose = () =
                 end={item.path === "/learner-portal"}
                 onClick={isMobile ? onClose : undefined}
                 title={isCollapsed ? item.name : undefined}
-                style={({ isActive }) => ({
+                style={({ isActive: onPath }) => { const isActive = onPath || alsoHere; return {
                   display: "flex",
                   alignItems: "center",
                   gap: "12px",
@@ -136,7 +136,7 @@ function LearnerSidebar({ isMobile = false, isMobileOpen = false, onClose = () =
                   fontWeight: isActive ? "700" : "500",
                   backgroundColor: isActive ? "#feb139" : "transparent",
                   transition: "all 0.2s ease",
-                })}
+                }; }}
               >
                 {Icon && <Icon size={18} style={{ flexShrink: 0 }} />}
                 {!isCollapsed && <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.name}</span>}
