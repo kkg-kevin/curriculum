@@ -1,5 +1,5 @@
 import { FiArrowRight, FiFileText } from "react-icons/fi";
-import { ClaimStatusPill, ProgressBar, T, TYPE_LABEL, cardStyle, formatMoney } from "../shared";
+import { ClaimStatusPill, ProgressBar, T, cardStyle, claimSubject, formatMoney, typeLabel } from "../shared";
 
 // Pieces the supervisor's pages share (dashboard, claims, educators): how a claim is drawn as a
 // card, how long it has waited, and the small avatar/stat building blocks.
@@ -59,11 +59,11 @@ export function ClaimCard({ claim, onOpen }) {
         <Avatar name={claim.teacherName} size={44} />
         <div style={{ flex: "1 1 220px", minWidth: 0 }}>
           <p style={{ margin: 0, fontSize: 15.5, fontWeight: 800, color: T.ink }}>{claim.teacherName}</p>
-          <p style={{ margin: "2px 0 0", fontSize: 13, color: T.inkMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{[claim.courseName, claim.className, claim.hubName].filter(Boolean).join(" · ")}</p>
+          <p style={{ margin: "2px 0 0", fontSize: 13, color: T.inkMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{[claimSubject(claim), claim.className, claim.hubName].filter(Boolean).join(" · ")}</p>
         </div>
         <div style={{ textAlign: "right" }}>
           <p style={{ margin: 0, fontSize: 20, fontWeight: 900, color: T.accent, letterSpacing: "-0.3px", fontVariantNumeric: "tabular-nums" }}>{formatMoney(claim.amount, claim.currency)}</p>
-          <p style={{ margin: "1px 0 0", fontSize: 12, fontWeight: 700, color: T.inkMuted }}>{TYPE_LABEL[claim.type]}</p>
+          <p style={{ margin: "1px 0 0", fontSize: 12, fontWeight: 700, color: T.inkMuted }}>{typeLabel(claim)}</p>
         </div>
       </div>
 

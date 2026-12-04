@@ -23,6 +23,7 @@ const SessionOccurrenceService = require("../timetable/session-occurrence.servic
 const SessionOccurrenceModel = require("../timetable/session-occurrence.model");
 const ReportService = require("../reports/report.service");
 const LearnerHubLinkModel = require("../learners/learner-hub-link.model");
+const Rules = require("./claim.rules");
 
 // Educator claims — how an educator gets paid for a course they teach.
 //
@@ -43,14 +44,16 @@ const LearnerHubLinkModel = require("../learners/learner-hub-link.model");
 //              KSh 1,100 a session. The learners are counted when the figures are worked out
 //              (and fixed on a claim when it is sent).
 //
-// A course's value is those units × the rate, rounded to a whole shilling. From that:
-//   advance  a fixed share of the whole course's value (30% unless the workspace changed it),
-//            requestable once per course while it is still running — and, when the workspace
-//            sets a minimum course coverage, only once that much of the course is delivered
-//            (a % of its sessions OR a number of sessions, whichever comes first; counted in
-//            delivered sessions whichever way the educator is paid);
-//   full     the course's value less any advance already requested, requestable once every
-//            session has been delivered.
+// Since 4 Dec 2026 a course with two or more modules is claimed one MODULE at a time; a course
+// with one module is claimed whole (claim.rules.js has the rules and the figures). For each
+// module (or the whole course), its value is those units × the rate, rounded to a whole shilling:
+//   advance  a fixed share of the module's value (30% unless the workspace changed it), once,
+//            while the module is still running — and, when the workspace sets a minimum
+//            coverage, only once that much of the module is delivered (a % of its sessions OR a
+//            number of sessions, whichever comes first; counted in delivered sessions whichever
+//            way the educator is paid);
+//   full     the module's delivered sessions not yet paid for, less what's left of its advance,
+//            once every session of the module has been delivered. Modules are claimed in any order.
 //
 // A session counts as delivered once its date has passed on the class's timetable and it wasn't
 // cancelled (session_occurrences is the durable record — see session-occurrence.service.js). A
@@ -64,7 +67,6 @@ const LearnerHubLinkModel = require("../learners/learner-hub-link.model");
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PENDING = ["pending_supervisor", "pending_admin"];
-const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
 const wholeShillings = (value) => Math.round(Number(value) || 0);
@@ -73,11 +75,6 @@ const percent = (done, of) => (of > 0 ? Math.round((done / of) * 100) : null);
 
 function fail(message, statusCode = 400) {
   throw Object.assign(new Error(message), { statusCode });
-}
-
-function weekdayOf(dateStr) {
-  const [y, m, d] = dateStr.split("-").map(Number);
-  return WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
 }
 
 function hoursBetween(startTime, endTime) {
@@ -127,7 +124,6 @@ async function enrolledCounts(classIds) {
   }
   return new Map(classIds.map((id) => [id, byClass.get(id)?.size || 0]));
 }
-const roundUnits = (value) => Math.round(value * 100) / 100;
 
 function parseList(value) {
   if (Array.isArray(value)) return value;
@@ -199,151 +195,29 @@ function rateTypesOf(teacher) {
   return tagged.length ? RATE_TYPES.filter((t) => tagged.includes(t)) : ["session"];
 }
 
-// Everything money-related about one (educator, class, course) on one way of paying: what the
-// course is worth, what has been earned and requested so far, and what can be requested now.
-// How many delivered sessions an advance needs on a course of `sessionsTotal` sessions: the
-// percentage (rounded up — 25% of 10 sessions = 3) OR the number of sessions, whichever is
-// reached first, so the smaller of the two that are set. Neither set means no minimum.
-function requiredCoverage(settings, sessionsTotal) {
-  const percent = Number(settings.advanceCoveragePercent) || 0;
-  const sessions = Number(settings.advanceCoverageSessions) || 0;
-  const options = [];
-  if (percent > 0) options.push(Math.ceil((sessionsTotal * percent) / 100));
-  if (sessions > 0) options.push(sessions);
-  return options.length ? Math.min(...options) : 0;
-}
-
-function buildFigures({ course, sessions, occurrences, slots, pastSlots = [], settings, claims, rateType = "session", learnerCount = 0 }) {
-  const today = todayStr();
-  const sessionIds = new Set(sessions.map((s) => s.id));
-  const past = occurrences.filter((o) => o.courseId === course.id && sessionIds.has(o.sessionId) && o.date <= today);
-  const delivered = past.filter((o) => o.status !== "cancelled");
-  const deliveredIds = new Set(delivered.map((o) => o.sessionId));
-  // Cancelled and never made up on another date.
-  const cancelledIds = new Set(past.filter((o) => o.status === "cancelled" && !deliveredIds.has(o.sessionId)).map((o) => o.sessionId));
-
-  const sessionsTotal = sessions.length - cancelledIds.size;
-  const sessionsDelivered = deliveredIds.size;
-  const remainingSessions = Math.max(0, sessionsTotal - sessionsDelivered);
-
-  // Time actually spent teaching: each delivered session's slot length on the day it ran.
-  const courseSlots = slots.filter((s) => s.courseId === course.id);
-  const hours = delivered.reduce((total, o) => {
-    // The lesson as it was on that day: a later change never alters hours already taught.
-    const onDay = [...courseSlots, ...pastSlots.filter((s) => s.courseId === course.id)].find((s) => s.dayOfWeek === weekdayOf(o.date) && validOn(s, o.date));
-    const slot = onDay || courseSlots[0];
-    return total + (slot ? hoursBetween(slot.startTime, slot.endTime) : 0);
-  }, 0);
-  const slotHours = courseSlots.map((s) => hoursBetween(s.startTime, s.endTime)).filter((h) => h > 0);
-  const hoursPerSession = slotHours.length ? slotHours.reduce((a, b) => a + b, 0) / slotHours.length : 0;
-  // Days: one per date a session ran; sessions still to come at the course's usual number a day.
-  const daysDelivered = new Set(delivered.map((o) => o.date)).size;
-  const perWeekday = courseSlots.reduce((acc, s) => acc.set(s.dayOfWeek, (acc.get(s.dayOfWeek) || 0) + 1), new Map());
-  const sessionsPerDay = Math.max(1, ...perWeekday.values());
-
-  const units = {
-    session: { total: sessionsTotal, delivered: sessionsDelivered },
-    hourly: { total: roundUnits(hours + remainingSessions * hoursPerSession), delivered: roundUnits(hours) },
-    daily: { total: daysDelivered + Math.ceil(remainingSessions / sessionsPerDay), delivered: daysDelivered },
-    base_plus: { total: sessionsTotal, delivered: sessionsDelivered },
-  }[rateType];
-  // Base plus: a session pays its own base (the Base plus session rate, not the per-session one)
-  // plus the commission for each enrolled learner. Both must be set for it to be offered.
-  const basePlus = rateType === "base_plus";
-  const baseRate = basePlus ? settings.basePlusSessionRate || null : null;
-  const commissionRate = basePlus ? settings.commissionRate || null : null;
-  const rate = basePlus
-    ? (baseRate && commissionRate ? Math.round((baseRate + learnerCount * commissionRate) * 1000) / 1000 : null)
-    : settings[RATE_KEY[rateType]] || null;
-  const courseAmount = rate ? wholeShillings(units.total * rate) : 0;
-  const earnedAmount = rate ? wholeShillings(units.delivered * rate) : 0;
-  const advanceAmount = wholeShillings((courseAmount * settings.advancePercent) / 100);
-
-  const live = claims.filter((c) => c.status !== "rejected");
-  const advances = live.filter((c) => c.type === "advance");
-  const fullClaim = live.find((c) => c.type === "full") || null;
-  const sum = (rows) => rows.reduce((total, c) => total + c.amount, 0);
-  const advanceRequested = sum(advances);
-  const advancePaid = sum(advances.filter((c) => c.status === "paid"));
-  const balance = Math.max(0, courseAmount - advanceRequested);
-  const remaining = Math.max(0, sessionsTotal - sessionsDelivered);
-  // Delivered sessions needed before an advance (0 = no minimum).
-  const advanceMinSessions = requiredCoverage(settings, sessionsTotal);
-
-  // Nothing can be claimed on a way of paying the workspace hasn't put a rate on, or on hours
-  // when the timetable gives this course no times to count.
-  let unpayable = null;
-  if (basePlus && !baseRate) unpayable = "The Base plus session rate isn't set yet. Ask the admin to set it in Settings → Educator pay.";
-  else if (basePlus && !commissionRate) unpayable = "The Base plus commission per learner isn't set yet. Ask the admin to set it in Settings → Educator pay.";
-  else if (!rate) unpayable = `The ${RATE_NAME[rateType]} rate isn't set yet. Ask the admin to set it in Settings → Educator pay.`;
-  else if (rateType === "hourly" && sessionsTotal > 0 && units.total <= 0) unpayable = "The timetable has no start and end times for this course, so its hours can't be counted.";
-
-  let advanceBlocked = null;
-  if (unpayable) advanceBlocked = unpayable;
-  else if (sessionsTotal === 0) advanceBlocked = "This course has no sessions yet.";
-  else if (fullClaim) advanceBlocked = "The full payment has already been requested for this course.";
-  else if (advances.length) advanceBlocked = "An advance has already been requested for this course.";
-  else if (remaining === 0) advanceBlocked = "Every session is delivered. Request the full payment instead.";
-  else if (advanceMinSessions >= sessionsTotal) advanceBlocked = `An advance needs ${advanceMinSessions} delivered sessions and this course has ${sessionsTotal}. Request the full payment once it's delivered.`;
-  else if (sessionsDelivered < advanceMinSessions) {
-    const toGo = advanceMinSessions - sessionsDelivered;
-    advanceBlocked = `An advance opens once ${advanceMinSessions} of this course's ${sessionsTotal} sessions are delivered. ${toGo} more to go.`;
-  }
-
-  let fullBlocked = null;
-  if (unpayable) fullBlocked = unpayable;
-  else if (sessionsTotal === 0) fullBlocked = "This course has no sessions yet.";
-  else if (fullClaim) fullBlocked = "The full payment has already been requested for this course.";
-  else if (advances.some((c) => PENDING.includes(c.status))) fullBlocked = "Your advance request is still being reviewed.";
-  else if (remaining > 0) fullBlocked = `${remaining} ${remaining === 1 ? "session is" : "sessions are"} still to be delivered.`;
-  else if (balance <= 0) fullBlocked = "Nothing is left to claim for this course.";
-
-  let stage = "not_started";
-  if (fullClaim?.status === "paid") stage = "paid";
-  else if (fullClaim?.status === "approved") stage = "approved";
-  else if (live.some((c) => PENDING.includes(c.status))) stage = "in_review";
-  else if (!fullBlocked) stage = "ready";
-  else if (sessionsDelivered > 0) stage = "in_progress";
-
-  return {
-    currency: settings.currency,
-    rateType,
-    rate,
-    unitsTotal: units.total,
-    unitsDelivered: units.delivered,
-    // Kept for screens that still read the session-only names. For Base plus it's the base.
-    sessionRate: basePlus ? baseRate : rate,
-    // Base plus only: what each session's rate is made of.
-    ...(basePlus ? { baseRate, commissionRate, learnerCount } : {}),
-    advancePercent: settings.advancePercent,
-    advanceMinSessions,
-    sessionsTotal,
-    sessionsDelivered,
-    sessionsCancelled: cancelledIds.size,
-    courseAmount,
-    earnedAmount,
-    advanceAmount,
-    advanceRequested,
-    advancePaid,
-    balance,
-    hours: Math.round(hours * 10) / 10,
-    stage,
-    canRequestAdvance: !advanceBlocked,
-    advanceBlocked,
-    canRequestFull: !fullBlocked,
-    fullBlocked,
-  };
+// Everything money-related about one (educator, class, course) on one way of paying — by module
+// since 4 Dec 2026: see claim.rules.js for what a claim unit is and how each is worked out.
+function buildFigures(args) {
+  return Rules.courseFigures({ ...args, today: todayStr() });
 }
 
 // The figures for every way this educator may be paid on this course, and the one to show first.
-// A course with a live claim stays on that claim's way of paying.
-function buildOptions({ teacher, course, sessions, occurrences, slots, pastSlots = [], settings, claims, learnerCount = 0 }) {
-  const locked = claims.find((c) => c.status !== "rejected")?.rateType || null;
+// A course with a live claim stays on that claim's way of paying — every module of it too.
+function buildOptions({ teacher, course, sessions, modules = [], occurrences, slots, pastSlots = [], settings, claims, learnerCount = 0 }) {
+  const locked = claims.find((c) => c.status !== "rejected" && (c.type === "advance" || c.type === "full"))?.rateType || null;
   const types = locked ? [locked] : rateTypesOf(teacher);
-  const options = types.map((rateType) => buildFigures({ course, sessions, occurrences, slots, pastSlots, settings, claims, rateType, learnerCount }));
+  const options = types.map((rateType) => buildFigures({ course, sessions, modules, occurrences, slots, pastSlots, settings, claims, rateType, learnerCount }));
   // Show first the one that can be claimed on now, else the first.
   const primary = options.find((o) => o.canRequestFull || o.canRequestAdvance) || options[0];
   return { ...primary, rateLocked: Boolean(locked), rateOptions: options };
+}
+
+// Each course's modules (id, name, order), for the claim units.
+async function modulesByCourse(courseIds) {
+  const rows = courseIds.length ? await db("course_modules").whereIn("courseId", courseIds).select("id", "courseId", "name", "order") : [];
+  const out = new Map(courseIds.map((id) => [id, []]));
+  for (const row of rows) out.get(row.courseId)?.push(row);
+  return out;
 }
 
 function describeCourse({ link, cls, course, hub }) {
@@ -397,6 +271,7 @@ const ClaimService = {
     const hubById = new Map(hubs.filter(Boolean).map((h) => [h.id, h]));
 
     const learnersByClass = await enrolledCounts([...classById.keys()]);
+    const modulesOf = await modulesByCourse([...courseById.keys()]);
     const occurrenceLists = await Promise.all([...classById.keys()].map((id) => occurrencesFor(id)));
     const occurrencesByClass = new Map([...classById.keys()].map((id, i) => [id, occurrenceLists[i]]));
 
@@ -419,6 +294,7 @@ const ClaimService = {
         teacher,
         course,
         sessions: allSessions.filter((s) => s.courseId === course.id && !coveredAway.has(`${cls.id}|${s.id}`)),
+        modules: modulesOf.get(course.id) || [],
         occurrences: occurrencesByClass.get(cls.id) || [],
         slots: allSlots.filter((s) => s.classId === cls.id),
         pastSlots: allPastSlots.filter((s) => s.classId === cls.id),
@@ -475,7 +351,7 @@ const ClaimService = {
     if (!context) fail("This course or class no longer exists", 404);
     const { cls, course, hub } = context;
 
-    const [sessions, occurrences, slots, settings, claims, readiness, attendance, anchors, learnersByClass] = await Promise.all([
+    const [sessions, occurrences, slots, settings, claims, readiness, attendance, anchors, learnersByClass, modulesOf] = await Promise.all([
       SessionModel.findByCourseId(courseId),
       occurrencesFor(classId),
       TimetableModel.findAll({ classId }),
@@ -485,13 +361,18 @@ const ClaimService = {
       AttendanceModel.findAll({ classId }),
       CourseScheduleModel.findByClassId(classId),
       enrolledCounts([classId]),
+      modulesByCourse([courseId]),
     ]);
+    const modules = modulesOf.get(courseId) || [];
 
     // Sessions someone else taught as cover aren't this educator's to claim (session-covers/).
     const coveredAway = teacher ? await require("../session-covers/session-cover.service").coveredByOthers(teacher.id, [classId]) : new Set();
     const ownSessions = sessions.filter((s) => !coveredAway.has(`${classId}|${s.id}`));
     const pastSlots = await TimetableVersionModel.findByClassId(classId);
-    const figures = buildOptions({ teacher, course, sessions: ownSessions, occurrences, slots, pastSlots, settings, claims, learnerCount: learnersByClass.get(classId) || 0 });
+    const figures = buildOptions({ teacher, course, sessions: ownSessions, modules, occurrences, slots, pastSlots, settings, claims, learnerCount: learnersByClass.get(classId) || 0 });
+    // Which claim unit (module, or the whole course) each session belongs to. A session covered by
+    // someone else is in none.
+    const unitOfSession = new Map(Rules.claimUnits(ownSessions, modules).flatMap((u) => u.sessionIds.map((id) => [id, u.key])));
     const today = todayStr();
 
     // Where each session that hasn't happened yet is due to fall.
@@ -520,8 +401,17 @@ const ClaimService = {
 
     const totals = { attendanceMarked: 0, assignmentsGraded: 0, assignmentsExpected: 0, reportsDone: 0, reportsExpected: 0 };
 
+    // Each unit's own records, so a module's claim carries the module's evidence.
+    const unitTotals = new Map();
+    const totalsOf = (key) => {
+      if (!unitTotals.has(key)) unitTotals.set(key, { attendanceMarked: 0, assignmentsGraded: 0, assignmentsExpected: 0, reportsDone: 0, reportsExpected: 0 });
+      return unitTotals.get(key);
+    };
+
     const numbering = await sessionNumbering(courseId);
-    const sessionRows = sessions.map((session, index) => {
+    const position = new Map(Rules.courseSessionOrder(sessions, modules).map((id, i) => [id, i]));
+    const ordered = [...sessions].sort((a, b) => position.get(a.id) - position.get(b.id));
+    const sessionRows = ordered.map((session, index) => {
       const own = occurrences.filter((o) => o.courseId === courseId && o.sessionId === session.id && o.date <= today);
       const occurrence = own.find((o) => o.status !== "cancelled") || own[0] || null;
       let state = "unscheduled";
@@ -561,12 +451,15 @@ const ClaimService = {
       const graded = withWork.filter((r) => r.assignment === "graded").length;
       const reported = withWork.filter((r) => r.report === "done" || r.report === "not_submitted").length;
       const attended = rows.filter((r) => r.attendance === "present" || r.attendance === "late").length;
+      const unitKey = unitOfSession.get(session.id) || null;
       if (state === "delivered") {
-        if (attendanceMarked) totals.attendanceMarked += 1;
-        totals.assignmentsGraded += graded;
-        totals.assignmentsExpected += withWork.length;
-        totals.reportsDone += reported;
-        totals.reportsExpected += withWork.length;
+        for (const t of unitKey ? [totals, totalsOf(unitKey)] : [totals]) {
+          if (attendanceMarked) t.attendanceMarked += 1;
+          t.assignmentsGraded += graded;
+          t.assignmentsExpected += withWork.length;
+          t.reportsDone += reported;
+          t.reportsExpected += withWork.length;
+        }
       }
 
       return {
@@ -574,6 +467,9 @@ const ClaimService = {
         // Within its module (19 Nov 2026).
         number: numbering.get(session.id)?.number ?? index + 1,
         moduleName: numbering.get(session.id)?.moduleName ?? null,
+        // The claim unit it's paid in (a module's id, "other" or "course"); null when someone
+        // else covered it.
+        unitKey,
         title: session.title || null,
         date,
         state,
@@ -590,9 +486,15 @@ const ClaimService = {
     const coEducatorIds = links.filter((l) => l.teacherId !== teacherId).map((l) => l.teacherId);
     const coEducators = coEducatorIds.length ? (await TeacherModel.findAll({ ids: coEducatorIds, includeRemoved: true })).map((t) => teacherName(t)) : [];
 
+    const withEvidence = (unit) => ({
+      ...unit,
+      evidence: { learners: learners.length, sessionsTotal: unit.sessionsTotal, sessionsDelivered: unit.sessionsDelivered, ...totalsOf(unit.key) },
+    });
     return {
       ...describeCourse({ link, cls, course, hub }),
       ...figures,
+      units: figures.units.map(withEvidence),
+      rateOptions: figures.rateOptions.map((o) => ({ ...o, units: o.units.map(withEvidence) })),
       ownerAdminId: hub?.ownerAdminId || null,
       teacher: teacher
         ? { id: teacher.id, name: teacherName(teacher), photo: teacher.photo || null, email: teacher.email || null, phone: teacher.phone || null, fullTime: isFullTime(teacher) }
@@ -616,7 +518,10 @@ const ClaimService = {
     };
   },
 
-  async submitClaim(teacher, { classId, courseId, type, rateType = "session", invoiceUrl, invoiceFilename, note }) {
+  // A claim for one unit of a course: a module, or the whole course when it has only one module
+  // (claim.rules.js). `unitKey` is the unit's key — a module's id, "other", or "course"; an older
+  // portal that sends none can still claim a course claimed as a whole.
+  async submitClaim(teacher, { classId, courseId, unitKey, type, rateType = "session", invoiceUrl, invoiceFilename, note }) {
     if (isFullTime(teacher)) fail("Full-time educators don't claim payment for courses", 403);
     const detail = await ClaimService.getCourseDetail({ teacherId: teacher.id, classId, courseId });
     if (!detail.ownerAdminId) fail("This class isn't attached to a workspace that can pay claims", 409);
@@ -629,47 +534,71 @@ const ClaimService = {
         ? `This course is already being claimed ${RATE_PHRASE[detail.rateType] || "per session"}.`
         : "You can't claim this way. Ask the admin which ways of paying apply to you.", 409);
     }
-    const blocked = type === "advance" ? figures.advanceBlocked : figures.fullBlocked;
-    if (blocked) fail(blocked, 409);
-    const amount = type === "advance" ? figures.advanceAmount : figures.balance;
-    if (amount <= 0) fail("There is nothing to claim for this course yet", 409);
+    const unit = unitKey
+      ? figures.units.find((u) => u.key === unitKey)
+      : figures.units.length === 1 ? figures.units[0] : null;
+    if (!unit) fail(unitKey ? "That module isn't part of this course any more. Reload the page." : "This course is claimed one module at a time. Choose the module.", unitKey ? 404 : 400);
 
-    const claim = await ClaimModel.create({
-      ownerAdminId: detail.ownerAdminId,
-      teacherId: teacher.id,
-      classId,
-      courseId,
-      hubId: detail.hub?.id || null,
-      claimNumber: `CLM-${todayStr().replace(/-/g, "")}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`,
-      teacherName: teacherName(teacher),
-      teacherEmail: teacher.email || null,
-      teacherPhone: teacher.phone || null,
-      courseName: detail.courseName,
-      className: detail.className,
-      hubName: detail.hub?.name || null,
-      type,
-      status: detail.supervisor ? "pending_supervisor" : "pending_admin",
-      supervisorId: detail.supervisor?.id || null,
-      supervisorName: detail.supervisor?.name || null,
-      currency: figures.currency,
-      rateType: figures.rateType,
-      rate: figures.rate,
-      unitsTotal: figures.unitsTotal,
-      unitsDelivered: figures.unitsDelivered,
-      sessionRate: figures.sessionRate,
-      // Base plus: the learners and commission this claim was worked out on.
-      learnerCount: figures.rateType === "base_plus" ? figures.learnerCount : null,
-      commissionRate: figures.rateType === "base_plus" ? figures.commissionRate : null,
-      sessionsTotal: figures.sessionsTotal,
-      sessionsDelivered: figures.sessionsDelivered,
-      courseAmount: figures.courseAmount,
-      advanceDeducted: type === "full" ? figures.advanceRequested : 0,
-      amount,
-      invoiceUrl,
-      invoiceFilename: invoiceFilename || null,
-      note: note || null,
-      evidence: detail.evidence,
-    });
+    const blocked = type === "advance" ? unit.advanceBlocked : unit.fullBlocked;
+    if (blocked) fail(blocked, 409);
+    const amount = type === "advance" ? unit.advanceAmount : unit.balance;
+    // A module payment whose advance covers all of it still closes the module, at nothing to pay.
+    if (amount <= 0 && !(type === "full" && unit.advanceDeducted > 0)) fail(`There is nothing to claim for this ${unit.whole ? "course" : "module"} yet`, 409);
+    if (amount > 0 && !invoiceUrl) fail("Upload your eTIMS invoice as a PDF", 400);
+
+    let claim;
+    try {
+      claim = await ClaimModel.create({
+        ownerAdminId: detail.ownerAdminId,
+        teacherId: teacher.id,
+        classId,
+        courseId,
+        hubId: detail.hub?.id || null,
+        claimNumber: `CLM-${todayStr().replace(/-/g, "")}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`,
+        teacherName: teacherName(teacher),
+        teacherEmail: teacher.email || null,
+        teacherPhone: teacher.phone || null,
+        courseName: detail.courseName,
+        className: detail.className,
+        hubName: detail.hub?.name || null,
+        // The module claimed (null = the whole course).
+        moduleId: unit.whole ? null : unit.moduleId,
+        moduleName: unit.whole ? null : unit.moduleName,
+        moduleNumber: unit.whole ? null : unit.moduleNumber,
+        type,
+        status: detail.supervisor ? "pending_supervisor" : "pending_admin",
+        supervisorId: detail.supervisor?.id || null,
+        supervisorName: detail.supervisor?.name || null,
+        currency: figures.currency,
+        rateType: figures.rateType,
+        rate: figures.rate,
+        // An advance is a share of the unit's whole value; a full claim pays for the sessions it
+        // lists, at these units.
+        unitsTotal: unit.unitsTotal,
+        unitsDelivered: type === "full" ? unit.claimUnits : unit.unitsDelivered,
+        sessionRate: figures.sessionRate,
+        // Base plus: the learners and commission this claim was worked out on.
+        learnerCount: figures.rateType === "base_plus" ? figures.learnerCount : null,
+        commissionRate: figures.rateType === "base_plus" ? figures.commissionRate : null,
+        sessionsTotal: unit.sessionsTotal,
+        sessionsDelivered: unit.sessionsDelivered,
+        // The unit's value (the module's, or the course's when claimed whole).
+        courseAmount: unit.value,
+        advanceDeducted: type === "full" ? unit.advanceDeducted : 0,
+        deductions: type === "full" ? unit.deductions : null,
+        sessionIds: type === "full" ? unit.claimSessionIds : null,
+        amount: Math.max(0, amount),
+        invoiceUrl: invoiceUrl || null,
+        invoiceFilename: invoiceFilename || null,
+        note: note || null,
+        evidence: unit.evidence || detail.evidence,
+        // One request of a kind per unit waiting for review at a time (cleared once decided).
+        liveKey: Rules.liveKeyOf({ teacherId: teacher.id, classId, courseId, unitKey: unit.key, type }),
+      });
+    } catch (err) {
+      if (err.code === "ER_DUP_ENTRY") fail(`This ${unit.whole ? "course" : "module"} already has a request like this being reviewed.`, 409);
+      throw err;
+    }
     await ClaimNotifications.submitted(claim);
     return claim;
   },
@@ -780,7 +709,7 @@ const ClaimService = {
     const { id } = claim;
     if (claim.status !== "pending_supervisor") fail("This claim isn't waiting for a supervisor's review", 409);
     // supervisorId stays the supervisor the claim was sent to; the name is whoever decided.
-    const stamp = { supervisorName: actor.name, supervisorDecidedAt: new Date() };
+    const stamp = { supervisorName: actor.name, supervisorDecidedAt: new Date(), liveKey: null };
     const updated = decision === "approve"
       ? await ClaimModel.transition(id, "pending_supervisor", { ...stamp, status: "approved" })
       : await ClaimModel.transition(id, "pending_supervisor", { ...stamp, status: "rejected", rejectedStage: "supervisor", rejectionReason: reason });
@@ -795,7 +724,7 @@ const ClaimService = {
   async adminDecision(id, ownerAdminId, { decision, reason }, actor) {
     const claim = await ClaimService.getOwned(id, ownerAdminId);
     if (claim.status !== "pending_admin") fail("This claim isn't waiting for the admin's approval", 409);
-    const stamp = { adminId: actor.id, adminName: actor.name, adminDecidedAt: new Date() };
+    const stamp = { adminId: actor.id, adminName: actor.name, adminDecidedAt: new Date(), liveKey: null };
     const updated = decision === "approve"
       ? await ClaimModel.transition(id, "pending_admin", { ...stamp, status: "approved" })
       : await ClaimModel.transition(id, "pending_admin", { ...stamp, status: "rejected", rejectedStage: "admin", rejectionReason: reason });
@@ -962,6 +891,48 @@ const ClaimService = {
     return claim;
   },
 
+  // --- "Ready to claim" notices (nightly, npm run educators:stats) ---------------------------
+  // Each part-time educator hears when a module of theirs (or a course claimed whole) is fully
+  // delivered and its payment can be requested — once for each set of sessions waiting, and only
+  // for ones delivered in the last READY_NOTICE_DAYS (an old course never claimed stays quiet).
+  async notifyReadyUnits({ now = new Date() } = {}) {
+    const READY_NOTICE_DAYS = 14;
+    const since = new Date(now.getTime() - READY_NOTICE_DAYS * DAY_MS).toISOString().slice(0, 10);
+    const teacherIds = [...new Set((await db("class_course_teacher_links").distinct("teacherId")).map((r) => r.teacherId))];
+    let sent = 0;
+    for (const teacherId of teacherIds) {
+      try {
+        const teacher = await TeacherModel.findById(teacherId);
+        if (!teacher?.email || isFullTime(teacher) || ["removed", "inactive"].includes(teacher.status)) continue;
+        const user = await UserModel.findByEmail(teacher.email);
+        if (!user) continue;
+        const { courses } = await ClaimService.listMyCourses(teacher);
+        for (const course of courses) {
+          for (const unit of course.units || []) {
+            if (!unit.canRequestFull || !unit.lastDeliveredOn || unit.lastDeliveredOn < since) continue;
+            const sessionsKey = crypto.createHash("sha1").update([...unit.claimSessionIds].sort().join(",")).digest("hex").slice(0, 12);
+            const name = unit.whole ? course.courseName : Rules.moduleLabel(unit);
+            await ClaimNotifications.ready({
+              userId: user.id,
+              classId: course.classId,
+              courseId: course.courseId,
+              unitKey: unit.key,
+              title: unit.whole ? "A course is ready to claim" : "A module is ready to claim",
+              message: unit.whole
+                ? `${course.courseName}${course.className ? ` (${course.className})` : ""} is fully delivered. You can request its payment.`
+                : `${name} of ${course.courseName}${course.className ? ` (${course.className})` : ""} is fully delivered. You can request its payment.`,
+              dedupeKey: `claim_ready:${teacherId}|${course.classId}|${course.courseId}|${unit.key}|${sessionsKey}`,
+            });
+            sent += 1;
+          }
+        }
+      } catch (err) {
+        console.error(`[claims] ready notices for educator ${teacherId} failed:`, err.message);
+      }
+    }
+    return { educators: teacherIds.length, checked: sent };
+  },
+
   // --- Rates --------------------------------------------------------------------------------
 
   getSettings(ownerAdminId) {
@@ -974,4 +945,4 @@ const ClaimService = {
 };
 
 module.exports = ClaimService;
-module.exports._internal = { buildFigures, rateTypesOf, requiredCoverage };
+module.exports._internal = { buildFigures, rateTypesOf, requiredCoverage: Rules.requiredCoverage };

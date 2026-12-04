@@ -44,6 +44,7 @@ const ICONS = {
   claim_progress: { Icon: FiCheck, color: "#2e7db5" },
   claim_approved: { Icon: FiCheckCircle, color: "#059669" },
   claim_paid: { Icon: FiCheckCircle, color: "#059669" },
+  claim_ready: { Icon: FiFileText, color: "#2e7db5" },
   claim_rejected: { Icon: FiFileText, color: "#DC2626" },
 };
 
@@ -139,7 +140,8 @@ function resolveNotificationPath(n) {
     case "claim_approved":
     case "claim_paid":
     case "claim_rejected":
-      // News about the educator's own claim — that course's page in the teacher-portal.
+    case "claim_ready":
+      // News about the educator's own claim (or a module ready to claim) — that course's page in the teacher-portal.
       return p.route || "/teacher-portal/claims";
     case "checkin_assigned":
     case "checkin_invited":

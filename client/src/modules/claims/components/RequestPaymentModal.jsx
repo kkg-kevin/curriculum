@@ -3,7 +3,7 @@ import toast from "react-hot-toast";
 import { FiCheck, FiChevronDown, FiChevronUp, FiFileText, FiInfo, FiPlus, FiRefreshCw, FiTrash2, FiUploadCloud } from "react-icons/fi";
 import { uploadApi } from "../../../services/uploadApi";
 import { useSubmitClaim } from "../hooks/useClaims";
-import { Dialog, RATE_TYPE_LABEL, T, TYPE_LABEL, claimBasis, formatMoney, ghostButton, inputStyle, primaryButton } from "../shared";
+import { Dialog, RATE_TYPE_LABEL, T, claimBasis, formatMoney, ghostButton, inputStyle, moduleLabel, primaryButton } from "../shared";
 import { draftClaim } from "../invoicePdf";
 import { ClaimInvoicePreview } from "./ClaimInvoiceViewer";
 
@@ -15,6 +15,12 @@ const smallButton = { ...ghostButton, padding: "7px 12px", fontSize: 12.5, fontW
 const firstOpen = (figures) => (figures.canRequestFull ? "full" : figures.canRequestAdvance ? "advance" : null);
 const canRequest = (figures, type) => (type === "advance" ? figures.canRequestAdvance : type === "full" ? figures.canRequestFull : false);
 const amountFor = (figures, type) => (type === "advance" ? figures.advanceAmount : type === "full" ? figures.balance : 0);
+// One way of paying's figures for the unit being claimed (a module, or the whole course): the
+// unit's own figures on top of the way of paying (rate, currency, advance %).
+const forUnit = (option, unitKey) => {
+  const unit = option.units?.find((u) => u.key === unitKey) || option.units?.[0] || {};
+  return { ...option, ...unit };
+};
 
 // A tick when it's done, an empty ring while it's still needed.
 function Mark({ done }) {
@@ -38,19 +44,23 @@ function ChecklistRow({ done, title, sub, actions, highlight = false, ...rest })
   );
 }
 
-// The educator's payment request for one course, on one screen:
+// The educator's payment request for one module of a course (or the whole course, when it has
+// only one module — server claim.rules.js), on one screen:
 //   - how it's worked out (only a choice when they're paid more than one way and the course has
 //     no claim yet), each way showing what it comes to;
 //   - the amount, and an advance or the full payment — a choice only when both are open;
 //   - the two invoices that go with it, as a checklist: the claim invoice made for them (shown
 //     right here, not in another window) and their eTIMS invoice (required);
 //   - an optional note. Then off for review: to their supervisor, or to the admin if they have none.
-export default function RequestPaymentModal({ course, onClose }) {
+export default function RequestPaymentModal({ course, unitKey, onClose }) {
   const submit = useSubmitClaim();
   const fileInput = useRef(null);
-  const options = course.rateOptions?.length ? course.rateOptions : [course];
+  const options = (course.rateOptions?.length ? course.rateOptions : [course]).map((o) => forUnit(o, unitKey));
   const [rateType, setRateType] = useState(course.rateType || options[0].rateType || "session");
   const figures = options.find((o) => o.rateType === rateType) || options[0];
+  const module = figures.whole ? null : moduleLabel(figures);
+  const noun = module ? "module" : "course";
+  const fullLabel = module ? "Module payment" : "Full payment";
   const [type, setType] = useState(firstOpen(figures));
   const [invoice, setInvoice] = useState(null); // { url, filename, size }
   const [uploading, setUploading] = useState(false);
@@ -94,7 +104,7 @@ export default function RequestPaymentModal({ course, onClose }) {
 
   const send = async () => {
     try {
-      await submit.mutateAsync({ classId: course.classId, courseId: course.courseId, type, rateType: figures.rateType || "session", invoiceUrl: invoice.url, invoiceFilename: invoice.filename, note: note.trim() || null });
+      await submit.mutateAsync({ classId: course.classId, courseId: course.courseId, unitKey: figures.key, type, rateType: figures.rateType || "session", invoiceUrl: invoice?.url || null, invoiceFilename: invoice?.filename || null, note: note.trim() || null });
       toast.success(course.supervisor ? `Payment request sent to ${course.supervisor.name}` : "Payment request sent to the admin");
       onClose();
     } catch (err) {
@@ -102,9 +112,11 @@ export default function RequestPaymentModal({ course, onClose }) {
     }
   };
 
-  const missing = !type ? "Nothing can be requested for this course right now." : !invoice ? "Attach your eTIMS invoice to send." : null;
+  // A module payment its advance covers in full has nothing to invoice.
+  const needsInvoice = amount > 0;
+  const missing = !type ? `Nothing can be requested for this ${noun} right now.` : needsInvoice && !invoice ? "Attach your eTIMS invoice to send." : null;
   const route = course.supervisor ? `Goes to ${course.supervisor.name}, then to the admin.` : "Goes to the admin for payment.";
-  const dropHandlers = invoice || !type
+  const dropHandlers = invoice || !type || !needsInvoice
     ? {}
     : {
         onDragOver: (e) => { e.preventDefault(); setDragging(true); },
@@ -113,7 +125,7 @@ export default function RequestPaymentModal({ course, onClose }) {
       };
 
   return (
-    <Dialog title="Request payment" subtitle={`${course.courseName}${course.className ? ` · ${course.className}` : ""}`} onClose={onClose} busy={busy} width={620}>
+    <Dialog title={module ? `Request payment · ${module}` : "Request payment"} subtitle={`${course.courseName}${course.className ? ` · ${course.className}` : ""}`} onClose={onClose} busy={busy} width={620}>
       {/* How it's worked out — a choice only when there is one, each showing what it comes to. */}
       {options.length > 1 ? (
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14, flexWrap: "wrap" }}>
@@ -152,18 +164,24 @@ export default function RequestPaymentModal({ course, onClose }) {
                 <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: T.inkMuted, textTransform: "uppercase", letterSpacing: "0.4px" }}>You&apos;re requesting</p>
                 <p style={{ margin: "4px 0 0", fontSize: 30, fontWeight: 800, color: T.ink, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.5px" }}>{money(amount)}</p>
               </div>
-              {!bothOpen && <span style={{ fontSize: 13.5, fontWeight: 700, color: T.accent }}>{type === "advance" ? `Advance (${figures.advancePercent}%)` : TYPE_LABEL[type]}</span>}
+              {!bothOpen && <span style={{ fontSize: 13.5, fontWeight: 700, color: T.accent }}>{type === "advance" ? `Advance (${figures.advancePercent}%)` : fullLabel}</span>}
             </div>
             <p style={{ margin: "6px 0 0", fontSize: 12.5, color: T.inkMuted }}>
               {type === "advance" ? `${figures.advancePercent}% of ${claimBasis({ ...draft, type: "advance" })}` : claimBasis(draft)}
               {draft.advanceDeducted > 0 ? `, less the ${money(draft.advanceDeducted)} advance` : ""}
             </p>
+            {type === "full" && figures.topUp && (
+              <p style={{ margin: "6px 0 0", fontSize: 12.5, color: T.inkMuted }}>Sessions added to this {noun} after it was last claimed. Only these are paid.</p>
+            )}
+            {type === "full" && amount <= 0 && (
+              <p style={{ margin: "6px 0 0", fontSize: 12.5, color: T.inkMuted }}>Your advance already covers this {noun}. Sending it closes the {noun}; no eTIMS invoice is needed.</p>
+            )}
 
             {bothOpen && (
               <div role="radiogroup" aria-label="Advance or full payment" style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
                 {[
                   ["advance", `Advance (${figures.advancePercent}%)`, figures.advanceAmount],
-                  ["full", TYPE_LABEL.full, figures.balance],
+                  ["full", fullLabel, figures.balance],
                 ].map(([key, label, value]) => {
                   const selected = type === key;
                   return (
@@ -185,13 +203,13 @@ export default function RequestPaymentModal({ course, onClose }) {
             )}
           </>
         ) : (
-          <p style={{ margin: 0, fontSize: 14, color: T.inkMuted, lineHeight: 1.5 }}>{figures.fullBlocked || figures.advanceBlocked || "Nothing can be requested for this course right now."}</p>
+          <p style={{ margin: 0, fontSize: 14, color: T.inkMuted, lineHeight: 1.5 }}>{figures.fullBlocked || figures.advanceBlocked || `Nothing can be requested for this ${noun} right now.`}</p>
         )}
       </div>
       {closedReason && (
         <p style={{ display: "flex", alignItems: "flex-start", gap: 6, margin: "8px 2px 0", fontSize: 12.5, color: T.inkMuted, lineHeight: 1.45 }}>
           <FiInfo size={13} style={{ flexShrink: 0, marginTop: 2 }} />
-          {type === "full" ? "Advance isn't available." : "Full payment isn't available yet."} {closedReason.replace(/\.\s.*$/, "").replace(/\.?$/, ".")}
+          {type === "full" ? "Advance isn't available." : `${fullLabel} isn't available yet.`} {closedReason.replace(/\.\s.*$/, "").replace(/\.?$/, ".")}
         </p>
       )}
 
@@ -212,7 +230,7 @@ export default function RequestPaymentModal({ course, onClose }) {
             {previewOpen && draft && <ClaimInvoicePreview claim={draft} height={440} />}
 
             <input ref={fileInput} type="file" accept="application/pdf,.pdf" hidden onChange={(e) => { attach(e.target.files?.[0]); e.target.value = ""; }} />
-            <ChecklistRow
+            {needsInvoice && <ChecklistRow
               done={!!invoice}
               highlight={dragging}
               title={invoice ? invoice.filename : "eTIMS invoice"}
@@ -230,7 +248,7 @@ export default function RequestPaymentModal({ course, onClose }) {
                 )
               }
               {...dropHandlers}
-            />
+            />}
           </div>
 
           {noteOpen ? (

@@ -3,7 +3,7 @@ import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { FiChevronRight, FiFileText, FiInbox, FiSearch, FiSliders, FiUsers } from "react-icons/fi";
 import { usePermissions } from "../../../hooks/usePermissions";
 import { useWorkspaceClaims } from "../hooks/useClaims";
-import { ClaimStatusPill, T, TYPE_LABEL, cardStyle, formatDate, formatMoney } from "../shared";
+import { ClaimStatusPill, T, cardStyle, claimSubject, formatDate, formatMoney, typeLabel } from "../shared";
 
 // Educator claims, for the workspace: the admin app's Billing → "Educator Claims" tab
 // (`embedded`: Billing supplies the heading; see BillingPage.jsx). An educator's claim is approved
@@ -45,7 +45,7 @@ export default function ClaimsReviewPage({ embedded = false }) {
     const term = search.trim().toLowerCase();
     return claims
       .filter((c) => c.status === stage)
-      .filter((c) => !term || [c.teacherName, c.courseName, c.className, c.hubName, c.claimNumber].some((text) => text?.toLowerCase().includes(term)));
+      .filter((c) => !term || [c.teacherName, c.courseName, c.moduleName, c.className, c.hubName, c.claimNumber].some((text) => text?.toLowerCase().includes(term)));
   }, [claims, stage, search]);
   const headerButton = { display: "inline-flex", alignItems: "center", gap: 8, padding: "10px 16px", borderRadius: 10, border: `1.5px solid ${T.border}`, background: "#fff", color: T.accent, fontSize: 13.5, fontWeight: 700, fontFamily: "Inter, sans-serif", cursor: "pointer" };
 
@@ -112,10 +112,10 @@ export default function ClaimsReviewPage({ embedded = false }) {
               <button key={claim.id} type="button" onClick={() => open(claim.id)} className="claim-row" style={{ display: "flex", alignItems: "center", gap: 14, width: "100%", padding: "14px 18px", textAlign: "left", cursor: "pointer", fontFamily: "Inter, sans-serif", background: "#fff", border: "none", borderTop: index ? `1px solid #F1F5F9` : "none", flexWrap: "wrap" }}>
                 <div style={{ flex: "2 1 220px", minWidth: 0 }}>
                   <p style={{ margin: 0, fontSize: 14, fontWeight: 800, color: T.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{claim.teacherName}</p>
-                  <p style={{ margin: "2px 0 0", fontSize: 12.5, color: T.inkMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{[claim.courseName, claim.className, claim.hubName].filter(Boolean).join(" · ")}</p>
+                  <p style={{ margin: "2px 0 0", fontSize: 12.5, color: T.inkMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{[claimSubject(claim), claim.className, claim.hubName].filter(Boolean).join(" · ")}</p>
                 </div>
                 <div style={{ flex: "1 1 130px", minWidth: 0 }}>
-                  <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: T.ink }}>{TYPE_LABEL[claim.type]}</p>
+                  <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: T.ink }}>{typeLabel(claim)}</p>
                   <p style={{ margin: "2px 0 0", fontSize: 12, color: T.inkFaint }}>{claim.sessionsDelivered}/{claim.sessionsTotal} sessions · {formatDate(claim.createdAt)}</p>
                 </div>
                 <ClaimStatusPill status={claim.status} size="small" />

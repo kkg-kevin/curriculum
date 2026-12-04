@@ -2,7 +2,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { FiArrowLeft, FiCheck, FiEye, FiFileText, FiInfo, FiX } from "react-icons/fi";
 import { useAdminDecision, useClaim, useClaimPayouts, useMarkClaimPaid, usePayClaimByMpesa, useSupervisorDecision } from "../hooks/useClaims";
-import { ClaimStatusPill, ClaimTimeline, LocationChip, RATE_TYPE_LABEL, T, TYPE_LABEL, formatDate, formatMoney, ghostButton, inputStyle, invoiceHref, primaryButton, rateDetail, unitsLabel } from "../shared";
+import { ClaimStatusPill, ClaimTimeline, LocationChip, RATE_TYPE_LABEL, T, formatDate, formatMoney, ghostButton, inputStyle, invoiceHref, moduleLabel, primaryButton, rateDetail, typeLabel, unitsLabel } from "../shared";
 import { InvoicePanel, useSideBySide } from "./ClaimInvoiceViewer";
 import SessionEvidence from "./SessionEvidence";
 import { HistoryButton } from "../../activity/components/RecordStamp";
@@ -149,8 +149,15 @@ export function ClaimReview({ claimId, canSupervise, canApprove, onDone, frame, 
   const stage = claim.status === "pending_supervisor" ? "supervisor" : claim.status === "pending_admin" ? "admin" : null;
   const myTurn = (stage === "supervisor" && canSupervise) || (stage === "admin" && canApprove);
   const decide = stage === "supervisor" ? supervisor : admin;
+  // A module's claim (4 Dec 2026): its own module's records and sessions. A claim for the whole
+  // course from before module claims, on a course now claimed by module, shows them all.
+  const module = moduleLabel(claim);
+  const unitKey = claim.moduleId || "course";
+  const unit = claim.course?.units?.find((u) => u.key === unitKey) || null;
+  const unitSessions = claim.course?.sessions?.filter((s) => s.unitKey === unitKey) || [];
+  const shownCourse = claim.course && unitSessions.length ? { ...claim.course, sessions: unitSessions } : claim.course;
   const then = pairs(claim.evidence);
-  const now = pairs(claim.course?.evidence);
+  const now = pairs(unit?.evidence || claim.course?.evidence);
   const href = invoiceHref(claim);
   const toggle = (kind) => setViewing((v) => (v === kind ? null : kind));
   const invoiceButton = (kind) => ({
@@ -182,6 +189,7 @@ export function ClaimReview({ claimId, canSupervise, canApprove, onDone, frame, 
             <div style={{ minWidth: 0 }}>
               <p style={{ margin: 0, fontSize: 16, fontWeight: 800, color: T.ink }}>{claim.teacherName}</p>
               <p style={{ margin: "3px 0 0", fontSize: 13, color: T.inkMuted }}>{claim.courseName}{claim.className ? ` · ${claim.className}` : ""}</p>
+              {(claim.type === "advance" || claim.type === "full") && <p style={{ margin: "3px 0 0", fontSize: 12.5, fontWeight: 700, color: T.accentMid }}>{module || "Whole course"}</p>}
             </div>
             <ClaimStatusPill status={claim.status} size="small" />
           </div>
@@ -191,9 +199,16 @@ export function ClaimReview({ claimId, canSupervise, canApprove, onDone, frame, 
           </div>
           <div style={{ borderTop: `1px solid ${T.border}`, paddingTop: 6 }}>
             <Row label="Worked out" value={RATE_TYPE_LABEL[claim.rateType || "session"]} />
-            <Row label="Delivered" value={`${unitsLabel(claim.unitsDelivered ?? claim.sessionsDelivered, claim.rateType)} of ${unitsLabel(claim.unitsTotal ?? claim.sessionsTotal, claim.rateType)}`} />
+            {claim.type === "full" && module ? (
+              <>
+                <Row label="Delivered" value={`${claim.sessionsDelivered} of ${claim.sessionsTotal} sessions`} />
+                <Row label="Paid for" value={unitsLabel(claim.unitsDelivered ?? claim.sessionsDelivered, claim.rateType)} />
+              </>
+            ) : (
+              <Row label="Delivered" value={`${unitsLabel(claim.unitsDelivered ?? claim.sessionsDelivered, claim.rateType)} of ${unitsLabel(claim.unitsTotal ?? claim.sessionsTotal, claim.rateType)}`} />
+            )}
             <Row label="Rate" value={rateDetail(claim)} />
-            <Row label="Course value" value={money(claim.courseAmount)} />
+            <Row label={module ? "Module value" : "Course value"} value={money(claim.courseAmount)} />
             {claim.type === "full" && claim.advanceDeducted > 0 && <Row label="Less advance" value={`− ${money(claim.advanceDeducted)}`} />}
             <div style={{ borderTop: `1px dashed ${T.border}`, marginTop: 4 }}>
               <Row label={claim.type === "advance" ? "Advance requested" : "Amount requested"} value={money(claim.amount)} strong />
@@ -267,7 +282,7 @@ export function ClaimReview({ claimId, canSupervise, canApprove, onDone, frame, 
               </div>
             ))}
           </div>
-        ) : claim.course ? <SessionEvidence course={claim.course} /> : (
+        ) : claim.course ? <SessionEvidence course={shownCourse} /> : (
           <p style={{ margin: 0, padding: "18px 16px", borderRadius: 12, background: "#fff", border: `1px solid ${T.border}`, fontSize: 13, color: T.inkMuted }}>The class or course behind this claim has since been removed, so its session records can't be shown. The figures above are what was recorded when the claim was submitted.</p>
         )}
       </div>
@@ -328,7 +343,7 @@ export function ClaimReview({ claimId, canSupervise, canApprove, onDone, frame, 
   const panel = viewing && <InvoicePanel claim={claim} kind={viewing} onKind={setViewing} onClose={() => setViewing(null)} />;
 
   return frame({
-    title: `${TYPE_LABEL[claim.type]} claim · ${money(claim.amount)}`,
+    title: `${typeLabel(claim)} claim · ${money(claim.amount)}`,
     subtitle: `${claim.claimNumber} · submitted ${formatDate(claim.createdAt)}`,
     wide: Boolean(viewing && wide),
     busy,

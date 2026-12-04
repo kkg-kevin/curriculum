@@ -4,6 +4,7 @@ const TeacherModel = require("../teachers/teacher.model");
 const AccessService = require("../access/access.service");
 const { can } = require("../access/access.service");
 const { rolesOf } = require("../auth/account-roles");
+const { moduleLabel } = require("./claim.rules");
 
 // In-app notifications for a claim's journey. Where each one opens is decided client-side from
 // its payload — see NotificationBell.jsx's resolveNotificationPath.
@@ -12,7 +13,15 @@ const { rolesOf } = require("../auth/account-roles");
 // time they run, so a notification that can't be delivered is logged and dropped.
 
 const money = (claim) => `${claim.currency} ${Math.round(claim.amount).toLocaleString("en-KE")}`;
-const kind = (claim) => (claim.type === "advance" ? "advance" : "full payment");
+// Claims by module (4 Dec 2026): "an advance" / "the payment for Module 2 · Game Creators" /
+// "full payment" (a course claimed whole).
+const kind = (claim) => (claim.type === "advance" ? "advance" : claim.moduleName ? "module payment" : "full payment");
+// What it's for: "Code Foundations (Module 2 · Game Creators)".
+const what = (claim, fallback) => {
+  const course = claim.courseName || fallback;
+  const module = moduleLabel(claim);
+  return module ? `${course} (${module})` : course;
+};
 
 // Who reviews claims at a stage: the workspace owner, plus staff whose role can edit that module
 // ("claims" = supervisor review, "claims-approval" = final approval and payment).
@@ -56,13 +65,26 @@ const guarded = (fn) => async (...args) => {
 };
 
 module.exports = {
+  // A module (or a course claimed whole) is fully delivered and can be claimed — sent once for
+  // each set of sessions waiting (claim.service.js's notifyReadyUnits, nightly).
+  ready: guarded(async ({ userId, ownerAdminId, classId, courseId, unitKey, title, message, dedupeKey }) => {
+    await NotificationService.notifyPerson(userId, {
+      type: "claim_ready",
+      title,
+      message,
+      ownerAdminId,
+      dedupeKey,
+      payload: { route: `/teacher-portal/claims/${classId}/${courseId}?module=${encodeURIComponent(unitKey)}` },
+    });
+  }),
+
   // A new claim goes to whoever reviews it: the educator's supervisor, or — when they have
   // none — the workspace's own approvers.
   submitted: guarded((claim) => {
     const event = {
       type: "claim_submitted",
       title: "New claim to review",
-      message: `${claim.teacherName} requested ${kind(claim) === "advance" ? "an advance" : "full payment"} of ${money(claim)} for ${claim.courseName || "a course"}.`,
+      message: `${claim.teacherName} requested ${claim.type === "advance" ? "an advance" : kind(claim)} of ${money(claim)} for ${what(claim, "a course")}.`,
     };
     return claim.status === "pending_supervisor" && claim.supervisorId ? toSupervisor(claim, event) : toReviewers(claim, "claims-approval", event);
   }),
@@ -72,12 +94,12 @@ module.exports = {
     await toReviewers(claim, "claims-approval", {
       type: "claim_awaiting_approval",
       title: "Claim ready to pay",
-      message: `${claim.supervisorName || "A supervisor"} approved ${claim.teacherName}'s ${kind(claim)} claim of ${money(claim)} for ${claim.courseName || "a course"}.`,
+      message: `${claim.supervisorName || "A supervisor"} approved ${claim.teacherName}'s ${kind(claim)} claim of ${money(claim)} for ${what(claim, "a course")}.`,
     });
     await toEducator(claim, {
       type: "claim_approved",
       title: "Claim approved by your supervisor",
-      message: `Your ${kind(claim)} claim of ${money(claim)} for ${claim.courseName || "your course"} has been approved and is awaiting payment.`,
+      message: `Your ${kind(claim)} claim of ${money(claim)} for ${what(claim, "your course")} has been approved and is awaiting payment.`,
     });
   }),
 
@@ -85,21 +107,21 @@ module.exports = {
     toEducator(claim, {
       type: "claim_rejected",
       title: "Claim declined",
-      message: `Your ${kind(claim)} claim of ${money(claim)} for ${claim.courseName || "your course"} was declined: ${claim.rejectionReason || "no reason given"}`,
+      message: `Your ${kind(claim)} claim of ${money(claim)} for ${what(claim, "your course")} was declined: ${claim.rejectionReason || "no reason given"}`,
     })),
 
   approved: guarded((claim) =>
     toEducator(claim, {
       type: "claim_approved",
       title: "Claim approved for payment",
-      message: `Your ${kind(claim)} claim of ${money(claim)} for ${claim.courseName || "your course"} has been approved and is awaiting payment.`,
+      message: `Your ${kind(claim)} claim of ${money(claim)} for ${what(claim, "your course")} has been approved and is awaiting payment.`,
     })),
 
   paid: guarded((claim) =>
     toEducator(claim, {
       type: "claim_paid",
       title: "Claim paid",
-      message: `${money(claim)} has been paid for ${claim.courseName || "your course"}${claim.paymentReference ? ` (ref ${claim.paymentReference})` : ""}.`,
+      message: `${money(claim)} has been paid for ${what(claim, "your course")}${claim.paymentReference ? ` (ref ${claim.paymentReference})` : ""}.`,
     })),
 
   // Paying a claim by M-Pesa (payments/mpesa/mpesa.operations.js): Safaricom's answer, to the
@@ -108,13 +130,13 @@ module.exports = {
     toReviewers(claim, "claims-approval", {
       type: "claim_payout_sent",
       title: "Claim paid by M-Pesa",
-      message: `${money(claim)} reached ${receiverName || claim.teacherName || "the educator"} for ${claim.courseName || "their course"}${receipt ? ` (M-Pesa ${receipt})` : ""}.${note ? ` ${note}` : ""}`,
+      message: `${money(claim)} reached ${receiverName || claim.teacherName || "the educator"} for ${what(claim, "their course")}${receipt ? ` (M-Pesa ${receipt})` : ""}.${note ? ` ${note}` : ""}`,
     })),
 
   payoutFailed: guarded((claim, reason) =>
     toReviewers(claim, "claims-approval", {
       type: "claim_payout_failed",
       title: "M-Pesa payment of a claim didn't go through",
-      message: `Paying ${money(claim)} to ${claim.teacherName || "the educator"} for ${claim.courseName || "their course"}: ${reason || "M-Pesa didn't complete it"}. The claim is still approved.`,
+      message: `Paying ${money(claim)} to ${claim.teacherName || "the educator"} for ${what(claim, "their course")}: ${reason || "M-Pesa didn't complete it"}. The claim is still approved.`,
     })),
 };

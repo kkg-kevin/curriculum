@@ -31,6 +31,28 @@ export function formatDate(value) {
 
 export const TYPE_LABEL = { advance: "Advance", full: "Full payment", bookings: "Mentor sessions", covers: "Covered sessions" };
 
+// Claims by module (4 Dec 2026, server claim.rules.js): a course with two or more modules is
+// claimed one module at a time; a claim (or a unit's figures) carries moduleName / moduleNumber,
+// null when the course is claimed whole.
+// "Module 2 · Game Creators" — or just the name when it already says "Module 2".
+export function moduleLabel(x) {
+  const name = x?.moduleName;
+  if (!name) return null;
+  if (!x.moduleNumber || /^module\s*\d+/i.test(name.trim())) return name;
+  return `Module ${x.moduleNumber} · ${name}`;
+}
+
+// "Advance" / "Module payment" / "Full payment".
+export function typeLabel(claim) {
+  if (claim?.type === "full" && claim.moduleName) return "Module payment";
+  return TYPE_LABEL[claim?.type] || "Claim";
+}
+
+// What a claim is for, in one line: "Code Foundations · Module 2 · Game Creators".
+export function claimSubject(claim) {
+  return [claim?.courseName, moduleLabel(claim)].filter(Boolean).join(" · ");
+}
+
 // How a claim (or a course's figures) is worked out — per session, by the hour, by the day, or
 // Base plus (its own session rate plus a commission per enrolled learner, each session), at the
 // workspace's rates (Settings → Educator pay). Older claims are all per session.
@@ -89,7 +111,7 @@ export const CLAIM_STATUS = {
   rejected: { label: "Declined", bg: "#FEF2F2", color: "#B91C1C", border: "#FECACA" },
 };
 
-// Where a whole course stands for the educator (server: claim.service.js's buildFigures).
+// Where a whole course, or one of its modules, stands for the educator (server: claim.rules.js).
 export const COURSE_STAGE = {
   not_started: { label: "Not started", bg: "#F9FAFB", color: "#6B7280", border: "#E5E7EB" },
   in_progress: { label: "In progress", bg: "#F5F3FF", color: "#6D28D9", border: "#DDD6FE" },

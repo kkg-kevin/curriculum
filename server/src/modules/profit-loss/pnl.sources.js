@@ -49,7 +49,7 @@ async function loadRecords(ws) {
   const invoiceIds = invoices.map((i) => i.id);
   const [payments, claims, bookings, commissions, expenseClaims, creditRefunds, wallets, orgCosts, settingsRow] = await Promise.all([
     chunked("billing_payments", "invoiceId", invoiceIds),
-    db("teacher_claims").whereIn("ownerAdminId", owners).select("id", "teacherId", "classId", "courseId", "hubId", "claimNumber", "teacherName", "courseName", "className", "hubName", "type", "status", "amount", "currency", "adminDecidedAt", "paidAt", "updatedAt", "createdAt"),
+    db("teacher_claims").whereIn("ownerAdminId", owners).select("id", "teacherId", "classId", "courseId", "hubId", "claimNumber", "teacherName", "courseName", "moduleName", "moduleNumber", "className", "hubName", "type", "status", "amount", "currency", "adminDecidedAt", "paidAt", "updatedAt", "createdAt"),
     db("mentor_bookings").whereIn("ownerAdminId", owners).where((q) => q.whereIn("status", BOOKING_HELD).orWhereNotNull("refundStatus"))
       .select("id", "teacherId", "hubId", "hubName", "date", "status", "invoiceId", "educatorPay", "hubShare", "deskFeeOwner", "refundStatus", "refundAmount", "refundedAt", "claimId", "settlementId", "courseName", "sessionTitle", "learnerId"),
     db("affiliate_commissions").whereIn("ownerAdminId", owners).whereNot("status", "cancelled").select("id", "affiliateId", "invoiceId", "invoiceNumber", "amount", "currency", "status", "payoutId", "kind", "createdAt"),
@@ -149,7 +149,7 @@ function buildLines(rec, basis) {
     if (!date) continue;
     lines.push(lineOf({
       side: "out", kind: "teaching", amount: c.amount, date,
-      title: c.claimNumber || "Educator claim", sub: [c.teacherName, c.courseName, c.className].filter(Boolean).join(" · "), source: { type: "teacher_claim", id: c.id },
+      title: c.claimNumber || "Educator claim", sub: [c.teacherName, c.courseName, require("../claims/claim.rules").moduleLabel(c), c.className].filter(Boolean).join(" · "), source: { type: "teacher_claim", id: c.id },
     }, resolver.forClass(c.classId, c.hubId)));
   }
 
