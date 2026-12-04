@@ -15,7 +15,7 @@ import { OverviewPanel, ProfileKpis, QualityPanel, TeachingPanel } from "../../e
 import PublishingCard from "../../educator-profiles/components/PublishingCard";
 import StandardsCard from "../../mentor-standards/StandardsCard";
 import { useSupervisorClaims } from "../../claims/hooks/useClaims";
-import { ClaimStatusPill, TYPE_LABEL, cardStyle, formatDate, formatMoney } from "../../claims/shared";
+import { ClaimStatusPill, cardStyle, claimSubject, formatDate, formatMoney, typeLabel } from "../../claims/shared";
 import { Avatar } from "../../claims/components/supervisorParts";
 import { Tabs } from "../../../components/ui/TabBar";
 import { QaPageStyles, QaStyles, T, font, hint } from "../shared";
@@ -55,8 +55,8 @@ function ClaimsPanel({ claims }) {
       {claims.map((c) => (
         <Link key={c.id} to={`/supervisor-portal/claims/${c.id}`} style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", padding: "12px 18px", borderTop: "1px solid #F3F4F6", textDecoration: "none", color: "inherit" }}>
           <div style={{ flex: "1 1 240px", minWidth: 0 }}>
-            <p style={{ margin: 0, fontSize: 13.5, fontWeight: 800, color: T.ink }}>{c.courseName || TYPE_LABEL[c.type] || "Claim"}</p>
-            <p style={{ margin: "2px 0 0", fontSize: 12.5, color: T.inkMuted }}>{[TYPE_LABEL[c.type], c.className, c.hubName, formatDate(c.createdAt)].filter(Boolean).join(" · ")}</p>
+            <p style={{ margin: 0, fontSize: 13.5, fontWeight: 800, color: T.ink }}>{claimSubject(c) || typeLabel(c)}</p>
+            <p style={{ margin: "2px 0 0", fontSize: 12.5, color: T.inkMuted }}>{[typeLabel(c), c.className, c.hubName, formatDate(c.createdAt)].filter(Boolean).join(" · ")}</p>
           </div>
           <strong style={{ fontSize: 14, color: T.ink, fontVariantNumeric: "tabular-nums" }}>{formatMoney(c.amount, c.currency || currency)}</strong>
           <ClaimStatusPill status={c.status} size="small" />

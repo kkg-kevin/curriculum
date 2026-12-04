@@ -4,7 +4,7 @@ import { FiAlertTriangle, FiArrowRight, FiCheckCircle, FiClock, FiDollarSign, Fi
 import MessageEducatorsDialog from "../../supervisor-portal/components/MessageEducatorsDialog";
 import { useAuth } from "../../../context/AuthContext";
 import { useSupervisorClaims } from "../hooks/useClaims";
-import { T, cardStyle, formatDate, formatMoney, TYPE_LABEL, ClaimStatusPill } from "../shared";
+import { T, cardStyle, claimSubject, formatDate, formatMoney, typeLabel, ClaimStatusPill } from "../shared";
 import { Avatar, ClaimCard, HeroStat, OVERDUE_DAYS, daysSince, greeting } from "../components/supervisorParts";
 import SupervisorQaCard from "../../qa/components/SupervisorQaCard";
 import { useTotMarking } from "../../tot/hooks/useTot";
@@ -157,8 +157,8 @@ export default function SupervisorDashboardPage() {
                 <button key={claim.id} type="button" onClick={() => open(claim.id)} className="supervisor-recent" style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", padding: "11px 18px", textAlign: "left", cursor: "pointer", fontFamily: "Inter, sans-serif", background: "#fff", border: "none", borderTop: index ? "1px solid #F1F5F9" : "none", flexWrap: "wrap" }}>
                   <Avatar name={claim.teacherName} size={32} />
                   <span style={{ flex: "1 1 200px", minWidth: 0 }}>
-                    <span style={{ display: "block", fontSize: 13.5, fontWeight: 700, color: T.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{claim.teacherName} · {TYPE_LABEL[claim.type]}</span>
-                    <span style={{ display: "block", fontSize: 12, color: T.inkFaint, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{claim.courseName} · decided {formatDate(claim.supervisorDecidedAt || claim.updatedAt)}</span>
+                    <span style={{ display: "block", fontSize: 13.5, fontWeight: 700, color: T.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{claim.teacherName} · {typeLabel(claim)}</span>
+                    <span style={{ display: "block", fontSize: 12, color: T.inkFaint, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{claimSubject(claim)} · decided {formatDate(claim.supervisorDecidedAt || claim.updatedAt)}</span>
                   </span>
                   <ClaimStatusPill status={claim.status} size="small" />
                   <span style={{ minWidth: 96, textAlign: "right", fontSize: 14, fontWeight: 800, color: T.accent, fontVariantNumeric: "tabular-nums" }}>{formatMoney(claim.amount, claim.currency)}</span>

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { FiArrowLeft, FiFileText, FiSearch } from "react-icons/fi";
 import { useMyClaims } from "../../claims/hooks/useClaims";
-import { ClaimStatusPill, T, TYPE_LABEL, cardStyle, claimBasis, formatDate, formatMoney } from "../../claims/shared";
+import { ClaimStatusPill, T, cardStyle, claimBasis, claimSubject, formatDate, formatMoney, typeLabel } from "../../claims/shared";
 import { ClaimInvoiceLinks } from "../../claims/components/ClaimCard";
 import { InvoicePanel, useSideBySide } from "../../claims/components/ClaimInvoiceViewer";
 
@@ -48,7 +48,7 @@ export default function InvoicesPage({ embedded = false }) {
     const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return claims.filter((c) => {
       if (statuses && !statuses.includes(c.status)) return false;
-      const text = [c.claimNumber, c.courseName, c.className, c.hubName, c.invoiceFilename].filter(Boolean).join(" ").toLowerCase();
+      const text = [c.claimNumber, c.courseName, c.moduleName, c.className, c.hubName, c.invoiceFilename].filter(Boolean).join(" ").toLowerCase();
       return words.every((w) => text.includes(w));
     });
   }, [claims, filter, search]);
@@ -133,14 +133,14 @@ export default function InvoicesPage({ embedded = false }) {
             <div key={c.id} style={{ ...cardStyle, padding: "14px 18px", display: "flex", alignItems: "center", gap: viewed ? 10 : 16, flexWrap: "wrap", ...(viewed?.id === c.id ? { borderColor: T.accent, boxShadow: `0 0 0 1px ${T.accent}` } : null) }}>
               <div style={{ flex: "1 1 260px", minWidth: 0 }}>
                 <p style={{ margin: 0, fontSize: 11.5, fontWeight: 700, color: T.inkFaint }}>{c.claimNumber} · {formatDate(c.createdAt)}</p>
-                <p style={{ margin: "2px 0 0", fontSize: 14.5, fontWeight: 800, color: T.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.courseName}</p>
+                <p style={{ margin: "2px 0 0", fontSize: 14.5, fontWeight: 800, color: T.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{claimSubject(c)}</p>
                 <p style={{ margin: "1px 0 0", fontSize: 12.5, color: T.inkMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {[c.className, c.hubName].filter(Boolean).join(" · ")}
                 </p>
               </div>
               <div style={{ flex: "0 1 220px", minWidth: 0 }}>
                 <p style={{ margin: 0, fontSize: 15, fontWeight: 900, color: T.accent, fontVariantNumeric: "tabular-nums" }}>{formatMoney(c.amount, c.currency)}</p>
-                <p style={{ margin: "1px 0 0", fontSize: 12, color: T.inkMuted }}>{TYPE_LABEL[c.type]} · {claimBasis(c)}</p>
+                <p style={{ margin: "1px 0 0", fontSize: 12, color: T.inkMuted }}>{typeLabel(c)} · {claimBasis(c)}</p>
               </div>
               <div style={{ flex: "0 0 auto" }}>
                 <ClaimStatusPill status={c.status} size="small" />

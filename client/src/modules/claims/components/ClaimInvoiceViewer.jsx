@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { FiDownload, FiExternalLink, FiX } from "react-icons/fi";
 import { claimInvoiceFile } from "../invoicePdf";
-import { T, ghostButton, invoiceHref, primaryButton } from "../shared";
+import { T, claimSubject, ghostButton, invoiceHref, primaryButton } from "../shared";
 
 // The claim's invoice PDF, built in the browser from its own figures (invoicePdf.js), as a
 // temporary address the page can show — rebuilt whenever `claim` changes.
@@ -141,7 +141,7 @@ export function InvoicePanel({ claim, kind, onKind, onClose }) {
     <section aria-label={title} style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0, background: "#fff", borderRadius: 16, border: `1px solid ${T.border}`, overflow: "hidden", fontFamily: "Inter, sans-serif" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", borderBottom: `1px solid ${T.border}`, flexWrap: "wrap" }}>
         <div style={{ flex: "1 1 160px", minWidth: 0 }}>
-          <p style={{ margin: 0, fontSize: 14.5, fontWeight: 800, color: T.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{claim.courseName}</p>
+          <p style={{ margin: 0, fontSize: 14.5, fontWeight: 800, color: T.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{claimSubject(claim)}</p>
           <p style={{ margin: "1px 0 0", fontSize: 12, color: T.inkMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{[claim.claimNumber, claim.className, claim.hubName].filter(Boolean).join(" · ")}</p>
         </div>
         {claim.invoiceUrl && (
@@ -190,7 +190,7 @@ export default function ClaimInvoiceViewer({ claim, onClose }) {
         <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", borderBottom: `1px solid ${T.border}`, flexWrap: "wrap" }}>
           <div style={{ flex: "1 1 180px", minWidth: 0 }}>
             <p style={{ margin: 0, fontSize: 15, fontWeight: 800, color: T.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{title}</p>
-            <p style={{ margin: "1px 0 0", fontSize: 12, color: T.inkMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{[claim.courseName, claim.className].filter(Boolean).join(" · ")}</p>
+            <p style={{ margin: "1px 0 0", fontSize: 12, color: T.inkMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{[claimSubject(claim), claim.className].filter(Boolean).join(" · ")}</p>
           </div>
           <a href={file?.url} target="_blank" rel="noreferrer" aria-disabled={!file} onClick={(e) => !file && e.preventDefault()} style={{ ...ghostButton, padding: "8px 12px", fontSize: 13, textDecoration: "none", opacity: file ? 1 : 0.5 }}>
             <FiExternalLink size={14} /> Open in new tab

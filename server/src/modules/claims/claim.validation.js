@@ -21,10 +21,15 @@ const submitBookingsClaimSchema = z.object({
 const submitClaimSchema = z.object({
   classId: z.string().min(1, "Class is required"),
   courseId: z.string().min(1, "Course is required"),
+  // The module claimed (its id, "other" for sessions in no module, or "course" for a course
+  // claimed whole — claim.rules.js). Left out by an older portal: fine for a whole course.
+  unitKey: z.string().min(1).max(64).optional(),
   type: z.enum(CLAIM_TYPES, { message: "Choose an advance or the full payment" }),
   // Left out by an older portal, which only knew per-session pay.
   rateType: z.enum(RATE_TYPES, { message: "Choose how this claim is worked out" }).optional().default("session"),
-  invoiceUrl: z.string({ error: "Upload your eTIMS invoice as a PDF" }).regex(/^\/uploads\/[A-Za-z0-9-]+\.pdf$/i, "Upload your eTIMS invoice as a PDF"),
+  // Required whenever there is money to pay (checked in claim.service.js): a module payment its
+  // advance covers in full has nothing to invoice.
+  invoiceUrl: z.string({ error: "Upload your eTIMS invoice as a PDF" }).regex(/^\/uploads\/[A-Za-z0-9-]+\.pdf$/i, "Upload your eTIMS invoice as a PDF").optional().nullable(),
   invoiceFilename: z.string().max(255).optional().nullable(),
   note: z.string().max(500).optional().nullable(),
 });

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FiArrowLeft, FiArrowRight, FiEye, FiFileText, FiSearch } from "react-icons/fi";
 import { useWorkspaceClaims } from "../hooks/useClaims";
-import { T, cardStyle, formatDate, formatMoney } from "../shared";
+import { T, cardStyle, claimSubject, formatDate, formatMoney } from "../shared";
 import { InvoicePanel, useSideBySide } from "../components/ClaimInvoiceViewer";
 
 // Claim invoices, for the workspace (/billing/claim-invoices): every invoice the system generated
@@ -56,7 +56,7 @@ export default function ClaimInvoicesPage() {
       .filter((c) => schoolId === "all" || c.hubId === schoolId)
       .filter((c) => {
         if (!words.length) return true;
-        const text = [c.claimNumber, c.teacherName, c.courseName, c.className, c.hubName, c.paymentReference].filter(Boolean).join(" ").toLowerCase();
+        const text = [c.claimNumber, c.teacherName, c.courseName, c.moduleName, c.className, c.hubName, c.paymentReference].filter(Boolean).join(" ").toLowerCase();
         return words.every((w) => text.includes(w));
       });
   }, [invoices, schoolId, search]);
@@ -102,7 +102,7 @@ export default function ClaimInvoicesPage() {
             <span style={{ flex: viewed ? "1 1 100%" : "1 1 260px", minWidth: 0 }}>
               <span style={{ display: "block", fontSize: 11.5, fontWeight: 700, color: T.inkFaint }}>{c.claimNumber} · {formatDate(c.createdAt)}</span>
               <span style={{ display: "block", marginTop: 2, fontSize: 14.5, fontWeight: 800, color: T.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.teacherName}</span>
-              <span style={{ display: "block", marginTop: 1, fontSize: 12.5, color: T.inkMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{[c.courseName, c.className, c.hubName].filter(Boolean).join(" · ")}</span>
+              <span style={{ display: "block", marginTop: 1, fontSize: 12.5, color: T.inkMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{[claimSubject(c), c.className, c.hubName].filter(Boolean).join(" · ")}</span>
             </span>
             <span style={{ flex: "0 1 auto", fontSize: 15, fontWeight: 900, color: T.accent, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{money(c.amount)}</span>
             <span style={{ flex: "0 0 auto", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 2, marginLeft: viewed ? "auto" : 0 }}>

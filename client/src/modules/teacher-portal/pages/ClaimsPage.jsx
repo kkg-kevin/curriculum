@@ -5,7 +5,7 @@ import { useMyClaimCourses } from "../../claims/hooks/useClaims";
 import { CourseStagePill, LocationChip, ProgressBar, T, cardStyle, formatMoney } from "../../claims/shared";
 
 // My Claims — every course the educator teaches, what each is worth, and where its payment
-// stands. A course opens onto its sessions and the payment request itself (ClaimCoursePage).
+// stands (a course with two or more modules is claimed module by module). A course opens onto its sessions and the payment request itself (ClaimCoursePage).
 // Shows the hub picked at the top of the portal (Home Learning is a hub too) — its courses and its
 // totals; switching hub switches the list.
 
@@ -59,6 +59,12 @@ function CourseCard({ course, onOpen }) {
         <div style={{ flex: 1, minWidth: 0 }}>
           <p style={{ margin: 0, fontSize: 15.5, fontWeight: 800, color: T.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{course.courseName}</p>
           <p style={{ margin: "3px 0 0", fontSize: 12.5, color: T.inkMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{course.className || "Class"}</p>
+          {/* Claimed one module at a time (4 Dec 2026), or whole when it has one module. */}
+          <p style={{ margin: "3px 0 0", fontSize: 12, fontWeight: 700, color: course.readyUnits > 0 ? "#C2410C" : T.inkFaint }}>
+            {course.byModule
+              ? `${course.units?.length || 0} modules${course.readyUnits > 0 ? ` · ${course.readyUnits} ready to claim` : ", claimed one at a time"}`
+              : "One module, claimed as a whole"}
+          </p>
         </div>
         <span style={{ width: 30, height: 30, borderRadius: "50%", background: "#F1F5F9", color: T.accent, display: "grid", placeItems: "center", flexShrink: 0 }}><FiChevronRight size={16} /></span>
       </div>
@@ -153,7 +159,7 @@ export default function ClaimsPage({ embedded = false }) {
     <div style={{ fontFamily: "Inter, sans-serif", display: "flex", flexDirection: "column", gap: 18 }}>
       <div>
         {!embedded && <h1 style={{ margin: 0, fontSize: 26, fontWeight: 900, color: T.ink, letterSpacing: "-0.5px" }}>My Claims</h1>}
-        <p style={{ margin: embedded ? 0 : "4px 0 0", fontSize: 13.5, color: T.inkMuted }}>Track payments for your teaching sessions, and request an advance or full payment for a course.</p>
+        <p style={{ margin: embedded ? 0 : "4px 0 0", fontSize: 13.5, color: T.inkMuted }}>Track payments for your teaching sessions, and claim each module of a course once it's delivered (a course with one module is claimed whole), with an advance while it runs.</p>
       </div>
 
       <div className="tp-kpis" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 14 }}>

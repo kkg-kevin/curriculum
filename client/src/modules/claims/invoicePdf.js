@@ -1,6 +1,6 @@
 import { buildInvoicePdf } from "../billing/components/pdf";
 import { BRAND_NAME } from "../../branding";
-import { formatMoney, rateDetail, unitsLabel } from "./shared";
+import { formatMoney, moduleLabel, rateDetail, unitsLabel } from "./shared";
 
 // The invoice the system generates for an educator's claim — one of its two invoices, next to
 // the eTIMS invoice the educator uploads. Drawn from the claim's own figures (fixed when it was
@@ -8,7 +8,8 @@ import { formatMoney, rateDetail, unitsLabel } from "./shared";
 // as the workspace's billing invoices. Before a claim is sent, the same invoice is drawn from the
 // figures on screen as a draft (`draftClaim`), so the educator can check it first.
 
-// A claim-shaped record for a request not sent yet.
+// A claim-shaped record for a request not sent yet. `figures` is the unit's (a module, or the
+// whole course) merged with its way of paying (RequestPaymentModal).
 export function draftClaim(course, figures, type) {
   return {
     claimNumber: null,
@@ -21,13 +22,19 @@ export function draftClaim(course, figures, type) {
     courseName: course.courseName,
     className: course.className,
     hubName: course.hub?.name,
+    moduleName: figures.whole ? null : figures.moduleName || null,
+    moduleNumber: figures.whole ? null : figures.moduleNumber || null,
     currency: figures.currency,
     rateType: figures.rateType,
     rate: figures.rate,
+    sessionRate: figures.sessionRate,
+    baseRate: figures.baseRate,
+    commissionRate: figures.commissionRate,
+    learnerCount: figures.learnerCount,
     unitsTotal: figures.unitsTotal,
-    unitsDelivered: figures.unitsDelivered,
-    courseAmount: figures.courseAmount,
-    advanceDeducted: type === "full" ? figures.advanceRequested : 0,
+    unitsDelivered: type === "full" ? figures.claimUnits : figures.unitsDelivered,
+    courseAmount: figures.value,
+    advanceDeducted: type === "full" ? figures.advanceDeducted : 0,
     amount: type === "advance" ? figures.advanceAmount : figures.balance,
   };
 }
@@ -37,7 +44,9 @@ function invoiceFor(claim) {
   const rateType = claim.rateType || "session";
   const rate = Number(claim.rate ?? claim.sessionRate) || 0;
   const where = [claim.className, claim.hubName].filter(Boolean).join(" · ");
-  const course = `${claim.courseName}${where ? ` · ${where}` : ""}`;
+  const module = moduleLabel(claim);
+  const course = `${claim.courseName}${module ? ` · ${module}` : ""}${where ? ` · ${where}` : ""}`;
+  const of = module ? "module" : "course";
   const amount = Number(claim.amount) || 0;
   const courseAmount = Number(claim.courseAmount) || 0;
 
@@ -46,7 +55,7 @@ function invoiceFor(claim) {
     const unitsTotal = claim.unitsTotal ?? claim.sessionsTotal;
     const percent = courseAmount > 0 ? Math.round((amount / courseAmount) * 100) : 0;
     items = [{
-      description: `${course}\nAdvance: ${percent}% of the course's value of ${formatMoney(courseAmount, currency)} (${unitsLabel(unitsTotal, rateType)} × ${rateDetail({ ...claim, rate, rateType, currency })})`,
+      description: `${course}\nAdvance: ${percent}% of the ${of}'s value of ${formatMoney(courseAmount, currency)} (${unitsLabel(unitsTotal, rateType)} × ${rateDetail({ ...claim, rate, rateType, currency })})`,
       quantity: 1,
       unitAmount: amount,
       totalAmount: amount,
@@ -57,10 +66,11 @@ function invoiceFor(claim) {
       description: `${course}\n${unitsLabel(delivered, rateType)} delivered at ${rateDetail({ ...claim, rate, rateType, currency })}`,
       quantity: Number(delivered) || 0,
       unitAmount: rate,
-      totalAmount: courseAmount,
+      // What these sessions come to before any advance is taken off.
+      totalAmount: amount + (Number(claim.advanceDeducted) || 0),
     }];
     const advance = Number(claim.advanceDeducted) || 0;
-    if (advance > 0) items.push({ description: "Less the advance already claimed for this course", quantity: 1, unitAmount: -advance, totalAmount: -advance });
+    if (advance > 0) items.push({ description: `Less the advance already claimed for this ${of}`, quantity: 1, unitAmount: -advance, totalAmount: -advance });
   }
 
   const notes = [
@@ -72,7 +82,7 @@ function invoiceFor(claim) {
   return {
     invoiceNumber: claim.claimNumber || "DRAFT",
     status: claim.status === "draft" ? "draft" : "issued",
-    invoiceType: claim.type === "advance" ? "educator_claim:_advance" : "educator_claim:_full_payment",
+    invoiceType: claim.type === "advance" ? "educator_claim:_advance" : module ? "educator_claim:_module_payment" : "educator_claim:_full_payment",
     issuedAt: claim.createdAt,
     dueAt: null,
     // A short label only — the meta row has narrow columns; the course is in the line itself.

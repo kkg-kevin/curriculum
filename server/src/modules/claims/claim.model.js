@@ -2,7 +2,7 @@ const db = require("../../config/db");
 const { createRecord, updateRecord, firstOrNull, stringifyJsonFields } = require("../../shared/utils/model.utils");
 
 const TABLE = "teacher_claims";
-const JSON_FIELDS = ["evidence"];
+const JSON_FIELDS = ["evidence", "sessionIds", "deductions"];
 // mysql2 hands DECIMAL columns back as strings — every read goes through `shape` so the rest of
 // the module can do arithmetic on them.
 const MONEY_FIELDS = ["sessionRate", "rate", "unitsTotal", "unitsDelivered", "courseAmount", "advanceDeducted", "amount", "commissionRate"];
@@ -20,7 +20,7 @@ function shape(row) {
 const ClaimModel = {
   async create(data) {
     const record = await createRecord(db, TABLE, stringifyJsonFields(data, JSON_FIELDS));
-    return shape({ ...record, evidence: data.evidence ?? null });
+    return shape({ ...record, evidence: data.evidence ?? null, sessionIds: data.sessionIds ?? null, deductions: data.deductions ?? null });
   },
 
   async findAll({ ownerAdminId, teacherId, supervisorId, classId, courseId, status, statuses, type } = {}) {

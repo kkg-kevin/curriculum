@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FiAlertTriangle, FiEye, FiFileText } from "react-icons/fi";
-import { ClaimStatusPill, ClaimTimeline, T, TYPE_LABEL, claimBasis, formatDate, formatMoney, invoiceHref } from "../shared";
+import { ClaimStatusPill, ClaimTimeline, T, claimBasis, formatDate, formatMoney, invoiceHref, moduleLabel, typeLabel } from "../shared";
 import ClaimInvoiceViewer from "./ClaimInvoiceViewer";
 
 const linkStyle = { display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 700, color: T.accentMid, textDecoration: "none", background: "none", border: "none", padding: 0, cursor: "pointer", fontFamily: "Inter, sans-serif" };
@@ -52,9 +52,12 @@ export default function ClaimCard({ claim, actions = null }) {
         <div>
           <p style={{ margin: 0, fontSize: 11.5, color: T.inkFaint, fontWeight: 600 }}>{claim.claimNumber} · {formatDate(claim.createdAt)}</p>
           <p style={{ margin: "3px 0 0", fontSize: 14.5, fontWeight: 800, color: T.ink }}>
-            {TYPE_LABEL[claim.type]} <span style={{ color: T.accent, fontVariantNumeric: "tabular-nums" }}>· {formatMoney(claim.amount, claim.currency)}</span>
+            {typeLabel(claim)} <span style={{ color: T.accent, fontVariantNumeric: "tabular-nums" }}>· {formatMoney(claim.amount, claim.currency)}</span>
           </p>
-          <p style={{ margin: "2px 0 0", fontSize: 12, color: T.inkMuted }}>{claimBasis(claim)}</p>
+          {(moduleLabel(claim) || (claim.type === "advance" || claim.type === "full")) && (
+            <p style={{ margin: "2px 0 0", fontSize: 12, fontWeight: 700, color: T.accentMid }}>{moduleLabel(claim) || "Whole course"}</p>
+          )}
+          <p style={{ margin: "2px 0 0", fontSize: 12, color: T.inkMuted }}>{claimBasis(claim)}{claim.advanceDeducted > 0 ? `, less ${formatMoney(claim.advanceDeducted, claim.currency)} advance` : ""}</p>
         </div>
         <ClaimStatusPill status={claim.status} size="small" />
       </div>
