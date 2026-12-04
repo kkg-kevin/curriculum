@@ -5,6 +5,7 @@ import { authApi } from "../../auth/services/authApi";
 import ImageUploadField from "../../../components/ImageUploadField";
 import ChangePasswordCard from "../../auth/components/ChangePasswordCard";
 import EmailNotificationSettings from "../../../components/ui/EmailNotificationSettings";
+import { PageHeader } from "../../../components/ui/Workbench";
 import { T, cardStyle } from "../../learner-portal/components/profile/theme";
 
 const input = { width: "100%", boxSizing: "border-box", padding: "10px 12px", borderRadius: 10, border: `1.5px solid ${T.border}`, fontSize: 14, fontFamily: "Inter, sans-serif" };
@@ -48,7 +49,7 @@ export default function ParentAccountPage() {
 
   return (
     <div style={{ fontFamily: "Inter, sans-serif", display: "flex", flexDirection: "column", gap: 16, maxWidth: 900 }}>
-      <h1 style={{ margin: 0, fontSize: 22, fontWeight: 900, color: T.ink }}>My account</h1>
+      <PageHeader title="My account" subtitle="Your details, password and which emails you get." />
 
       <form onSubmit={submit} style={{ ...cardStyle({ padding: "20px" }), display: "flex", gap: 24, flexWrap: "wrap", alignItems: "flex-start" }}>
         <ImageUploadField label="Photo" value={user?.photo || null} onChange={savePhoto} width="120px" height="120px" avatar />

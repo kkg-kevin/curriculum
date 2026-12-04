@@ -1,9 +1,11 @@
 import { Link, useOutletContext } from "react-router-dom";
 import { FiAlertCircle, FiAward, FiCalendar, FiCheckCircle, FiChevronRight, FiClipboard, FiCreditCard, FiFileText, FiKey, FiUserCheck } from "react-icons/fi";
 import Avatar from "../../../components/ui/Avatar";
+import { useAuth } from "../../../context/AuthContext";
 import { T, cardStyle } from "../../learner-portal/components/profile/theme";
 import { childColor } from "../components/childColors";
 import { childPath } from "../parentPaths";
+import { childLabels } from "../childNames";
 import { JoinOnlineButton, isLive } from "../../timetable/components/OnlineClass";
 import { formatDay, formatMoney, plural, relativeDay } from "../format";
 import ParentSubscriptions from "../components/ParentSubscriptions";
@@ -11,13 +13,20 @@ import MentorFeedbackPrompt from "../../mentor-reviews/components/MentorFeedback
 import { useQuery } from "@tanstack/react-query";
 import { rankingsApi } from "../../rankings/services/rankingsApi";
 
-// The child's class position in one line (modules/rankings): their best place — exact in the top
-// half of the class, a band below — or how close they are to getting one, with the score.
+// The parent's home (redesigned 4 Dec 2026): a greeting and one line on how things stand, what's
+// coming up, what needs the parent (grouped, one row per kind), then each child at a glance. Same
+// data as before (the family overview and class positions); every row opens the page it did.
+
+const GOLD = { bg: "#FFF8EB", border: "#FDE3B0", text: "#9A5B00" };
+
 const ordinalOf = (n) => {
   const s = ["th", "st", "nd", "rd"];
   const v = n % 100;
   return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`;
 };
+
+// The child's class position in one line (modules/rankings): their best place (exact in the top
+// half of the class, a band below) or how close they are to getting one, with the score.
 function PositionLine({ child, summary }) {
   if (!summary?.classes?.length) return null;
   const ranked = summary.classes.filter((c) => c.rank).sort((a, b) => a.rank / a.rankedCount - b.rank / b.rankedCount);
@@ -25,147 +34,192 @@ function PositionLine({ child, summary }) {
   const place = best.rank ? `${ordinalOf(best.rank)} of ${best.rankedCount}` : best.band || (best.eligible ? "Places on their way" : "Getting on the board");
   const others = summary.classes.length - 1;
   return (
-    <Link to={childPath(child.id, "/position")} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 14px", borderRadius: 14, background: best.rank === 1 ? "#FFF5E1" : "#EAF6FD", border: `1.5px solid ${best.rank === 1 ? "#FDD89A" : "#BFE3F7"}`, textDecoration: "none", color: T.ink }}>
-      <span style={{ width: 40, height: 40, borderRadius: "50%", background: best.rank === 1 ? "#feb139" : best.rank ? "#38aae1" : "#fff", color: best.rank === 1 ? "#25476a" : best.rank ? "#fff" : T.accent, display: "grid", placeItems: "center", fontWeight: 900, fontSize: 14, flexShrink: 0, border: best.rank ? 0 : `1.5px solid ${T.border}` }}>
-        {best.rank ? ordinalOf(best.rank) : <FiAward size={16} />}
+    <Link to={childPath(child.id, "/position")} className="ph-hover" style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 12px", borderRadius: 14, background: best.rank === 1 ? "#FFF5E1" : "#F3F9FD", border: `1px solid ${best.rank === 1 ? "#FDD89A" : "#D6ECF8"}`, textDecoration: "none", color: T.ink }}>
+      <span style={{ width: 36, height: 36, borderRadius: "50%", background: best.rank === 1 ? "#feb139" : best.rank ? "#38aae1" : "#fff", color: best.rank === 1 ? "#25476a" : best.rank ? "#fff" : T.accent, display: "grid", placeItems: "center", fontWeight: 900, fontSize: 13, flexShrink: 0, border: best.rank ? 0 : `1.5px solid ${T.border}` }}>
+        {best.rank ? ordinalOf(best.rank) : <FiAward size={15} />}
       </span>
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: "block", fontSize: 11, fontWeight: 800, color: T.inkFaint, textTransform: "uppercase", letterSpacing: "0.05em" }}>Class position</span>
-        <span style={{ display: "block", fontSize: 14.5, fontWeight: 800 }}>
+        <span style={{ display: "block", fontSize: 14, fontWeight: 800 }}>
           {place} in {best.className}
           {best.movement > 0 ? <span style={{ color: "#2e7db5" }}> · up {best.movement}</span> : null}
           {others > 0 ? <span style={{ color: T.inkMuted, fontWeight: 600 }}> · +{others} more</span> : null}
         </span>
       </span>
-      <span style={{ textAlign: "right", flexShrink: 0 }}>
-        <span style={{ display: "block", fontSize: 18, fontWeight: 900, color: T.accent, lineHeight: 1 }}>{best.score == null ? "—" : Math.round(best.score)}</span>
-        <span style={{ display: "block", fontSize: 11, fontWeight: 700, color: T.inkMuted }}>{best.level || "score"}</span>
-      </span>
+      {best.score != null && (
+        <span style={{ textAlign: "right", flexShrink: 0 }}>
+          <span style={{ display: "block", fontSize: 17, fontWeight: 900, color: T.accent, lineHeight: 1 }}>{Math.round(best.score)}</span>
+          <span style={{ display: "block", fontSize: 11, fontWeight: 700, color: T.inkMuted }}>{best.level || "score"}</span>
+        </span>
+      )}
       <FiChevronRight color={T.inkFaint} />
     </Link>
   );
 }
 
-function SummaryPill({ icon, value, label }) {
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", borderRadius: 14, background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.18)", minWidth: 150 }}>
-      <span style={{ color: "#feb139", display: "flex", fontSize: 18 }}>{icon}</span>
-      <div>
-        <div style={{ fontSize: 17, fontWeight: 800, color: "#fff", lineHeight: 1.1 }}>{value}</div>
-        <div style={{ fontSize: 11.5, color: "rgba(255,255,255,0.75)" }}>{label}</div>
-      </div>
-    </div>
-  );
-}
-
-// What needs the parent right now, across every child and the family's bills.
-function attentionItems(children, billing) {
-  const items = [];
-  children.forEach((child) => {
-    if (child.work.overdueCount > 0) {
-      items.push({ key: `${child.id}-overdue`, tone: "red", icon: <FiClipboard />, text: `${child.firstName} has ${plural(child.work.overdueCount, "piece")} of work past the due date`, to: childPath(child.id) });
-    }
-    child.diagnosticsWaiting.forEach((d) => {
-      items.push({ key: `${child.id}-${d.issueId}`, tone: "amber", icon: <FiAlertCircle />, text: `${child.firstName} hasn't taken the placement test "${d.name}" yet. They do it on their own login`, to: childPath(child.id, "/login") });
-    });
-    if (!child.hasOwnLogin) {
-      items.push({ key: `${child.id}-login`, tone: "blue", icon: <FiKey />, text: `${child.firstName} has no login of their own yet. Set one up so they can do their work`, to: childPath(child.id, "/login") });
-    }
-  });
-  if (billing?.next) {
-    items.push({
-      key: "invoice",
-      tone: "amber",
-      icon: <FiCreditCard />,
-      text: `${formatMoney(billing.next.amountDue, billing.currency)} to pay on ${billing.next.invoiceNumber}${billing.next.dueAt ? ` (due ${formatDay(billing.next.dueAt)})` : ""}`,
-      to: `/parent/invoices/${billing.next.id}`,
+// What needs the parent, one row per kind with the children it's about (each opens their page).
+function toDoGroups(children, billing, labels) {
+  const groups = [];
+  const overdue = children.filter((c) => c.work.overdueCount > 0);
+  if (overdue.length) {
+    const pieces = overdue.reduce((n, c) => n + c.work.overdueCount, 0);
+    groups.push({
+      key: "overdue", icon: FiClipboard,
+      text: overdue.length === 1 ? `${labels.get(overdue[0].id)} has ${plural(pieces, "piece")} of work past the due date` : `${plural(pieces, "piece")} of work past the due date`,
+      who: overdue.map((c) => ({ child: c, to: childPath(c.id), note: overdue.length > 1 ? `${c.work.overdueCount}` : null })),
     });
   }
-  return items;
+  const tests = children.filter((c) => c.diagnosticsWaiting.length > 0);
+  if (tests.length) {
+    groups.push({
+      key: "tests", icon: FiAlertCircle,
+      text: tests.length === 1 ? `${labels.get(tests[0].id)} hasn't taken their placement test yet. They do it on their own login` : `${plural(tests.length, "child", "children")} haven't taken their placement test yet. They do it on their own login`,
+      who: tests.map((c) => ({ child: c, to: childPath(c.id, "/login") })),
+    });
+  }
+  const noLogin = children.filter((c) => !c.hasOwnLogin);
+  if (noLogin.length) {
+    groups.push({
+      key: "login", icon: FiKey,
+      text: noLogin.length === 1 ? `${labels.get(noLogin[0].id)} needs a login of their own to do their work` : `${plural(noLogin.length, "child", "children")} need a login of their own to do their work`,
+      who: noLogin.map((c) => ({ child: c, to: childPath(c.id, "/login") })),
+      action: noLogin.length === 1 ? { label: "Set it up", to: childPath(noLogin[0].id, "/login") } : null,
+    });
+  }
+  if (billing?.next) {
+    groups.push({
+      key: "pay", icon: FiCreditCard, pay: true,
+      text: `${formatMoney(billing.amountDue, billing.currency)} to pay${billing.openCount > 1 ? ` on ${plural(billing.openCount, "invoice")}` : ""}${billing.next.dueAt ? ` · next due ${formatDay(String(billing.next.dueAt).slice(0, 10))}` : ""}`,
+      who: [],
+      action: { label: "Pay now", to: `/parent/invoices/${billing.next.id}` },
+      more: billing.openCount > 1 ? { label: "All invoices", to: "/parent/invoices" } : null,
+    });
+  }
+  return groups;
 }
 
-const TONES = {
-  red: { bg: "#FEF2F2", border: "#FECACA", color: "#B91C1C" },
-  amber: { bg: "#FFFBEB", border: "#FDE68A", color: "#B45309" },
-  blue: { bg: "#EFF6FF", border: "#BFDBFE", color: "#1D4ED8" },
-};
-
-function Fact({ icon, label, children }) {
+function ToDoRow({ group, labels }) {
+  const Icon = group.icon;
+  const single = group.who.length === 1 && !group.action ? group.who[0].to : null;
+  const body = (
+    <>
+      <span style={{ width: 34, height: 34, borderRadius: 10, background: GOLD.bg, color: GOLD.text, display: "grid", placeItems: "center", flexShrink: 0 }}><Icon size={16} /></span>
+      <span style={{ flex: "1 1 220px", minWidth: 0, fontSize: 14, fontWeight: 600, color: T.ink, lineHeight: 1.45 }}>{group.text}</span>
+    </>
+  );
+  if (single) {
+    return (
+      <Link to={single} className="ph-row" style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", textDecoration: "none" }}>
+        {body}
+        <Avatar firstName={group.who[0].child.firstName} lastName={group.who[0].child.lastName} photo={group.who[0].child.photo} size={28} />
+        <FiChevronRight color={T.inkFaint} style={{ flexShrink: 0 }} />
+      </Link>
+    );
+  }
   return (
-    <div style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 13, color: T.inkMuted }}>
-      <span style={{ color: T.accentMid, display: "flex", marginTop: 2 }}>{icon}</span>
-      <div style={{ minWidth: 0 }}>
-        <div style={{ fontSize: 11, fontWeight: 700, color: T.inkFaint, textTransform: "uppercase", letterSpacing: "0.05em" }}>{label}</div>
-        <div style={{ color: T.ink, fontWeight: 600, marginTop: 1 }}>{children}</div>
+    <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", flexWrap: "wrap" }}>
+      {body}
+      <span style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+        {group.who.length > 1 && group.who.map((w) => (
+          <Link key={w.child.id} to={w.to} className="ph-chip" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 10px 4px 4px", minHeight: 34, borderRadius: 999, border: `1px solid ${T.border}`, background: "#fff", textDecoration: "none", color: T.ink, fontSize: 13, fontWeight: 700 }}>
+            <Avatar firstName={w.child.firstName} lastName={w.child.lastName} photo={w.child.photo} size={24} />
+            {labels.get(w.child.id)}{w.note ? <span style={{ color: GOLD.text }}>· {w.note}</span> : null}
+          </Link>
+        ))}
+        {group.more && <Link to={group.more.to} style={{ fontSize: 13, fontWeight: 700, color: T.accentMid, textDecoration: "none", padding: "8px 6px" }}>{group.more.label}</Link>}
+        {group.action && (
+          <Link to={group.action.to} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 16px", minHeight: 38, borderRadius: 10, background: group.pay ? "#feb139" : T.accent, color: group.pay ? "#25476a" : "#fff", fontSize: 13.5, fontWeight: 800, textDecoration: "none" }}>
+            {group.action.label} <FiChevronRight />
+          </Link>
+        )}
+      </span>
+    </div>
+  );
+}
+
+// One child's next session: the "Coming up" strip.
+function NextSessionCard({ child, label, index }) {
+  const s = child.nextSession;
+  return (
+    <div style={{ ...cardStyle({ padding: "14px 16px" }), display: "flex", gap: 12, alignItems: "flex-start", minWidth: 0 }}>
+      <Avatar firstName={child.firstName} lastName={child.lastName} photo={child.photo} size={38} borderColor={childColor(index)} />
+      <div style={{ minWidth: 0, flex: 1 }}>
+        <div style={{ fontSize: 12, fontWeight: 800, color: T.inkFaint, textTransform: "uppercase", letterSpacing: "0.05em" }}>{label}</div>
+        <div style={{ fontSize: 14.5, fontWeight: 800, color: T.ink, marginTop: 2 }}>
+          {relativeDay(s.date)}{s.startTime ? `, ${s.startTime.slice(0, 5)}` : ""}
+        </div>
+        <div style={{ fontSize: 13, color: T.inkMuted, marginTop: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          {[s.courseName, s.sessionTitle].filter(Boolean).join(" · ") || "Class session"}
+        </div>
+        {s.meetingLink && <div style={{ marginTop: 8 }}><JoinOnlineButton href={s.meetingLink} live={isLive(s)} size="sm" label="Join online class" /></div>}
       </div>
     </div>
   );
 }
 
-function ChildCard({ child, index, ranking }) {
+// A signal on a child's card: plain unless it needs a look (then gold, never red).
+function Signal({ icon: Icon, label, value, warn = false }) {
+  return (
+    <div style={{ display: "flex", gap: 9, alignItems: "flex-start", minWidth: 0, padding: "9px 10px", borderRadius: 12, background: warn ? GOLD.bg : "#F8FAFC", border: `1px solid ${warn ? GOLD.border : "#EEF2F6"}` }}>
+      <Icon size={15} color={warn ? GOLD.text : T.accentMid} style={{ marginTop: 2, flexShrink: 0 }} />
+      <div style={{ minWidth: 0 }}>
+        <div style={{ fontSize: 11, fontWeight: 800, color: warn ? GOLD.text : T.inkFaint, textTransform: "uppercase", letterSpacing: "0.04em" }}>{label}</div>
+        <div style={{ fontSize: 13.5, fontWeight: 700, color: T.ink, marginTop: 1 }}>{value}</div>
+      </div>
+    </div>
+  );
+}
+
+function ChildCard({ child, index, label, ranking }) {
   const color = childColor(index);
   const hub = child.hubs[0];
   const result = child.work.results[0];
+  const signals = [
+    <Signal key="work" icon={FiClipboard} label="Work"
+      warn={child.work.overdueCount > 0}
+      value={child.work.dueCount === 0 ? "All done" : `${child.work.dueCount} to do${child.work.overdueCount ? ` · ${child.work.overdueCount} overdue` : ""}`} />,
+  ];
+  if (child.attendance) signals.push(<Signal key="att" icon={FiUserCheck} label="Attendance" warn={child.attendance.percent < 75} value={`${child.attendance.percent}% · 30 days`} />);
+  if (child.latestReport) signals.push(<Signal key="report" icon={FiFileText} label="Newest report" value={`${child.latestReport.courseName || "Report"}${child.latestReport.final ? " (final)" : ""} · ${formatDay(String(child.latestReport.publishedAt || "").slice(0, 10))}`} />);
+  if (result && signals.length < 3) signals.push(<Signal key="result" icon={FiCheckCircle} label="Latest result" value={`${result.name}${result.percent != null ? ` · ${result.percent}%` : ""}`} />);
   return (
     <div style={{ ...cardStyle({ padding: 0, overflow: "hidden" }), display: "flex", flexDirection: "column" }}>
-      <div style={{ padding: "18px 20px", display: "flex", flexDirection: "column", gap: 14, flex: 1 }}>
+      <div style={{ padding: "16px 18px", display: "flex", flexDirection: "column", gap: 12, flex: 1 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <Avatar firstName={child.firstName} lastName={child.lastName} photo={child.photo} size={52} borderColor={color} />
-          <div style={{ minWidth: 0 }}>
-            <h3 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: T.ink }}>{child.firstName} {child.lastName}</h3>
-            <p style={{ margin: "2px 0 0", fontSize: 12.5, color: T.inkMuted }}>
-              {hub ? `${hub.name}${hub.className ? ` · ${hub.className}` : ""}` : "Not enrolled at a hub yet"}
+          <Avatar firstName={child.firstName} lastName={child.lastName} photo={child.photo} size={50} borderColor={color} />
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <h3 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: T.ink }}>{label}</h3>
+            <p style={{ margin: "2px 0 0", fontSize: 12.5, color: T.inkMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {hub ? `${hub.name}${hub.className ? ` · ${hub.className}` : ""}` : "Not at a learning hub yet"}
               {child.hubs.length > 1 ? ` · +${child.hubs.length - 1} more` : ""}
             </p>
           </div>
+          {child.certificateCount > 0 && (
+            <span title={plural(child.certificateCount, "certificate")} style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "4px 9px", borderRadius: 999, background: "#FFF5E1", color: "#9A5B00", fontSize: 12, fontWeight: 800, flexShrink: 0 }}>
+              <FiAward size={13} /> {child.certificateCount}
+            </span>
+          )}
         </div>
 
         <PositionLine child={child} summary={ranking} />
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 12 }}>
-          <Fact icon={<FiClipboard />} label="Work to do">
-            {child.work.dueCount === 0 ? "All done" : plural(child.work.dueCount, "piece")}
-            {child.work.overdueCount > 0 && <span style={{ color: "#B91C1C" }}> · {child.work.overdueCount} overdue</span>}
-          </Fact>
-          <Fact icon={<FiCheckCircle />} label="Latest result">
-            {result ? `${result.name}${result.percent != null ? ` · ${result.percent}%` : ""}` : "None yet"}
-          </Fact>
-          <Fact icon={<FiCalendar />} label="Next session">
-            {child.nextSession
-              ? `${relativeDay(child.nextSession.date)}${child.nextSession.startTime ? `, ${child.nextSession.startTime.slice(0, 5)}` : ""}${child.nextSession.courseName ? ` · ${child.nextSession.courseName}` : ""}`
-              : "Nothing in the next 2 weeks"}
-            {child.nextSession?.meetingLink && (
-              <div style={{ marginTop: 6 }}>
-                <JoinOnlineButton href={child.nextSession.meetingLink} live={isLive(child.nextSession)} size="sm" label="Join online class" />
-              </div>
-            )}
-          </Fact>
-          <Fact icon={<FiUserCheck />} label="Attendance (30 days)">
-            {child.attendance ? `${child.attendance.percent}% of ${plural(child.attendance.sessions, "session")}` : "Not recorded yet"}
-          </Fact>
-          <Fact icon={<FiFileText />} label="Latest report">
-            {child.latestReport ? `${child.latestReport.courseName || "Report"}${child.latestReport.final ? " (final)" : ""} · ${formatDay(String(child.latestReport.publishedAt || "").slice(0, 10))}` : "None yet"}
-          </Fact>
-          <Fact icon={<FiAward />} label="Certificates">
-            {child.certificateCount ? plural(child.certificateCount, "certificate") : "None yet"}
-          </Fact>
-        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8 }}>{signals}</div>
 
-        <div style={{ marginTop: "auto", display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <Link to={childPath(child.id)} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 16px", borderRadius: 10, background: T.accent, color: "#fff", fontSize: 13, fontWeight: 700, textDecoration: "none" }}>
-            Open {child.firstName}&apos;s profile <FiChevronRight />
-          </Link>
-          <Link to={childPath(child.id, "/login")} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 14px", borderRadius: 10, border: `1.5px solid ${T.border}`, color: T.accent, fontSize: 13, fontWeight: 700, textDecoration: "none" }}>
-            <FiKey /> Login
-          </Link>
-        </div>
+        <Link to={childPath(child.id)} style={{ marginTop: "auto", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "10px 16px", minHeight: 42, borderRadius: 11, background: T.accent, color: "#fff", fontSize: 13.5, fontWeight: 800, textDecoration: "none" }}>
+          See how {child.firstName} is doing <FiChevronRight />
+        </Link>
       </div>
     </div>
   );
 }
 
-// The parent's home: every child at a glance, and what needs the parent's attention.
+const greetingFor = (date) => {
+  const h = date.getHours();
+  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+};
+
 export default function ParentHomePage() {
+  const { user } = useAuth();
   const { overview, children, overviewLoading } = useOutletContext();
   const { data: rankings = [] } = useQuery({ queryKey: ["parent", "rankings"], queryFn: rankingsApi.family, staleTime: 60 * 1000 });
   const rankingOf = (id) => rankings.find((r) => r.learnerId === id);
@@ -174,62 +228,71 @@ export default function ParentHomePage() {
     return <div style={{ padding: "60px 20px", textAlign: "center", color: T.inkFaint, fontSize: 14, fontFamily: "Inter, sans-serif" }}>Loading your family…</div>;
   }
 
+  const labels = childLabels(children);
   const billing = overview?.billing;
-  const parentFirstName = (overview?.parent?.name || "").trim().split(/\s+/)[0];
-  const dueTotal = children.reduce((sum, c) => sum + c.work.dueCount, 0);
-  const attention = attentionItems(children, billing);
+  const parentFirstName = (overview?.parent?.name || user?.name || "").trim().split(/\s+/)[0];
+  const groups = toDoGroups(children, billing, labels);
+  const coming = children.map((c, index) => ({ c, index })).filter(({ c }) => c.nextSession)
+    .sort((a, b) => `${a.c.nextSession.date} ${a.c.nextSession.startTime || ""}`.localeCompare(`${b.c.nextSession.date} ${b.c.nextSession.startTime || ""}`));
+  const now = new Date();
+  const summary = groups.length
+    ? `${plural(groups.length, "thing")} ${groups.length === 1 ? "needs" : "need"} you${billing?.openCount ? ` · ${formatMoney(billing.amountDue, billing.currency)} to pay` : ""}.`
+    : "All good. Nothing needs you right now.";
 
   return (
     <div style={{ fontFamily: "Inter, sans-serif", display: "flex", flexDirection: "column", gap: 20 }}>
-      <div style={{ background: `linear-gradient(135deg, ${T.accentDeep} 0%, ${T.accent} 45%, ${T.accentMid} 100%)`, borderRadius: 20, padding: "26px 30px", position: "relative", overflow: "hidden" }}>
+      <style>{`
+        .ph-row:hover, .ph-hover:hover { background: #F8FAFC !important; }
+        .ph-chip:hover { border-color: ${T.accentMid} !important; }
+        .ph-row:focus-visible, .ph-chip:focus-visible, .ph-hover:focus-visible { outline: 2px solid #2e7db5; outline-offset: 2px; }
+        .ph-todo > * + * { border-top: 1px solid #EEF2F6; }
+      `}</style>
+
+      <div style={{ background: `linear-gradient(135deg, ${T.accentDeep} 0%, ${T.accent} 45%, ${T.accentMid} 100%)`, borderRadius: 20, padding: "24px 28px", position: "relative", overflow: "hidden" }}>
         <div style={{ position: "absolute", top: -50, right: -30, width: 200, height: 200, borderRadius: "50%", backgroundColor: "rgba(255,255,255,0.05)", pointerEvents: "none" }} />
-        <h1 style={{ margin: "0 0 4px", fontSize: 24, fontWeight: 900, color: "#fff", letterSpacing: "-0.4px" }}>
-          {parentFirstName ? `Hello, ${parentFirstName}` : "Hello"}
+        <div style={{ fontSize: 12.5, fontWeight: 700, color: "rgba(255,255,255,0.7)" }}>{now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</div>
+        <h1 style={{ margin: "4px 0 4px", fontSize: 25, fontWeight: 900, color: "#fff", letterSpacing: "-0.4px" }}>
+          {greetingFor(now)}{parentFirstName ? `, ${parentFirstName}` : ""}
         </h1>
-        <p style={{ margin: "0 0 18px", fontSize: 13.5, color: "rgba(255,255,255,0.75)" }}>
-          {children.length === 1 ? `Here's how ${children[0].firstName} is doing.` : "Here's how your family is doing."}
-        </p>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <SummaryPill icon={<FiUserCheck />} value={children.length} label={children.length === 1 ? "child" : "children"} />
-          <SummaryPill icon={<FiClipboard />} value={dueTotal} label="pieces of work to do" />
-          <SummaryPill icon={<FiCreditCard />} value={billing?.openCount ? formatMoney(billing.amountDue, billing.currency) : "Nothing"} label={billing?.openCount ? `to pay · ${plural(billing.openCount, "invoice")}` : "to pay"} />
-        </div>
+        <p style={{ margin: 0, fontSize: 14, color: "rgba(255,255,255,0.85)" }}>{summary}</p>
       </div>
 
-      <div style={{ ...cardStyle({ padding: "18px 20px" }) }}>
-        <h2 style={{ margin: "0 0 12px", fontSize: 15, fontWeight: 800, color: T.ink }}>Needs your attention</h2>
-        {attention.length === 0 ? (
-          <p style={{ margin: 0, fontSize: 13.5, color: T.inkMuted }}>Nothing needs you right now.</p>
-        ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {attention.map((item) => {
-              const tone = TONES[item.tone];
-              return (
-                <Link key={item.key} to={item.to} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 10, background: tone.bg, border: `1px solid ${tone.border}`, color: tone.color, fontSize: 13.5, fontWeight: 600, textDecoration: "none" }}>
-                  <span style={{ display: "flex", flexShrink: 0 }}>{item.icon}</span>
-                  <span style={{ flex: 1 }}>{item.text}</span>
-                  <FiChevronRight style={{ flexShrink: 0 }} />
-                </Link>
-              );
-            })}
+      {groups.length > 0 && (
+        <section aria-labelledby="ph-todo" style={{ ...cardStyle({ padding: 0, overflow: "hidden" }) }}>
+          <h2 id="ph-todo" style={{ margin: 0, padding: "14px 16px 4px", fontSize: 15, fontWeight: 800, color: T.ink }}>To do</h2>
+          <div className="ph-todo">{groups.map((g) => <ToDoRow key={g.key} group={g} labels={labels} />)}</div>
+        </section>
+      )}
+
+      {coming.length > 0 && (
+        <section aria-labelledby="ph-coming" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
+            <h2 id="ph-coming" style={{ margin: 0, fontSize: 15, fontWeight: 800, color: T.ink }}>Coming up</h2>
+            <Link to="/parent/timetable" style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 13, fontWeight: 700, color: T.accentMid, textDecoration: "none" }}><FiCalendar size={14} /> Family calendar</Link>
           </div>
-        )}
-      </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(260px, 100%), 1fr))", gap: 12 }}>
+            {coming.map(({ c, index }) => <NextSessionCard key={c.id} child={c} index={index} label={labels.get(c.id)} />)}
+          </div>
+        </section>
+      )}
 
       <MentorFeedbackPrompt />
 
       <ParentSubscriptions />
 
-      {children.length === 0 ? (
-        <div style={{ ...cardStyle({ padding: "40px 24px", textAlign: "center" }) }}>
-          <h3 style={{ margin: "0 0 6px", fontSize: 16, color: T.ink }}>No children linked yet</h3>
-          <p style={{ margin: 0, fontSize: 13, color: T.inkMuted }}>Your children appear here once their hub adds them with this email address.</p>
-        </div>
-      ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(340px, 100%), 1fr))", gap: 16 }}>
-          {children.map((child, index) => <ChildCard key={child.id} child={child} index={index} ranking={rankingOf(child.id)} />)}
-        </div>
-      )}
+      <section aria-labelledby="ph-children" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <h2 id="ph-children" style={{ margin: 0, fontSize: 15, fontWeight: 800, color: T.ink }}>{children.length === 1 ? "Your child" : "Your children"}</h2>
+        {children.length === 0 ? (
+          <div style={{ ...cardStyle({ padding: "40px 24px", textAlign: "center" }) }}>
+            <h3 style={{ margin: "0 0 6px", fontSize: 16, color: T.ink }}>No children linked yet</h3>
+            <p style={{ margin: 0, fontSize: 13, color: T.inkMuted }}>Your children appear here once their hub adds them with this email address.</p>
+          </div>
+        ) : (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(330px, 100%), 1fr))", gap: 16 }}>
+            {children.map((child, index) => <ChildCard key={child.id} child={child} index={index} label={labels.get(child.id)} ranking={rankingOf(child.id)} />)}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

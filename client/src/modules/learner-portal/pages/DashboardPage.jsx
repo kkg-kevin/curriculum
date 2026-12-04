@@ -8,11 +8,9 @@ import { useAttendanceHistoryQuery } from "../../attendance/hooks/useAttendance"
 import { summarizeCoursesProgress, resolveCourseEntryPath } from "../utils/progressStorage";
 import { deriveBandJourney } from "../utils/bandJourney";
 import Avatar from "../../../components/ui/Avatar";
-import SideRail from "../components/SideRail";
 import DevelopmentalSnapshotCard from "../components/DevelopmentalSnapshotCard";
 import ProgressArcCard from "../components/ProgressArcCard";
 import { NextOnlineClassCard } from "../../timetable/components/OnlineClass";
-import PositionSummaryCard from "../../rankings/components/PositionSummaryCard";
 
 const T = {
   accent: "#25476a",
@@ -76,7 +74,7 @@ function formatDueDate(dateStr) {
 
 export default function DashboardPage() {
   const navigate = useNavigate();
-  const { user, learner, learnerLoading, hubs, hubsLoading, cls, selectedHub, mentors, mentorsLoading, activeHomeEnrollment } = useOutletContext();
+  const { user, learner, learnerLoading, cls, selectedHub, activeHomeEnrollment } = useOutletContext();
   const school = selectedHub || null;
 
   const curriculumId = cls?.curriculumId || activeHomeEnrollment?.curriculumId;
@@ -193,9 +191,6 @@ export default function DashboardPage() {
               up it is the whole point of showing it here rather than only buried in Profile. */}
           {cls?.curriculumId && <ProgressArcCard curriculumId={cls.curriculumId} learnerId={learner.id} hubId={selectedHub?.id} />}
 
-          {/* My class position — the key things only (modules/rankings); nothing when there's no class or rankings are off. */}
-          <PositionSummaryCard classId={cls?.id || null} />
-
           <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "flex-start" }}>
           {/* Main column */}
           <div style={{ display: "flex", flexDirection: "column", gap: 16, flex: 2, minWidth: 340 }}>
@@ -289,8 +284,6 @@ export default function DashboardPage() {
           {/* Right rail */}
           <div style={{ display: "flex", flexDirection: "column", gap: 16, flex: 1, minWidth: 280 }}>
             <DevelopmentalSnapshotCard stage={stage} band={currentBand} nextBand={nextBand} />
-
-            <SideRail hubs={hubs} mentors={mentors} hubsLoading={hubsLoading} mentorsLoading={mentorsLoading} homeLearning={!!activeHomeEnrollment} homeCurriculumName={activeHomeEnrollment?.curriculum?.name} />
 
             <div style={{ ...cardStyle(), padding: 18 }}>
               <h2 style={{ ...sectionHeaderStyle(), marginBottom: 14 }}>Recently Graded</h2>

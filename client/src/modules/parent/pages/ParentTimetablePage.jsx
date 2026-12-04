@@ -4,6 +4,8 @@ import CalendarView from "../../timetable/components/CalendarView";
 import { T } from "../../learner-portal/components/profile/theme";
 import { useParentTimetable } from "../hooks/useParent";
 import { childColor } from "../components/childColors";
+import { childLabels } from "../childNames";
+import { PageHeader } from "../../../components/ui/Workbench";
 
 const chip = (active, color) => ({
   display: "inline-flex", alignItems: "center", gap: 7, padding: "7px 12px", borderRadius: 999,
@@ -15,6 +17,8 @@ const chip = (active, color) => ({
 export default function ParentTimetablePage() {
   const { children } = useOutletContext();
   const [only, setOnly] = useState("all");
+  // Same-named children are told apart ("Mwai K. · Thika").
+  const labels = useMemo(() => childLabels(children), [children]);
   const [range, setRange] = useState(null);
   const onRangeChange = useCallback((r) => setRange(r), []);
   const { data, isLoading } = useParentTimetable(range?.from, range?.to);
@@ -24,12 +28,12 @@ export default function ParentTimetablePage() {
     const map = new Map();
     children.forEach((c) => c.hubs.forEach((h) => {
       if (!h.classId) return;
-      map.set(h.classId, [...(map.get(h.classId) || []), c.firstName]);
+      map.set(h.classId, [...(map.get(h.classId) || []), labels.get(c.id)]);
     }));
     return map;
-  }, [children]);
+  }, [children, labels]);
   // Each child keeps their colour on the calendar too; a class two children share takes the first's.
-  const nameOfChild = useMemo(() => new Map(children.map((c) => [c.id, c.firstName])), [children]);
+  const nameOfChild = labels;
   const colorOfEvent = (e) => {
     const index = children.findIndex((c) => (e.learnerIds || []).includes(c.id));
     if (index < 0) return null;
@@ -43,12 +47,7 @@ export default function ParentTimetablePage() {
 
   return (
     <div style={{ fontFamily: "Inter, sans-serif", display: "flex", flexDirection: "column", gap: 16 }}>
-      <div>
-        <h1 style={{ margin: "0 0 4px", fontSize: 22, fontWeight: 900, color: T.ink }}>Family timetable</h1>
-        <p style={{ margin: 0, fontSize: 13, color: T.inkMuted }}>
-          {children.length > 1 ? "Every child's sessions in one place. Each one says whose it is." : "Your child's sessions."}
-        </p>
-      </div>
+      <PageHeader title="Family calendar" subtitle={children.length > 1 ? "Every child's sessions in one place. Each one says whose it is." : "Your child's sessions."} />
 
       {children.length > 1 && (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -56,7 +55,7 @@ export default function ParentTimetablePage() {
           {children.map((c, i) => (
             <button key={c.id} type="button" onClick={() => setOnly(c.id)} style={chip(only === c.id, childColor(i))}>
               <span style={{ width: 9, height: 9, borderRadius: "50%", background: childColor(i) }} />
-              {c.firstName}
+              {labels.get(c.id)}
             </button>
           ))}
         </div>

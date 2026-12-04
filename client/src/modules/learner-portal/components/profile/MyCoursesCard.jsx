@@ -7,7 +7,7 @@ import { FiBookOpen } from "react-icons/fi";
 const SUB_TABS = ["active", "upcoming", "completed"];
 const SUB_TAB_LABELS = { active: "Active", upcoming: "Upcoming", completed: "Completed" };
 
-export default function MyCoursesCard({ courses, email, isLoading }) {
+export default function MyCoursesCard({ courses, email, isLoading, ownerName = null }) {
   const navigate = useNavigate();
   const [subTab, setSubTab] = useState("active");
 
@@ -34,7 +34,7 @@ export default function MyCoursesCard({ courses, email, isLoading }) {
         >
           All courses →
         </button>
-      }>My Courses</KidHeading>
+      }>{ownerName ? `${ownerName}'s Courses` : "My Courses"}</KidHeading>
 
       <div style={{ display: "flex", gap: 6, marginBottom: 14, flexWrap: "wrap" }}>
         {SUB_TABS.map((t) => (

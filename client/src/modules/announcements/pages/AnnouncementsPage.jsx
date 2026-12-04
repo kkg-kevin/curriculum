@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { FiArrowLeft, FiCheckCircle, FiMessageSquare, FiPaperclip, FiVolume2 } from "react-icons/fi";
 import { BRAND, FONT, HERO_GRADIENT, card, pill } from "../../../theme/brand";
 import AnnouncementView from "../components/AnnouncementView";
+import { PageHeader } from "../../../components/ui/Workbench";
 import { FilterChips, useWide } from "../components/ui";
 import { announcementsApi, day, errorOf } from "../services/announcementsApi";
 
@@ -124,16 +125,21 @@ export default function AnnouncementsPage() {
 
   return (
     <div style={{ display: "grid", gap: 14, fontFamily: FONT, width: "100%" }}>
-      <header style={{ background: HERO_GRADIENT, color: "#fff", borderRadius: 20, padding: wide ? "20px 24px" : "16px 18px", display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
-        <span aria-hidden style={{ width: 48, height: 48, borderRadius: 14, background: "rgba(255,255,255,0.16)", display: "grid", placeItems: "center", flexShrink: 0 }}><FiVolume2 size={22} /></span>
-        <div style={{ flex: "1 1 220px", minWidth: 0 }}>
-          <div style={{ fontSize: 12, fontWeight: 900, letterSpacing: "0.12em", textTransform: "uppercase", color: BRAND.gold }}>From the Digifunzi team</div>
-          <h1 style={{ margin: "2px 0", fontSize: wide ? 24 : 20, fontWeight: 900 }}>Announcements</h1>
-          <div style={{ fontSize: 13.5, opacity: 0.92 }}>
-            {unread || toConfirm ? [unread ? `${unread} unread` : null, toConfirm ? `${toConfirm} waiting for you to confirm` : null].filter(Boolean).join(" · ") : "News and notices for you."}
+      {base.startsWith("/parent") ? (
+        // The parent portal: the slim header its other pages have (4 Dec 2026).
+        <PageHeader title="Announcements" subtitle={<>From the Digifunzi team · {unread || toConfirm ? [unread ? `${unread} unread` : null, toConfirm ? `${toConfirm} waiting for you to confirm` : null].filter(Boolean).join(" · ") : "news and notices for you."}</>} />
+      ) : (
+        <header style={{ background: HERO_GRADIENT, color: "#fff", borderRadius: 20, padding: wide ? "20px 24px" : "16px 18px", display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
+          <span aria-hidden style={{ width: 48, height: 48, borderRadius: 14, background: "rgba(255,255,255,0.16)", display: "grid", placeItems: "center", flexShrink: 0 }}><FiVolume2 size={22} /></span>
+          <div style={{ flex: "1 1 220px", minWidth: 0 }}>
+            <div style={{ fontSize: 12, fontWeight: 900, letterSpacing: "0.12em", textTransform: "uppercase", color: BRAND.gold }}>From the Digifunzi team</div>
+            <h1 style={{ margin: "2px 0", fontSize: wide ? 24 : 20, fontWeight: 900 }}>Announcements</h1>
+            <div style={{ fontSize: 13.5, opacity: 0.92 }}>
+              {unread || toConfirm ? [unread ? `${unread} unread` : null, toConfirm ? `${toConfirm} waiting for you to confirm` : null].filter(Boolean).join(" · ") : "News and notices for you."}
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
+      )}
       {wide ? (
         <div style={{ display: "grid", gap: 16, gridTemplateColumns: "minmax(300px, 0.85fr) minmax(0, 1.5fr)", alignItems: "start" }}>
           <div style={{ position: "sticky", top: 12, maxHeight: "calc(100vh - 140px)", overflowY: "auto", paddingRight: 2 }}>{listView}</div>

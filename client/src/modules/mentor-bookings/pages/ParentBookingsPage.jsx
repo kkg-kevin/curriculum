@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
-import { FiAlertCircle, FiDollarSign, FiPlus, FiX } from "react-icons/fi";
+import { FiAlertCircle, FiPlus, FiX } from "react-icons/fi";
 import { useBookings, useCloseHelp, useHelpRequests } from "../hooks/useMentorBookings";
 import { BookingRow, EmptyNote, RowStyles, SectionHead, splitBookings } from "../shared";
-import { BRAND, FONT, HERO_GRADIENT, card } from "../../../theme/brand";
+import { BRAND, FONT, card } from "../../../theme/brand";
+import { PageHeader } from "../../../components/ui/Workbench";
 
 // The parent portal's Mentor sessions (/parent/bookings): what their children have asked for help
 // with (each one a "Book a mentor"), the sessions coming up (pay, join) and the ones past (the
@@ -23,16 +24,12 @@ export default function ParentBookingsPage() {
   return (
     <div style={{ fontFamily: FONT, display: "flex", flexDirection: "column", gap: 14 }}>
       <RowStyles />
-      <div style={{ background: HERO_GRADIENT, borderRadius: 20, padding: "24px 28px", color: "#fff", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
-        <div style={{ minWidth: 0, flex: "1 1 320px" }}>
-          <h1 style={{ margin: 0, fontSize: 23, fontWeight: 900 }}>Mentor sessions</h1>
-          <p style={{ margin: "6px 0 0", fontSize: 13.5, color: "rgba(255,255,255,0.82)", maxWidth: 620, lineHeight: 1.6 }}>When your child is stuck on a session, book a mentor to take them through it. Online or at a hub.</p>
-        </div>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <Link to="/parent/credits" style={{ ...goldBtn, background: "rgba(255,255,255,0.14)", color: "#fff", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.35)" }}><FiDollarSign /> Credits</Link>
-          <Link to="/parent/bookings/new" style={goldBtn}><FiPlus /> Book a mentor</Link>
-        </div>
-      </div>
+      {/* One slim header like every page of the parent portal (4 Dec 2026); Credits is a tab above. */}
+      <PageHeader
+        title="Mentor sessions"
+        subtitle="When your child is stuck on a session, book a mentor to take them through it. Online or at a hub."
+        actions={<Link to="/parent/bookings/new" style={goldBtn}><FiPlus /> Book a mentor</Link>}
+      />
 
       {needNewTime.length > 0 && (
         <>

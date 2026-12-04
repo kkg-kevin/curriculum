@@ -1,6 +1,5 @@
 import { useOutletContext } from "react-router-dom";
 import ReportsOverview from "../components/ReportsOverview";
-import SideRail from "../components/SideRail";
 
 const T = {
   accent: "#25476a",
@@ -10,7 +9,7 @@ const T = {
 };
 
 export default function ReportsPage() {
-  const { hubs, hubsLoading, mentors, mentorsLoading, selectedHubId } = useOutletContext();
+  const { selectedHubId } = useOutletContext();
 
   return (
     <div style={{ fontFamily: "Inter, sans-serif", display: "flex", flexDirection: "column", gap: 16 }}>
@@ -22,14 +21,7 @@ export default function ReportsPage() {
         </div>
       </div>
 
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "flex-start" }}>
-        <div style={{ flex: 2, minWidth: 340 }}>
-          <ReportsOverview hubId={selectedHubId} />
-        </div>
-        <div style={{ flex: 1, minWidth: 280 }}>
-          <SideRail hubs={hubs} mentors={mentors} hubsLoading={hubsLoading} mentorsLoading={mentorsLoading} />
-        </div>
-      </div>
+      <ReportsOverview hubId={selectedHubId} />
     </div>
   );
 }

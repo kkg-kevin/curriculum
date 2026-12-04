@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { parentApi } from "../services/parentApi";
+import { homeLearningApi } from "../../home-learning/services/homeLearningApi";
+import { techClubApi } from "../../tech-clubs/services/techClubApi";
 
 // Every parent-portal query lives under ["parent", …] — ParentChildLayout clears the
 // learner-portal caches when the parent moves between children, and keeps these.
@@ -33,4 +35,12 @@ export function useSetChildLogin(childId) {
     },
     onError: (err) => toast.error(err.message || "Could not save the login"),
   });
+}
+
+// Whether the family has a Home Learning package or a Tech Club membership (Payments → Packages
+// only shows then). The same queries the packages page uses, so nothing extra is fetched.
+export function useHasPackages() {
+  const { data: family = [] } = useQuery({ queryKey: ["home-learning", "family"], queryFn: homeLearningApi.getFamily, staleTime: 5 * 60 * 1000 });
+  const { data: clubFamily = [] } = useQuery({ queryKey: ["tech-clubs", "family"], queryFn: techClubApi.getFamily, staleTime: 5 * 60 * 1000 });
+  return family.length > 0 || clubFamily.length > 0;
 }

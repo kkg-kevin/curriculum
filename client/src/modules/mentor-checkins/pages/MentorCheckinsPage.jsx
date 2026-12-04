@@ -107,7 +107,10 @@ function MeetingsTab({ base, viewer, roundId }) {
       <section style={{ ...card, overflow: "hidden" }}>
         {isLoading && <p style={{ ...hint, padding: 18 }}>Loading…</p>}
         {isError && <p style={{ ...hint, padding: 18, color: "#B91C1C" }}>{error?.message || "The check-ins couldn't be loaded."}</p>}
-        {!isLoading && !isError && <MeetingList meetings={data?.meetings || []} viewer={viewer} base={base} emptyTitle={empty[view]} />}
+        {!isLoading && !isError && <MeetingList meetings={data?.meetings || []} viewer={viewer} base={base} emptyTitle={empty[view]} emptyText={viewer === "parent" && (view === "coming" || view === "all") ? (
+          // A next step for a parent with nothing yet (4 Dec 2026).
+          <>Your child&apos;s mentors set these up, and you&apos;ll get a notice to confirm a time. Need help sooner? <Link to="/parent/bookings/new" style={{ color: T.accentMid, fontWeight: 700 }}>Book a mentor session</Link>.</>
+        ) : null} />}
       </section>
     </div>
   );

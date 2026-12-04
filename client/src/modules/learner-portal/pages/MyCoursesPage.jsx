@@ -4,7 +4,6 @@ import { FiBookOpen, FiCheckCircle, FiPlayCircle } from "react-icons/fi";
 import { useLearnerCourses } from "../hooks/useLearnerCourses";
 import CourseCatalogGrid from "../../courses/components/CourseCatalogGrid";
 import { summarizeCoursesProgress } from "../utils/progressStorage";
-import SideRail from "../components/SideRail";
 import { OnlineClassStrip } from "../../timetable/components/OnlineClass";
 import { useQuery } from "@tanstack/react-query";
 import PathwayAccessSection from "../components/PathwayAccessSection";
@@ -37,7 +36,7 @@ function StatTile({ icon, value, label }) {
 }
 
 export default function MyCoursesPage() {
-  const { user, learner, isLoading, hubs, hubsLoading, selectedHub, cls, mentors, mentorsLoading, activeHomeEnrollment } = useOutletContext();
+  const { user, learner, isLoading, selectedHub, cls, activeHomeEnrollment } = useOutletContext();
   const curriculumId = cls?.curriculumId || activeHomeEnrollment?.curriculumId;
   const { data: courses, isLoading: coursesLoading } = useLearnerCourses(curriculumId, cls?.gradeId, learner?.id);
   // Pathways they subscribe to or bought on the website — no class needed (pathway-subscriptions/).
@@ -84,19 +83,13 @@ export default function MyCoursesPage() {
       ) : coursesLoading ? (
         <div style={{ padding: "60px 20px", textAlign: "center", color: "#9CA3AF", fontSize: 14 }}>Loading…</div>
       ) : (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "flex-start" }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 16, flex: 2, minWidth: 340 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 14 }}>
               <StatTile icon={<FiBookOpen size={18} />} value={stats.total} label="Courses enrolled" />
               <StatTile icon={<FiPlayCircle size={18} />} value={stats.inProgress} label="In progress" />
               <StatTile icon={<FiCheckCircle size={18} />} value={stats.completed} label="Completed" />
             </div>
             <CourseCatalogGrid role="learner" courses={courses || []} />
-          </div>
-
-          <div style={{ flex: 1, minWidth: 280 }}>
-            <SideRail hubs={hubs} mentors={mentors} hubsLoading={hubsLoading} mentorsLoading={mentorsLoading} homeLearning={!!activeHomeEnrollment} homeCurriculumName={activeHomeEnrollment?.curriculum?.name} />
-          </div>
         </div>
       )}
     </div>

@@ -105,7 +105,7 @@ function AdminAvatarMenu({ user, initial }) {
 // and pass its `.photo` down here, so this doesn't fire a second fetch just for the header.
 // Admin has no such split (its own User record *is* the entity with `.photo`), so it's left
 // unset and falls back to `user?.photo`.
-function Header({ isMobile = false, onMenuClick = () => {}, photo }) {
+function Header({ isMobile = false, onMenuClick = () => {}, photo, title = null }) {
   const location = useLocation();
   const { user } = useAuth();
   const avatarPhoto = photo ?? user?.photo;
@@ -285,7 +285,8 @@ function Header({ isMobile = false, onMenuClick = () => {}, photo }) {
     return "Dashboard";
   };
 
-  const pageTitle = getPageTitle(location.pathname);
+  // A portal can name its own pages (the parent portal: the child's name on their pages).
+  const pageTitle = title || getPageTitle(location.pathname);
 
   return (
     <header
